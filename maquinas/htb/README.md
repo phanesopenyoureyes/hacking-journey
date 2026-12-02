@@ -56,6 +56,7 @@ La tabla se genera sola con `python scripts/generar-indice.py`. No la edites a m
 
 | Máquina | SO | Fecha | Técnicas |
 | --- | --- | --- | --- |
+| [Monteverde](media/monteverde/) | Windows | 2026-12-02 | `enumeracion-smb`, `rpcclient`, `credenciales-por-defecto`, `winrm`, `azure-ad-connect`, `extraccion-de-credenciales` |
 | [Resolute](media/resolute/) | Windows | 2026-11-29 | `enumeracion-ldap`, `password-spray`, `winrm`, `pstranscript`, `dnsadmins`, `dll-injection`, `reutilizacion-de-credenciales` |
 | [Cascade](media/cascade/) | Windows | 2026-11-23 | `enumeracion-ldap`, `cascadelegacypwd`, `tightvnc`, `reversing-dotnet`, `crackeo-de-hash`, `ad-recycle-bin`, `reutilizacion-de-credenciales` |
 | [Bedside](media/bedside/) | Linux | 2026-11-22 | 🔒 _Máquina activa — write-up al retirarse_ |

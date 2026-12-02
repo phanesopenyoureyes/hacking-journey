@@ -90,6 +90,8 @@ TEC_LABEL = {
     "password-spray": "Password spraying", "pstranscript": "PowerShell Transcript",
     "dnsadmins": "DnsAdmins", "dll-injection": "Inyección de DLL",
     "web-config": "web.config", "seimpersonate": "SeImpersonate", "juicypotato": "JuicyPotato",
+    "rpcclient": "rpcclient", "azure-ad-connect": "Azure AD Connect",
+    "extraccion-de-credenciales": "Extracción de credenciales",
 }
 
 
