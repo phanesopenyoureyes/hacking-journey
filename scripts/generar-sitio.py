@@ -89,6 +89,7 @@ TEC_LABEL = {
         "ad-recycle-bin": "AD Recycle Bin",
     "password-spray": "Password spraying", "pstranscript": "PowerShell Transcript",
     "dnsadmins": "DnsAdmins", "dll-injection": "Inyección de DLL",
+    "web-config": "web.config", "seimpersonate": "SeImpersonate", "juicypotato": "JuicyPotato",
 }
 
 
