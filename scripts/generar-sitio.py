@@ -86,7 +86,9 @@ TEC_LABEL = {
     "pi-hole": "Pi-hole", "recuperacion-de-datos": "Recuperación de datos",
     "enumeracion-ldap": "Enumeración LDAP", "cascadelegacypwd": "cascadeLegacyPwd",
     "tightvnc": "TightVNC", "reversing-dotnet": "Reversing .NET",
-    "ad-recycle-bin": "AD Recycle Bin",
+        "ad-recycle-bin": "AD Recycle Bin",
+    "password-spray": "Password spraying", "pstranscript": "PowerShell Transcript",
+    "dnsadmins": "DnsAdmins", "dll-injection": "Inyección de DLL",
 }
 
 
