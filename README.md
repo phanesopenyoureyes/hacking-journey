@@ -12,6 +12,12 @@ ph4n3s@htb:~$ cat hacking-journey
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Francisco_Guti%C3%A9rrez-8B5CF6?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/francisco-gutierrez-garcia)
 [![Sitio web](https://img.shields.io/badge/Sitio_web-phanesopenyoureyes.github.io-9FEF00?style=for-the-badge&logo=githubpages&logoColor=black)](https://phanesopenyoureyes.github.io/hacking-journey/)
 
+<br>
+
+[![Portada del sitio web de writeups](docs/assets/portada.png)](https://phanesopenyoureyes.github.io/hacking-journey/)
+
+<sub>▲ El sitio en vivo, con buscador y las máquinas agrupadas por dificultad · **[phanesopenyoureyes.github.io/hacking-journey](https://phanesopenyoureyes.github.io/hacking-journey/)**</sub>
+
 </div>
 
 ---
