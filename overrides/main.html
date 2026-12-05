@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{#
+  Override mínimo del tema Material: solo se añade contenido al <head>.
+  No se modifican las plantillas del tema, se extienden.
+#}
+{% block extrahead %}
+  {{ super() }}
+  <!-- Verificación de propiedad del sitio (Impact.com). Token público. -->
+  <meta name="impact-site-verification" value="d7ec9e16-508e-445f-8229-50b77c29e09d">
+{% endblock %}
