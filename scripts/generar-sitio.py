@@ -94,6 +94,8 @@ TEC_LABEL = {
     "extraccion-de-credenciales": "Extracción de credenciales",
     "lfi": "LFI", "credenciales-firefox": "Credenciales de Firefox",
     "bloodhound": "BloodHound", "laps": "LAPS",
+    "pdfminer": "pdfminer.six", "deserializacion-pickle": "Deserialización (pickle)",
+    "docker": "Docker",
 }
 
 
