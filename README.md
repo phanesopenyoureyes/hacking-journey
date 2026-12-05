@@ -120,6 +120,7 @@ y documento.
 
 | Máquina | SO | Fecha | Técnicas |
 | --- | --- | --- | --- |
+| [StreamIO](maquinas/htb/media/streamio/) | Windows | 2026-12-05 | `inyeccion-sql`, `lfi`, `rce`, `pivoting`, `mssql`, `crackeo-de-hash`, `credenciales-firefox`, `bloodhound`, `laps`, `active-directory` |
 | [Monteverde](maquinas/htb/media/monteverde/) | Windows | 2026-12-02 | `enumeracion-smb`, `rpcclient`, `credenciales-por-defecto`, `winrm`, `azure-ad-connect`, `extraccion-de-credenciales` |
 | [Resolute](maquinas/htb/media/resolute/) | Windows | 2026-11-29 | `enumeracion-ldap`, `password-spray`, `winrm`, `pstranscript`, `dnsadmins`, `dll-injection`, `reutilizacion-de-credenciales` |
 | [Cascade](maquinas/htb/media/cascade/) | Windows | 2026-11-23 | `enumeracion-ldap`, `cascadelegacypwd`, `tightvnc`, `reversing-dotnet`, `crackeo-de-hash`, `ad-recycle-bin`, `reutilizacion-de-credenciales` |
