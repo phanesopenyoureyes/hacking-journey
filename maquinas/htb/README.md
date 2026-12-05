@@ -60,7 +60,7 @@ La tabla se genera sola con `python scripts/generar-indice.py`. No la edites a m
 | [Monteverde](media/monteverde/) | Windows | 2026-12-02 | `enumeracion-smb`, `rpcclient`, `credenciales-por-defecto`, `winrm`, `azure-ad-connect`, `extraccion-de-credenciales` |
 | [Resolute](media/resolute/) | Windows | 2026-11-29 | `enumeracion-ldap`, `password-spray`, `winrm`, `pstranscript`, `dnsadmins`, `dll-injection`, `reutilizacion-de-credenciales` |
 | [Cascade](media/cascade/) | Windows | 2026-11-23 | `enumeracion-ldap`, `cascadelegacypwd`, `tightvnc`, `reversing-dotnet`, `crackeo-de-hash`, `ad-recycle-bin`, `reutilizacion-de-credenciales` |
-| [Bedside](media/bedside/) | Linux | 2026-11-22 | 🔒 _Máquina activa — write-up al retirarse_ |
+| [Bedside](media/bedside/) | Linux | 2026-11-22 | `enumeracion-web`, `fuzzing`, `pdfminer`, `cve`, `deserializacion-pickle`, `rce`, `docker`, `path-traversal`, `clave-ssh`, `sudo-misconfig` |
 | [Solid State](media/solid-state/) | Linux | 2026-11-10 | `apache-james`, `credenciales-por-defecto`, `cve`, `rce`, `pop3`, `cron-abuse` |
 | [Querier](media/querier/) | Windows | 2026-11-09 | `enumeracion-smb`, `mssql`, `fuga-de-informacion`, `crackeo-de-hash`, `evasion-av`, `gpp-passwords` |
 | [Cronos](media/cronos/) | Linux | 2026-11-02 | `dns`, `vhosts`, `inyeccion-sql`, `bypass-autenticacion`, `command-injection`, `cron-abuse` |
