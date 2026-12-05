@@ -92,6 +92,8 @@ TEC_LABEL = {
     "web-config": "web.config", "seimpersonate": "SeImpersonate", "juicypotato": "JuicyPotato",
     "rpcclient": "rpcclient", "azure-ad-connect": "Azure AD Connect",
     "extraccion-de-credenciales": "Extracción de credenciales",
+    "lfi": "LFI", "credenciales-firefox": "Credenciales de Firefox",
+    "bloodhound": "BloodHound", "laps": "LAPS",
 }
 
 
