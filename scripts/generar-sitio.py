@@ -96,6 +96,10 @@ TEC_LABEL = {
     "bloodhound": "BloodHound", "laps": "LAPS",
     "pdfminer": "pdfminer.six", "deserializacion-pickle": "Deserialización (pickle)",
     "docker": "Docker",
+    "writeowner": "WriteOwner", "genericwrite": "GenericWrite",
+    "genericall": "GenericAll", "forcechangepassword": "ForceChangePassword",
+    "shadow-credentials": "Shadow Credentials", "adcs-esc9": "ADCS ESC9",
+    "password-safe": "Password Safe", "dcsync": "DCSync",
 }
 
 
