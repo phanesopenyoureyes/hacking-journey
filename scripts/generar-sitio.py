@@ -100,6 +100,7 @@ TEC_LABEL = {
     "genericall": "GenericAll", "forcechangepassword": "ForceChangePassword",
     "shadow-credentials": "Shadow Credentials", "adcs-esc9": "ADCS ESC9",
     "password-safe": "Password Safe", "dcsync": "DCSync",
+    "elasticsearch": "Elasticsearch",
 }
 
 
