@@ -80,6 +80,7 @@ y documento.
 
 | Máquina | SO | Fecha | Técnicas |
 | --- | --- | --- | --- |
+| [Secret](maquinas/htb/facil/secret/) | Linux | 2026-12-11 | `enumeracion-web`, `exposicion-git`, `falsificacion-jwt`, `inyeccion-de-comandos`, `pwnkit` |
 | [Haystack](maquinas/htb/facil/haystack/) | Linux | 2026-12-09 | `elasticsearch`, `fuga-de-informacion`, `reutilizacion-de-credenciales`, `pwnkit` |
 | [Spindle](maquinas/htb/facil/spindle/) | Linux | 2026-12-06 | 🔒 _Máquina activa — write-up al retirarse_ |
 | [Bounty](maquinas/htb/facil/bounty/) | Windows | 2026-11-30 | `enumeracion-web`, `carga-de-archivos`, `web-config`, `rce`, `seimpersonate`, `juicypotato` |
