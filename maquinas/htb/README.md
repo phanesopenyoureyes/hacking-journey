@@ -59,6 +59,7 @@ La tabla se genera sola con `python scripts/generar-indice.py`. No la edites a m
 
 | Máquina | SO | Fecha | Técnicas |
 | --- | --- | --- | --- |
+| [DarkTrust](media/darktrust/) | Windows | 2026-12-12 | `iis`, `cve`, `credenciales-winscp`, `dll-hijacking`, `seimpersonate`, `godpotato` |
 | [Certified](media/certified/) | Windows | 2026-12-08 | `active-directory`, `bloodhound`, `writeowner`, `genericwrite`, `kerberoasting`, `shadow-credentials`, `adcs-esc9` |
 | [Administrator](media/administrator/) | Windows | 2026-12-07 | `active-directory`, `bloodhound`, `genericall`, `forcechangepassword`, `password-safe`, `kerberoasting`, `dcsync` |
 | [StreamIO](media/streamio/) | Windows | 2026-12-05 | `inyeccion-sql`, `lfi`, `rce`, `pivoting`, `mssql`, `crackeo-de-hash`, `credenciales-firefox`, `bloodhound`, `laps`, `active-directory` |

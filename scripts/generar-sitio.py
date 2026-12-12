@@ -101,6 +101,8 @@ TEC_LABEL = {
     "shadow-credentials": "Shadow Credentials", "adcs-esc9": "ADCS ESC9",
     "password-safe": "Password Safe", "dcsync": "DCSync",
     "elasticsearch": "Elasticsearch", "falsificacion-jwt": "Falsificación de JWT",
+    "credenciales-winscp": "Credenciales de WinSCP", "dll-hijacking": "Secuestro de DLL",
+    "godpotato": "GodPotato",
 }
 
 
