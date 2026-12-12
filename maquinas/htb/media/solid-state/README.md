@@ -146,7 +146,7 @@ que su cuenta está **restringida**):
 
 ```
 username: mindy
-pass: P@55W0rd1!2@
+pass: [censurada]
 ```
 
 ### Disparar la reverse
