@@ -103,6 +103,8 @@ TEC_LABEL = {
     "elasticsearch": "Elasticsearch", "falsificacion-jwt": "Falsificación de JWT",
     "credenciales-winscp": "Credenciales de WinSCP", "dll-hijacking": "Secuestro de DLL",
     "godpotato": "GodPotato",
+    "fuzzing-vhost": "Fuzzing de subdominios", "joomla": "Joomla",
+    "credenciales-en-bd": "Credenciales en base de datos", "apport": "Apport (CVE-2023-1326)",
 }
 
 
