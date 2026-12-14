@@ -16,6 +16,7 @@ La tabla se genera sola con `python scripts/generar-indice.py`. No la edites a m
 
 | Máquina | SO | Fecha | Técnicas |
 | --- | --- | --- | --- |
+| [Devvortex](facil/devvortex/) | Linux | 2026-12-14 | `enumeracion-web`, `fuzzing-vhost`, `joomla`, `cve`, `webshell`, `credenciales-en-bd`, `crackeo-de-hash`, `sudo-misconfig`, `apport` |
 | [Secret](facil/secret/) | Linux | 2026-12-11 | `enumeracion-web`, `exposicion-git`, `falsificacion-jwt`, `inyeccion-de-comandos`, `pwnkit` |
 | [Haystack](facil/haystack/) | Linux | 2026-12-09 | `elasticsearch`, `fuga-de-informacion`, `reutilizacion-de-credenciales`, `pwnkit` |
 | [Spindle](facil/spindle/) | Linux | 2026-12-06 | 🔒 _Máquina activa — write-up al retirarse_ |
