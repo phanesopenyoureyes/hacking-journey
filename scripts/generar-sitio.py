@@ -106,6 +106,8 @@ TEC_LABEL = {
     "fuzzing-vhost": "Fuzzing de subdominios", "joomla": "Joomla",
     "credenciales-en-bd": "Credenciales en base de datos", "apport": "Apport (CVE-2023-1326)",
     "freepbx": "FreePBX", "incron": "incron",
+    "metabase": "Metabase", "gameoverlay": "GameOver(lay)",
+    "credenciales-en-entorno": "Credenciales en variables de entorno",
 }
 
 
