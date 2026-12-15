@@ -89,7 +89,7 @@ y documento.
 | [Cohort](maquinas/htb/facil/cohort/) | Linux | 2026-11-21 | 🔒 _Máquina activa — write-up al retirarse_ |
 | [Enigma](maquinas/htb/facil/enigma/) | Linux | 2026-11-20 | 🔒 _Máquina activa — write-up al retirarse_ |
 | [Management](maquinas/htb/facil/management/) | Linux | 2026-11-20 | 🔒 _Máquina activa — write-up al retirarse_ |
-| [Connected](maquinas/htb/facil/connected/) | Linux | 2026-11-19 | 🔒 _Máquina activa — write-up al retirarse_ |
+| [Connected](maquinas/htb/facil/connected/) | Linux | 2026-11-19 | `enumeracion-web`, `freepbx`, `cve`, `inyeccion-sql`, `rce`, `incron`, `suid` |
 | [Mirai](maquinas/htb/facil/mirai/) | Linux | 2026-11-18 | `credenciales-por-defecto`, `fuzzing`, `pi-hole`, `sudo-misconfig`, `recuperacion-de-datos` |
 | [Active](maquinas/htb/facil/active/) | Windows | 2026-11-17 | `enumeracion-smb`, `gpp-passwords`, `kerberoasting`, `crackeo-de-hash`, `active-directory` |
 | [Return](maquinas/htb/facil/return/) | Windows | 2026-11-15 | `ldap-passback`, `captura-de-credenciales`, `winrm`, `server-operators`, `abuso-de-servicio` |
