@@ -80,6 +80,7 @@ y documento.
 
 | Máquina | SO | Fecha | Técnicas |
 | --- | --- | --- | --- |
+| [Analytics](maquinas/htb/facil/analytics/) | Linux | 2026-12-15 | `enumeracion-web`, `metabase`, `cve`, `rce`, `credenciales-en-entorno`, `kernel-exploit`, `gameoverlay` |
 | [Devvortex](maquinas/htb/facil/devvortex/) | Linux | 2026-12-14 | `enumeracion-web`, `fuzzing-vhost`, `joomla`, `cve`, `webshell`, `credenciales-en-bd`, `crackeo-de-hash`, `sudo-misconfig`, `apport` |
 | [Secret](maquinas/htb/facil/secret/) | Linux | 2026-12-11 | `enumeracion-web`, `exposicion-git`, `falsificacion-jwt`, `inyeccion-de-comandos`, `pwnkit` |
 | [Haystack](maquinas/htb/facil/haystack/) | Linux | 2026-12-09 | `elasticsearch`, `fuga-de-informacion`, `reutilizacion-de-credenciales`, `pwnkit` |
