@@ -108,6 +108,8 @@ TEC_LABEL = {
     "freepbx": "FreePBX", "incron": "incron",
     "metabase": "Metabase", "gameoverlay": "GameOver(lay)",
     "credenciales-en-entorno": "Credenciales en variables de entorno",
+    "dolibarr": "Dolibarr", "enlightenment": "Enlightenment",
+    "credenciales-en-config": "Credenciales en configuración",
 }
 
 
