@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://phanesopenyoureyes.github.io/hacking-journey/sitemap-index.xml

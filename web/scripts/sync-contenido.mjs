@@ -164,6 +164,7 @@ for (const { dir, col, maquinas } of COLECCIONES) {
       fm.push(`icono: ${yamlEscapar(icono)}`);
     } else {
       if (data.entidad != null) fm.push(`entidad: ${yamlEscapar(data.entidad)}`);
+      if (data.situacion != null) fm.push(`situacion: ${yamlEscapar(data.situacion)}`);
       if (data.tipo != null) fm.push(`tipo: ${yamlEscapar(data.tipo)}`);
       if (data.enlace != null) fm.push(`enlace: ${yamlEscapar(data.enlace)}`);
       if (data.repo != null) fm.push(`repo: ${yamlEscapar(data.repo)}`);

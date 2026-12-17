@@ -2,13 +2,18 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import TarjetaMaquina from '../../components/TarjetaMaquina.astro';
-import { DIFICULTADES, labelDif, labelSo } from '../../lib/datos.js';
+import { DIFICULTADES, labelDif, labelSo, etiquetaTecnica } from '../../lib/datos.js';
 
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const maquinas = (await getCollection('maquinas')).sort(
   (a, b) => String(b.data.fecha).localeCompare(String(a.data.fecha))
 );
 const difs = DIFICULTADES.filter((d) => maquinas.some((m) => m.data.dificultad === d));
 const sos = [...new Set(maquinas.map((m) => m.data.so || 'otro'))];
+
+// Mapa slug -> etiqueta legible, para que el prefiltro ?tec= muestre la etiqueta bonita (B7).
+const tecLabels = {};
+maquinas.forEach((m) => (m.data.tecnicas || []).forEach((t) => { tecLabels[t] = etiquetaTecnica(t); }));
 ---
 <Base activo="maquinas" titulo="Máquinas" descripcion="Writeups de máquinas retiradas de Hack The Box resueltas por Francisco Gutiérrez, filtrables por dificultad, sistema operativo y técnica.">
   <section class="cab">
@@ -35,11 +40,14 @@ const sos = [...new Set(maquinas.map((m) => m.data.so || 'otro'))];
   </section>
 
   <section class="contenedor listado">
+    <h2 class="sr-only">Listado de máquinas</h2>
     <div class="rejilla-maquinas" id="rejilla">
       {maquinas.map((m) => <TarjetaMaquina m={m} />)}
     </div>
     <p class="vacio" id="vacio" hidden>No hay máquinas que coincidan con el filtro.</p>
   </section>
+
+  <script type="application/json" id="tec-labels" set:html={JSON.stringify(tecLabels)}></script>
 
   <style>
     .cab { padding-block: clamp(40px, 7vw, 72px) 10px; }
@@ -61,47 +69,7 @@ const sos = [...new Set(maquinas.map((m) => m.data.so || 'otro'))];
     @media (max-width: 920px) { .rejilla-maquinas { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 580px) { .rejilla-maquinas { grid-template-columns: 1fr; } }
     .vacio { text-align: center; color: var(--texto-tenue); padding: 48px 0; }
-    .tarjeta.oculta { display: none; }
   </style>
 
-  <script is:inline>
-    (function () {
-      var estado = { dif: '', so: '', q: '' };
-      var tarjetas = Array.prototype.slice.call(document.querySelectorAll('#rejilla .tarjeta'));
-      var conteo = document.getElementById('conteo');
-      var vacio = document.getElementById('vacio');
-      var buscar = document.getElementById('buscar');
-
-      function aplicar() {
-        var n = 0;
-        tarjetas.forEach(function (t) {
-          var okDif = !estado.dif || t.dataset.dif === estado.dif;
-          var okSo = !estado.so || t.dataset.so === estado.so;
-          var q = estado.q.trim().toLowerCase();
-          var okQ = !q || t.dataset.nombre.indexOf(q) > -1 || (t.dataset.tec || '').indexOf(q) > -1;
-          var ver = okDif && okSo && okQ;
-          t.classList.toggle('oculta', !ver);
-          if (ver) n++;
-        });
-        if (conteo) conteo.textContent = n;
-        if (vacio) vacio.hidden = n !== 0;
-      }
-
-      document.querySelectorAll('.pildora').forEach(function (b) {
-        b.addEventListener('click', function () {
-          var f = b.dataset.filtro;
-          estado[f] = b.dataset.valor;
-          document.querySelectorAll('.pildora[data-filtro="' + f + '"]').forEach(function (o) { o.classList.remove('activa'); });
-          b.classList.add('activa');
-          aplicar();
-        });
-      });
-      if (buscar) buscar.addEventListener('input', function () { estado.q = buscar.value; aplicar(); });
-
-      // Prefiltro por ?tec= o ?q=
-      var params = new URLSearchParams(location.search);
-      var tec = params.get('tec') || params.get('q');
-      if (tec && buscar) { buscar.value = tec; estado.q = tec; aplicar(); }
-    })();
-  </script>
+  <script is:inline src={`${base}/js/maquinas.js`} defer></script>
 </Base>

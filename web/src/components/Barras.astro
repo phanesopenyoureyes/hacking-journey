@@ -25,4 +25,15 @@ const max = maxProp || Math.max(1, ...items.map((i) => i.valor));
   .barras__valor { color: var(--texto-tenue); font-size: 0.82rem; }
   @keyframes crecer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   @media (prefers-reduced-motion: reduce) { .barras__relleno { animation: none; } }
+  /* C7: en móvil la etiqueta va encima de la barra, no comprimida a su lado. */
+  @media (max-width: 520px) {
+    .barras__fila {
+      grid-template-columns: 1fr auto;
+      grid-template-areas: "label label" "pista valor";
+      row-gap: 5px;
+    }
+    .barras__label { grid-area: label; white-space: normal; }
+    .barras__pista { grid-area: pista; }
+    .barras__valor { grid-area: valor; }
+  }
 </style>

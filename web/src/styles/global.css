@@ -1,3 +1,7 @@
+/* Las fuentes propias (D6) se declaran en /fuentes/fuentes.css, un CSS estático
+   servido desde public/ (Vite no lo procesa, así no intenta resolver los woff2
+   en build). Se enlaza desde el <head> en Base.astro. */
+
 /* ============================================================
    Sistema de diseño — verde + violeta neón sobre oscuro
    ============================================================ */
@@ -33,22 +37,23 @@
 }
 
 :root[data-tema="claro"] {
-  --bg: #f3f6f8;
-  --bg-2: #eaeff2;
-  --panel: rgba(255, 255, 255, 0.86);
+  --bg: #eef2f5;
+  --bg-2: #e3e9ed;
+  --panel: #ffffff;
   --panel-solido: #ffffff;
-  --borde: rgba(30, 50, 65, 0.12);
-  --borde-fuerte: rgba(30, 50, 65, 0.22);
-  --texto: #0e1b24;
-  --texto-tenue: #466070;
-  --texto-debil: #6b8595;
-  --verde: #0f9d6b;
-  --verde-claro: #12b67c;
-  --violeta: #7c4dff;
-  --violeta-claro: #6a3df0;
-  --sombra: 0 18px 50px -24px rgba(20, 40, 55, 0.3);
-  --glow-verde: 0 0 0 1px rgba(15, 157, 107, 0.25), 0 10px 30px -14px rgba(15, 157, 107, 0.3);
-  --glow-violeta: 0 0 0 1px rgba(124, 77, 255, 0.22), 0 10px 30px -14px rgba(124, 77, 255, 0.3);
+  /* C6: bordes y sombra más marcados para que las tarjetas se lean como tarjetas. */
+  --borde: rgba(24, 44, 60, 0.20);
+  --borde-fuerte: rgba(24, 44, 60, 0.34);
+  --texto: #0c1820;
+  --texto-tenue: #3c5666;
+  --texto-debil: #566f7e;
+  --verde: #0a8f60;
+  --verde-claro: #0f9d6b;
+  --violeta: #6b38f5;
+  --violeta-claro: #5a2fe0;
+  --sombra: 0 10px 28px -14px rgba(18, 38, 52, 0.45), 0 2px 6px -3px rgba(18, 38, 52, 0.22);
+  --glow-verde: 0 0 0 1px rgba(10, 143, 96, 0.3), 0 10px 30px -14px rgba(10, 143, 96, 0.35);
+  --glow-violeta: 0 0 0 1px rgba(107, 56, 245, 0.28), 0 10px 30px -14px rgba(107, 56, 245, 0.35);
 }
 
 * { box-sizing: border-box; }
@@ -94,6 +99,14 @@ body::after {
 
 a { color: var(--verde); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Foco visible de teclado (E3): anillo claro solo para quien navega con tabulador,
+   nunca al hacer clic con el ratón. */
+:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; border-radius: 4px; }
+a:focus-visible, button:focus-visible, input:focus-visible,
+.boton:focus-visible, .pildora:focus-visible, .chip:focus-visible, .tarjeta:focus-visible {
+  outline: 2px solid var(--verde); outline-offset: 2px;
+}
 
 h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.15; letter-spacing: -0.01em; }
 
@@ -176,13 +189,30 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.1
 .seccion__cab h2 { font-size: clamp(1.7rem, 4vw, 2.5rem); margin: 10px 0 6px; }
 .seccion__cab p { color: var(--texto-tenue); max-width: 60ch; margin: 0; }
 
-/* Revelado al hacer scroll — solo se oculta si hay JS (mejora progresiva) */
-.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
-.js .reveal.visible { opacity: 1; transform: none; }
+/* Revelado al hacer scroll — mejora progresiva (C8):
+   - Sin JS, la clase .js nunca se añade, así que el contenido se ve siempre.
+   - Con movimiento reducido no se oculta nada (accesibilidad).
+   - Con JS hay además una red de seguridad que revela todo pasado un tiempo. */
+/* Solo se anima el desplazamiento, no la opacidad: así el texto nunca pasa por
+   un estado semitransparente de bajo contraste (que además rompía la medición
+   AA de Lighthouse). */
+.js .reveal { transform: translateY(18px); transition: transform 0.6s ease; }
+.js .reveal.visible { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal { transform: none !important; }
+}
 
 /* Utilidades */
 .mono { font-family: var(--mono); }
 .tenue { color: var(--texto-tenue); }
+.nowrap { white-space: nowrap; }
+/* Solo para lectores de pantalla: texto invisible pero anunciado (E3). */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Oculta las tarjetas que no pasan el filtro. Va en global.css (no en el
+   <style> de la página) porque la tarjeta la renderiza el componente
+   TarjetaMaquina, con otro ámbito de estilos: una regla scoped de la página no
+   llegaría a casar. */
+.tarjeta.oculta { display: none !important; }
 .grid { display: grid; gap: 18px; }
 
 ::selection { background: color-mix(in srgb, var(--verde) 35%, transparent); color: var(--texto); }

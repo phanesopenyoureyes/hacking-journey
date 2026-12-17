@@ -2,6 +2,29 @@
 
 export const BASE = '/hacking-journey';
 
+// Datos personales y de contacto (fuente única: los usan hero, cabecera,
+// pie, "Sobre mí", los CTA de los writeups y el JSON-LD).
+export const PERFIL = {
+  nombre: 'Francisco Gutiérrez García',
+  alias: 'ph4n3s',
+  rol: 'Seguridad ofensiva',
+  subtitulo: 'Seguridad ofensiva · alias ph4n3s en Hack The Box',
+  idioma: 'C1 inglés · Cambridge',
+};
+
+export const CONTACTO = {
+  linkedin: 'https://www.linkedin.com/in/francisco-gutierrez-garcia',
+  github: 'https://github.com/phanesopenyoureyes',
+  htb: 'https://app.hackthebox.com/users/4011018',
+  email: 'fgg170708@proton.me',
+  repo: 'https://github.com/phanesopenyoureyes/hacking-journey',
+};
+
+// Sigla corta de una certificación a partir de su título ("eJPT — ..." -> "eJPT").
+export function siglaCert(titulo) {
+  return String(titulo || '').split('—')[0].trim();
+}
+
 export const TEC_LABEL = {
   "enumeracion-web": "Enumeración web", "enumeracion-smb": "Enumeración SMB",
   "reutilizacion-de-credenciales": "Reutilización de credenciales",
@@ -67,6 +90,12 @@ export const TEC_LABEL = {
   "credenciales-en-entorno": "Credenciales en variables de entorno",
   "dolibarr": "Dolibarr", "enlightenment": "Enlightenment",
   "credenciales-en-config": "Credenciales en configuración",
+  "idor": "IDOR", "analisis-de-pcap": "Análisis de PCAP",
+  "linux-capabilities": "Linux capabilities",
+  // Temas de certificaciones, herramientas y preparación (evitan "Enumeracion", "Htb"...).
+  "enumeracion": "Enumeración", "organizacion": "Organización", "htb": "HTB",
+  "pentesting": "Pentesting", "redes": "Redes", "web": "Web",
+  "informe": "Informe", "bash": "Bash",
 };
 
 export const DIFICULTADES = ['facil', 'media', 'dificil', 'insane'];

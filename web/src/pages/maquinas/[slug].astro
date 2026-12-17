@@ -1,7 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { labelDif, labelSo, etiquetaTecnica, fechaLegible } from '../../lib/datos.js';
+import CtaContacto from '../../components/CtaContacto.astro';
+import { labelDif, labelSo, etiquetaTecnica, fechaLegible, PERFIL, CONTACTO } from '../../lib/datos.js';
 
 export async function getStaticPaths() {
   const maquinas = await getCollection('maquinas');
@@ -13,11 +14,28 @@ const d = m.data;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const { Content, headings } = await render(m);
 const toc = headings.filter((h) => h.depth === 2);
+const descripcion = `Writeup de la máquina ${d.titulo} (${labelDif(d.dificultad)}, ${labelSo(d.so)}) de Hack The Box: ${(d.tecnicas || []).slice(0, 4).map(etiquetaTecnica).join(', ')}.`;
+
+// JSON-LD TechArticle (B6).
+const articuloLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: `${d.titulo} · Writeup de Hack The Box`,
+  description: descripcion,
+  inLanguage: 'es',
+  ...(d.fecha ? { datePublished: d.fecha } : {}),
+  about: (d.tecnicas || []).map((t) => etiquetaTecnica(t)),
+  keywords: (d.tecnicas || []).map((t) => etiquetaTecnica(t)).join(', '),
+  author: { '@type': 'Person', name: PERFIL.nombre, url: CONTACTO.linkedin },
+  publisher: { '@type': 'Person', name: PERFIL.nombre },
+  ...(d.icono ? { image: new URL(d.icono, Astro.site).href } : {}),
+};
 ---
 <Base
   activo="maquinas"
   titulo={d.titulo}
-  descripcion={`Writeup de la máquina ${d.titulo} (${labelDif(d.dificultad)}, ${labelSo(d.so)}) de Hack The Box: ${(d.tecnicas || []).slice(0, 4).map(etiquetaTecnica).join(', ')}.`}
+  descripcion={descripcion}
+  jsonld={articuloLd}
 >
   <article class="writeup">
     <div class="contenedor">
@@ -62,12 +80,13 @@ const toc = headings.filter((h) => h.depth === 2);
             </div>
           )}
           {d.htb && (
-            <a class="boton boton--primario ficha__htb" href={d.htb} rel="noopener" target="_blank">Ver en HTB ↗</a>
+            <a class="boton boton--primario ficha__htb" href={d.htb} rel="noopener noreferrer" target="_blank">Ver en HTB ↗</a>
           )}
         </aside>
 
         <div class="prosa">
           <Content />
+          <CtaContacto />
         </div>
       </div>
     </div>

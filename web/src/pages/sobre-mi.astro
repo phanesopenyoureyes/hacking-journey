@@ -37,7 +37,7 @@ const contacto = [
       </p>
 
       <blockquote class="nota nota--info">
-        <strong>Qué es mío y en qué me ayuda la IA.</strong>
+        <strong>Qué es mío y en qué me ayuda la IA.</strong>{' '}
         Las máquinas las resuelvo yo y los writeups los redacto yo: el camino, los atascos reales y
         las decisiones técnicas son míos. Uso <strong>Claude Code</strong> para pulir la redacción y
         para afinar las notas de mitigación del final de cada máquina. Si ves un fragmento en primera
@@ -49,15 +49,15 @@ const contacto = [
       <h2 class="contacto__tit">Contacto</h2>
       <div class="contacto__botones">
         {contacto.map((c) => (
-          <a class={`boton ${c.primario ? 'boton--primario' : 'boton--violeta'}`} href={c.url} rel="noopener" target="_blank">{c.txt} ↗</a>
+          <a class={`boton ${c.primario ? 'boton--primario' : 'boton--violeta'}`} href={c.url} rel="noopener noreferrer" target="_blank">{c.txt} ↗</a>
         ))}
       </div>
     </div>
 
     <div class="prosa reveal">
       <blockquote class="nota nota--aviso">
-        <strong>Fines educativos.</strong>
-        Todo el contenido tiene fines exclusivamente educativos. Solo documento máquinas
+        <strong>Fines educativos.</strong>{' '}
+        Todo el contenido tiene fines exclusivamente educativos. Solo documento máquinas{' '}
         <strong>retiradas</strong> de Hack The Box, resueltas en entornos de laboratorio autorizados.
       </blockquote>
     </div>

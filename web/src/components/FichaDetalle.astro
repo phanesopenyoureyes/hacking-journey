@@ -1,5 +1,6 @@
 ---
 import { etiquetaTecnica, fechaLegible } from '../lib/datos.js';
+import CtaContacto from './CtaContacto.astro';
 const { f, Content, headings = [], rutaBase, etiqueta } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const d = f.data;
@@ -33,9 +34,9 @@ const externo = d.enlace || d.repo;
             <ul class="ficha__chips">{d.temas.map((t) => <li class="chip chip--verde">{etiquetaTecnica(t)}</li>)}</ul>
           </div>
         )}
-        {externo && <a class="boton boton--primario ficha__htb" href={externo} rel="noopener" target="_blank">{d.repo ? 'Ver repositorio ↗' : 'Más información ↗'}</a>}
+        {externo && <a class="boton boton--primario ficha__htb" href={externo} rel="noopener noreferrer" target="_blank">{d.repo ? 'Ver repositorio ↗' : 'Más información ↗'}</a>}
       </aside>
-      <div class="prosa"><Content /></div>
+      <div class="prosa"><Content /><CtaContacto /></div>
     </div>
   </div>
 </article>

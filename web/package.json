@@ -6,11 +6,12 @@
   "scripts": {
     "sync": "node scripts/sync-contenido.mjs",
     "dev": "npm run sync && astro dev",
-    "build": "npm run sync && astro build",
+    "build": "npm run sync && astro build && node scripts/optimizar-html.mjs",
     "preview": "astro preview"
   },
   "dependencies": {
-    "astro": "5.14.1",
+    "@astrojs/sitemap": "3.7.8",
+    "astro": "7.5.2",
     "gray-matter": "4.0.3"
   }
 }

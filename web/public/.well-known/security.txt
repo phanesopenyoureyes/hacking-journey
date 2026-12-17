@@ -1,0 +1,7 @@
+# Política de divulgación de vulnerabilidades (RFC 9116).
+# Este es un sitio estático de writeups; aun así, si encuentras un
+# problema de seguridad en el propio sitio, avísame.
+Contact: mailto:fgg170708@proton.me
+Expires: 2027-12-31T23:00:00.000Z
+Preferred-Languages: es, en
+Canonical: https://phanesopenyoureyes.github.io/hacking-journey/.well-known/security.txt

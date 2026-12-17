@@ -27,7 +27,7 @@ const base = {
 
 const certificaciones = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/certificaciones" }),
-  schema: z.object({ ...base, entidad: z.string().default(""), enlace: z.string().default("") }),
+  schema: z.object({ ...base, entidad: z.string().default(""), enlace: z.string().default(""), situacion: z.string().default("") }),
 });
 
 const herramientas = defineCollection({
