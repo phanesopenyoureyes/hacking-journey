@@ -18,22 +18,28 @@ const nav = [
 const tituloPagina = titulo ? `${titulo} · Francisco Gutiérrez` : 'Francisco Gutiérrez · HTB writeups';
 const desc = descripcion || 'Writeups propios de máquinas retiradas de Hack The Box, en español. Portfolio de ciberseguridad de Francisco Gutiérrez García.';
 
-// Política de seguridad de contenido (D5). El sitio no hace ninguna petición a
-// terceros (fuentes e iconos son propios), así que casi todo es 'self'.
+// Política de seguridad de contenido (D5). El sitio es propio (fuentes e iconos
+// locales), así que la base es 'self'.
 // - El único <script> inline es el anti-parpadeo del <head>; se permite por su
 //   hash SHA-256 en vez de abrir 'unsafe-inline' a todos los scripts.
-// - style-src necesita 'unsafe-inline' por los atributos style="--var:..." que
-//   usan las gráficas (donut, barras, heatmap); es un riesgo bajo y acotado.
+// - style-src necesita 'unsafe-inline' por los atributos style="--var:..." de las
+//   gráficas (donut, barras, heatmap); riesgo bajo y acotado.
+// - Google Translate (selector ES/EN): el widget carga JS/CSS/imágenes de los
+//   dominios de Google y usa eval, así que hay que permitir esos orígenes. Es el
+//   coste de ofrecer la traducción automática en cliente; solo afecta a quien
+//   pulsa "EN". Si algún día se quita el selector, se pueden borrar estas líneas.
 const hashScriptInline = 'sha256-QrU9Fxi40neYpt2jrCU61mcBxT5FXNc849indm98jVo=';
+const GT = 'https://translate.google.com https://translate.googleapis.com https://www.gstatic.com https://www.google.com';
 const csp = [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
-  "img-src 'self' data:",
+  `img-src 'self' data: ${GT}`,
   "font-src 'self'",
-  "style-src 'self' 'unsafe-inline'",
-  `script-src 'self' '${hashScriptInline}'`,
-  "connect-src 'self'",
+  `style-src 'self' 'unsafe-inline' ${GT}`,
+  `script-src 'self' 'unsafe-eval' '${hashScriptInline}' ${GT}`,
+  `connect-src 'self' ${GT}`,
+  `frame-src ${GT}`,
   "form-action 'self'",
   "manifest-src 'self'",
   "upgrade-insecure-requests",
@@ -105,6 +111,10 @@ const csp = [
           <a href={CONTACTO.github} rel="noopener noreferrer" target="_blank" aria-label="GitHub de Francisco Gutiérrez">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48l-.01-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.26-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.39.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85l-.01 2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
           </a>
+        </div>
+        <div class="lang-switch" id="langSwitch" aria-label="Idioma / Language">
+          <button type="button" data-lang="es" title="Español">ES</button>
+          <button type="button" data-lang="en" title="English">EN</button>
         </div>
         <button class="toggle-tema" id="toggleTema" type="button" aria-label="Cambiar tema">
           <svg class="icono-luna" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -194,5 +204,6 @@ const csp = [
     </style>
 
     <script is:inline src={`${base}/js/base.js`} defer></script>
+    <script is:inline src={`${base}/js/lang.js`} defer></script>
   </body>
 </html>
