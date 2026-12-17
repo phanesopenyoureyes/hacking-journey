@@ -14,7 +14,11 @@ const d = m.data;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const { Content, headings } = await render(m);
 const toc = headings.filter((h) => h.depth === 2);
-const descripcion = `Writeup de la máquina ${d.titulo} (${labelDif(d.dificultad)}, ${labelSo(d.so)}) de Hack The Box: ${(d.tecnicas || []).slice(0, 4).map(etiquetaTecnica).join(', ')}.`;
+const estado = d.estado || 'publicado';
+const tecLista = (d.tecnicas || []).slice(0, 4).map(etiquetaTecnica).join(', ');
+const descripcion = estado === 'activa'
+  ? `${d.titulo} (${labelDif(d.dificultad)}, ${labelSo(d.so)}): máquina activa de Hack The Box, resuelta; el writeup se publicará cuando HTB la retire.`
+  : `Writeup de la máquina ${d.titulo} (${labelDif(d.dificultad)}, ${labelSo(d.so)}) de Hack The Box${tecLista ? `: ${tecLista}` : ''}.`;
 
 // JSON-LD TechArticle (B6).
 const articuloLd = {

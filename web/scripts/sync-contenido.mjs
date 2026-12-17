@@ -63,8 +63,32 @@ function normalizarCuerpo(body, publicPrefix) {
     (m, txt, url) => `<a class="boton-md" href="${url.trim()}">${txt}</a>`);
   // Cualquier otro attr-list suelto { .algo } tras texto: se elimina
   b = b.replace(/\{\s*\.[^}]*\}/g, "");
-  // Admoniciones MkDocs (!!! tipo "titulo") -> cita simple
-  b = b.replace(/^!!!\s+\w+\s*(?:"([^"]*)")?\s*$/gm, (m, t) => (t ? `> **${t}**` : "> "));
+  // Admoniciones MkDocs (!!! tipo "titulo" + cuerpo indentado 4 espacios) -> cita (blockquote).
+  {
+    const lineas = b.split("\n");
+    const out = [];
+    for (let i = 0; i < lineas.length; i++) {
+      const mAdm = lineas[i].match(/^!!!\s+\w+\s*(?:"([^"]*)")?\s*$/);
+      if (!mAdm) { out.push(lineas[i]); continue; }
+      if (mAdm[1]) out.push(`> **${mAdm[1]}**`);
+      let primera = true;
+      let j = i + 1;
+      for (; j < lineas.length; j++) {
+        const ln = lineas[j];
+        if (ln.trim() === "") { out.push(">"); continue; }
+        if (/^(\s{4}|\t)/.test(ln)) {
+          if (primera && mAdm[1]) out.push(">");
+          out.push(`> ${ln.replace(/^(\s{4}|\t)/, "")}`);
+          primera = false;
+        } else break;
+      }
+      i = j - 1;
+    }
+    b = out.join("\n");
+  }
+  // Secciones vacías marcadas PENDIENTE (p. ej. "## Qué he aprendido\n\nPENDIENTE"):
+  // se omiten en la web (siguen como recordatorio en el README fuente).
+  b = b.replace(/\n#{2,6}\s+[^\n]+\s*\n+PENDIENTE\s*(?=\n#|\s*$)/g, "\n");
   b = b.trim();
   // Quita el H1 inicial (la plantilla ya muestra la cabecera)
   b = b.replace(/^#\s+.*\n+/, "");
@@ -118,7 +142,12 @@ for (const { dir, col, maquinas } of COLECCIONES) {
   for (const file of readmes) {
     const raw = fs.readFileSync(file, "utf8");
     const { data, content } = matter(raw);
-    if ((data.estado || "").trim() !== "publicado") continue;
+    const estado = (data.estado || "").trim();
+    // Máquinas: además de las publicadas, se muestran las "activa" (bloqueadas,
+    // writeup al retirarse) y "pendiente" (writeup casi listo), como hacía MkDocs.
+    // El resto de colecciones solo muestra lo publicado.
+    const estadosVisibles = maquinas ? ["publicado", "activa", "pendiente"] : ["publicado"];
+    if (!estadosVisibles.includes(estado)) continue;
 
     const slug = slugDe(file);
     const srcDir = path.dirname(file);
@@ -156,6 +185,7 @@ for (const { dir, col, maquinas } of COLECCIONES) {
     fm.push(`coleccion: ${yamlEscapar(col)}`);
     fm.push(`fecha: ${yamlEscapar(fechaISO(data.fecha))}`);
     if (maquinas) {
+      fm.push(`estado: ${yamlEscapar(estado || "publicado")}`);
       fm.push(`dificultad: ${yamlEscapar(dificultad)}`);
       fm.push(`so: ${yamlEscapar(data.so || "")}`);
       fm.push(`tecnicas: ${yamlArray(data.tecnicas)}`);

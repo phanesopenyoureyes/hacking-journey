@@ -7,6 +7,7 @@ const maquinas = defineCollection({
     titulo: z.string(),
     slug: z.string(),
     coleccion: z.string(),
+    estado: z.string().default("publicado"),
     fecha: z.string().default(""),
     dificultad: z.string().default(""),
     so: z.string().default(""),
