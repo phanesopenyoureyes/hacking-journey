@@ -249,7 +249,10 @@ const personaLd = {
     .matriz { display: grid; grid-template-columns: minmax(74px, auto) repeat(var(--cols), 1fr); gap: 8px; align-items: stretch; }
     .matriz__esq { }
     .matriz__cabcol { text-align: center; font-size: 0.82rem; color: var(--texto-tenue); padding-bottom: 2px; }
-    .matriz__cabfila { display: flex; align-items: center; font-size: 0.9rem; font-family: var(--display); }
+    /* Etiqueta de fila con color de alto contraste (la dificultad la indica el
+       propio texto, no solo el color): evita el fallo de contraste AA del rosa
+       "Insane" sobre el panel oscuro. */
+    .matriz__cabfila { display: flex; align-items: center; font-size: 0.9rem; font-weight: 600; font-family: var(--display); color: var(--texto); }
     /* El número es grande y en negrita (texto grande AA) y el verde se mezcla
        sobre el panel sólido, no transparente, para mantener el contraste (E3). */
     .matriz__celda { display: grid; place-items: center; min-height: 54px; border-radius: 10px; font-size: 1.2rem; font-weight: 700; color: var(--texto); border: 1px solid var(--borde); background: color-mix(in srgb, var(--verde) calc(var(--i) * 50%), var(--panel-solido)); }

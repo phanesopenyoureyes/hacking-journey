@@ -193,10 +193,13 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.1
    - Sin JS, la clase .js nunca se añade, así que el contenido se ve siempre.
    - Con movimiento reducido no se oculta nada (accesibilidad).
    - Con JS hay además una red de seguridad que revela todo pasado un tiempo. */
-.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
-.js .reveal.visible { opacity: 1; transform: none; }
+/* Solo se anima el desplazamiento, no la opacidad: así el texto nunca pasa por
+   un estado semitransparente de bajo contraste (que además rompía la medición
+   AA de Lighthouse). */
+.js .reveal { transform: translateY(18px); transition: transform 0.6s ease; }
+.js .reveal.visible { transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  .js .reveal { opacity: 1 !important; transform: none !important; }
+  .js .reveal { transform: none !important; }
 }
 
 /* Utilidades */
