@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import CtaContacto from '../../components/CtaContacto.astro';
 import { labelDif, labelSo, etiquetaTecnica, fechaLegible } from '../../lib/datos.js';
 
 export async function getStaticPaths() {
@@ -68,6 +69,7 @@ const toc = headings.filter((h) => h.depth === 2);
 
         <div class="prosa">
           <Content />
+          <CtaContacto />
         </div>
       </div>
     </div>

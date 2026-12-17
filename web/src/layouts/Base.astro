@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { PERFIL, CONTACTO } from '../lib/datos.js';
 
 const { titulo, descripcion, activo } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -49,14 +50,23 @@ const desc = descripcion || 'Writeups propios de máquinas retiradas de Hack The
     <header class="cabecera">
       <div class="contenedor cabecera__fila">
         <a class="marca" href={`${base}/`}>
-          <span class="marca__prompt mono">ph4n3s@htb</span>
+          <span class="marca__prompt mono">{PERFIL.alias}@htb</span>
           <span class="marca__sep mono">:~$</span>
+          <span class="marca__nombre">{PERFIL.nombre}</span>
         </a>
         <nav class="nav" aria-label="Navegación principal">
           {nav.map((n) => (
             <a href={n.href} class={`nav__enlace${activo === n.id ? ' activo' : ''}`}>{n.txt}</a>
           ))}
         </nav>
+        <div class="social" aria-label="Perfiles">
+          <a href={CONTACTO.linkedin} rel="noopener noreferrer" target="_blank" aria-label="LinkedIn de Francisco Gutiérrez">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.84-2.05 3.78-2.05 4.04 0 4.79 2.66 4.79 6.12V21h-4v-5.47c0-1.3-.02-2.98-1.82-2.98-1.82 0-2.1 1.42-2.1 2.88V21H9z"/></svg>
+          </a>
+          <a href={CONTACTO.github} rel="noopener noreferrer" target="_blank" aria-label="GitHub de Francisco Gutiérrez">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48l-.01-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.26-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.39.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85l-.01 2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+          </a>
+        </div>
         <button class="toggle-tema" id="toggleTema" type="button" aria-label="Cambiar tema">
           <svg class="icono-luna" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
           <svg class="icono-sol" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -83,8 +93,10 @@ const desc = descripcion || 'Writeups propios de máquinas retiradas de Hack The
           <p class="tenue">Francisco Gutiérrez García · writeups propios de máquinas retiradas de Hack The Box.</p>
         </div>
         <div class="pie__links">
-          <a href="https://app.hackthebox.com/" rel="noopener" target="_blank">Hack The Box</a>
-          <a href="https://github.com/phanesopenyoureyes/hacking-journey" rel="noopener" target="_blank">Repositorio</a>
+          <a href={`mailto:${CONTACTO.email}`}>{CONTACTO.email}</a>
+          <a href={CONTACTO.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+          <a href={CONTACTO.github} rel="noopener noreferrer" target="_blank">GitHub</a>
+          <a href={CONTACTO.repo} rel="noopener noreferrer" target="_blank">Repositorio</a>
           <span class="tenue mono">Textos CC BY 4.0 · Código Apache 2.0</span>
         </div>
       </div>
@@ -96,13 +108,20 @@ const desc = descripcion || 'Writeups propios de máquinas retiradas de Hack The
 
       .cabecera { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--borde); }
       .cabecera__fila { display: flex; align-items: center; gap: 20px; height: 66px; }
-      .marca { display: inline-flex; gap: 6px; font-size: 0.95rem; font-weight: 600; }
+      .marca { display: inline-flex; align-items: baseline; gap: 6px; font-size: 0.95rem; font-weight: 600; }
       .marca:hover { text-decoration: none; }
       .marca__prompt { color: var(--verde); }
       .marca__sep { color: var(--texto-tenue); }
+      .marca__nombre { font-family: var(--display); color: var(--texto); margin-left: 6px; white-space: nowrap; }
+      @media (max-width: 1040px) { .marca__nombre { display: none; } }
 
-      .nav { display: flex; gap: 4px; margin-left: auto; }
-      .nav__enlace { font-family: var(--display); font-size: 0.9rem; font-weight: 500; color: var(--texto-tenue); padding: 8px 13px; border-radius: 999px; transition: color 0.15s, background 0.15s; }
+      .social { display: flex; gap: 4px; }
+      .social a { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--borde); color: var(--texto-tenue); transition: color 0.2s, border-color 0.2s; }
+      .social a:hover { color: var(--verde); border-color: var(--verde); }
+      @media (max-width: 480px) { .social { display: none; } }
+
+      .nav { display: flex; gap: 2px; margin-left: auto; }
+      .nav__enlace { font-family: var(--display); font-size: 0.9rem; font-weight: 500; color: var(--texto-tenue); padding: 8px 12px; border-radius: 999px; white-space: nowrap; transition: color 0.15s, background 0.15s; }
       .nav__enlace:hover { color: var(--texto); text-decoration: none; background: color-mix(in srgb, var(--panel-solido) 60%, transparent); }
       .nav__enlace.activo { color: var(--verde); }
 

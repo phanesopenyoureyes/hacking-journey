@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import Donut from '../components/Donut.astro';
 import Barras from '../components/Barras.astro';
 import TarjetaMaquina from '../components/TarjetaMaquina.astro';
-import { DIFICULTADES, labelDif, labelSo, etiquetaTecnica } from '../lib/datos.js';
+import { DIFICULTADES, labelDif, labelSo, etiquetaTecnica, PERFIL, CONTACTO, siglaCert, fechaLegible } from '../lib/datos.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -52,38 +52,65 @@ const maxCelda = Math.max(1, ...matriz.flatMap((f) => f.celdas));
 
 const destacadas = maquinas.slice(0, 6);
 
-const stats = [
-  { num: total, label: 'Máquinas resueltas', suf: '' },
-  { num: totalTecnicas, label: 'Técnicas distintas', suf: '' },
-  { num: Object.keys(herrCont).length, label: 'Herramientas usadas', suf: '' },
-  { num: certs.length + herramientas.length + preparacion.length, label: 'Fichas de apoyo', suf: '' },
+// Credenciales (A1): salen del contenido, nunca hardcodeadas.
+const linux = soCont.linux || 0;
+const windows = soCont.windows || 0;
+// Certificación obtenida (situacion) y en preparación (preparacion sin cert obtenida).
+const obtenida = certs.find((c) => c.data.situacion === 'obtenida') || certs[0];
+const enPrep = preparacion.find((p) => !certs.some((c) => c.data.slug === p.data.slug));
+
+// Contadores animados (A2): bajan a la sección de métricas, sin "fichas de apoyo".
+const contadores = [
+  { num: total, label: 'Máquinas resueltas' },
+  { num: totalTecnicas, label: 'Técnicas distintas' },
+  { num: Object.keys(herrCont).length, label: 'Herramientas usadas' },
 ];
 ---
 
 <Base activo="inicio">
-  <!-- HERO -->
+  <!-- HERO: identidad de portfolio -->
   <section class="hero">
     <div class="contenedor hero__cont">
-      <p class="eyebrow">Portfolio de ciberseguridad</p>
-      <h1 class="hero__titulo">
-        Rompo máquinas de <span class="grad">Hack The Box</span><br />y lo documento en español.
-      </h1>
+      <p class="hero__prompt mono">{PERFIL.alias}@htb:~$ <span>whoami</span></p>
+      <h1 class="hero__nombre">{PERFIL.nombre}</h1>
+      <p class="hero__sub">Seguridad ofensiva · alias <strong>{PERFIL.alias}</strong> en Hack The Box</p>
+      <p class="hero__lema">Rompo máquinas de Hack The Box y lo documento en español.</p>
       <p class="hero__desc">
-        Writeups propios de máquinas <strong>retiradas</strong>: enumeración, explotación y escalada de
-        privilegios paso a paso, con la prueba delante. Todo lo que ves aquí lo he resuelto y escrito yo.
+        En cada máquina explico el <strong>porqué</strong> de cada paso —no solo el comando— y cierro con la
+        nota de mitigación que habría evitado el fallo. Estudio <strong>ASIR</strong>, tengo el <strong>eJPT</strong>
+        y busco <strong>prácticas en ciberseguridad ofensiva</strong>.
       </p>
-      <div class="hero__acciones">
-        <a class="boton boton--primario" href={`${base}/maquinas/`}>Ver las máquinas →</a>
-        <a class="boton boton--violeta" href="#metrics">Ver métricas</a>
-      </div>
 
-      <div class="stats" id="stats">
-        {stats.map((s) => (
-          <div class="stat panel">
-            <span class="stat__num mono" data-contar={s.num}>0</span>
-            <span class="stat__label">{s.label}</span>
+      <div class="cred">
+        <div class="cred__tile panel">
+          <span class="cred__num mono">{total}</span>
+          <span class="cred__lbl">máquinas resueltas</span>
+        </div>
+        {obtenida && (
+          <div class="cred__tile panel">
+            <span class="cred__num cred__num--txt">{siglaCert(obtenida.data.titulo)}</span>
+            <span class="cred__lbl">certificación obtenida{obtenida.data.fecha ? ` · ${fechaLegible(obtenida.data.fecha).replace(/^\d+ /, '')}` : ''}</span>
           </div>
-        ))}
+        )}
+        {enPrep && (
+          <div class="cred__tile panel">
+            <span class="cred__num cred__num--txt">{siglaCert(enPrep.data.titulo)}</span>
+            <span class="cred__lbl">certificación en preparación</span>
+          </div>
+        )}
+      </div>
+      <ul class="cred__chips">
+        <li class="chip">{linux} Linux</li>
+        <li class="chip">{windows} Windows</li>
+        <li class="chip">{PERFIL.idioma}</li>
+      </ul>
+
+      <div class="hero__acciones">
+        <a class="boton boton--primario" href={`${base}/maquinas/`}>Ver máquinas →</a>
+        <a class="boton boton--violeta" href={`mailto:${CONTACTO.email}`}>Contacto</a>
+        <a class="boton" href={CONTACTO.htb} rel="noopener noreferrer" target="_blank">Hack The Box ↗</a>
+        <a class="boton" href={CONTACTO.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn ↗</a>
+        <a class="boton" href={CONTACTO.github} rel="noopener noreferrer" target="_blank">GitHub ↗</a>
       </div>
     </div>
   </section>
@@ -95,6 +122,15 @@ const stats = [
         <p class="eyebrow">// metrics</p>
         <h2>El trabajo, en números</h2>
         <p>Agregados en vivo a partir de los writeups publicados. Se actualizan solos cada vez que subo una máquina.</p>
+      </div>
+
+      <div class="stats" id="stats">
+        {contadores.map((s) => (
+          <div class="stat panel reveal">
+            <span class="stat__num mono" data-contar={s.num}>0</span>
+            <span class="stat__label">{s.label}</span>
+          </div>
+        ))}
       </div>
 
       <div class="metrica-grid">
@@ -159,19 +195,32 @@ const stats = [
   </section>
 
   <style>
-    .hero { padding-block: clamp(64px, 11vw, 128px) 24px; }
-    .hero__cont { max-width: 860px; }
-    .hero__titulo { font-size: clamp(2.1rem, 6.2vw, 4rem); line-height: 1.05; margin: 18px 0 0; }
-    .grad { background: linear-gradient(110deg, var(--verde), var(--violeta-claro)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .hero__desc { font-size: clamp(1.02rem, 2vw, 1.2rem); color: var(--texto-tenue); max-width: 60ch; margin: 22px 0 0; }
+    .hero { padding-block: clamp(36px, 6vw, 60px) clamp(28px, 4vw, 44px); }
+    .hero__cont { max-width: 880px; }
+    .hero__prompt { color: var(--verde); font-size: 0.85rem; letter-spacing: 0.04em; margin: 0; }
+    .hero__prompt span { color: var(--texto-tenue); }
+    .hero__nombre { font-size: clamp(2.2rem, 5.6vw, 3.6rem); line-height: 1.04; margin: 14px 0 0; }
+    .hero__sub { font-size: clamp(1.05rem, 2.2vw, 1.35rem); font-family: var(--display); font-weight: 500; color: var(--violeta-claro); margin: 10px 0 0; }
+    .hero__sub strong { color: var(--verde); }
+    .hero__lema { font-family: var(--mono); font-size: 0.86rem; color: var(--texto-tenue); margin: 12px 0 0; }
+    .hero__desc { font-size: clamp(0.98rem, 1.6vw, 1.1rem); color: var(--texto-tenue); max-width: 64ch; margin: 16px 0 0; }
     .hero__desc strong { color: var(--texto); }
-    .hero__acciones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
 
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 52px; }
+    .cred { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px; }
+    .cred__tile { padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
+    .cred__num { font-family: var(--display); font-size: clamp(1.7rem, 3.4vw, 2.3rem); font-weight: 700; color: var(--verde); line-height: 1; }
+    .cred__num--txt { color: var(--violeta-claro); }
+    .cred__lbl { font-size: 0.82rem; color: var(--texto-tenue); }
+    .cred__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+    @media (max-width: 680px) { .cred { grid-template-columns: 1fr; } }
+
+    .hero__acciones { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 30px; }
     .stat { padding: 22px 20px; display: flex; flex-direction: column; gap: 6px; }
     .stat__num { font-family: var(--display); font-size: clamp(2rem, 4.4vw, 2.9rem); font-weight: 700; color: var(--verde); line-height: 1; }
     .stat__label { font-size: 0.86rem; color: var(--texto-tenue); }
-    @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 680px) { .stats { grid-template-columns: 1fr; } }
 
     .metrica-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
     .metrica { padding: 24px; }

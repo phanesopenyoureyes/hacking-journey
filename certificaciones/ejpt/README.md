@@ -2,6 +2,7 @@
 titulo: "eJPT — Junior Penetration Tester"
 fecha: 2026-10-30
 entidad: "INE Security (eLearnSecurity)"
+situacion: obtenida
 estado: publicado
 enlace: "https://certs.ine.com/8e06fa35-b83f-44bb-b02c-2d12024fd260#acc.2epksVSN"
 temas: [pentesting, redes, web, enumeracion]
