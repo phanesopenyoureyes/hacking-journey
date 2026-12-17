@@ -1,18 +1,6 @@
-/* ============================================================
-   Fuentes propias (D6): servidas desde el propio dominio, sin
-   peticiones a fonts.googleapis.com / fonts.gstatic.com.
-   La ruta incluye la base del sitio porque es fija.
-   font-display: swap => el texto se ve con la fuente de sistema
-   mientras carga la tipografía, nunca queda invisible.
-   ============================================================ */
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("/hacking-journey/fuentes/inter-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("/hacking-journey/fuentes/inter-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("/hacking-journey/fuentes/inter-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 500; font-display: swap; src: url("/hacking-journey/fuentes/space-grotesk-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 600; font-display: swap; src: url("/hacking-journey/fuentes/space-grotesk-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 700; font-display: swap; src: url("/hacking-journey/fuentes/space-grotesk-latin-700-normal.woff2") format("woff2"); }
-@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("/hacking-journey/fuentes/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("/hacking-journey/fuentes/jetbrains-mono-latin-500-normal.woff2") format("woff2"); }
+/* Las fuentes propias (D6) se declaran en /fuentes/fuentes.css, un CSS estático
+   servido desde public/ (Vite no lo procesa, así no intenta resolver los woff2
+   en build). Se enlaza desde el <head> en Base.astro. */
 
 /* ============================================================
    Sistema de diseño — verde + violeta neón sobre oscuro

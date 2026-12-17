@@ -61,9 +61,11 @@ const csp = [
     <meta name="twitter:image" content={ogImagen} />
     {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
-    <!-- Fuentes propias (D6): precarga de las dos más visibles del primer pintado. -->
+    <!-- Fuentes propias (D6): hoja estática con las @font-face + precarga de las
+         dos más visibles del primer pintado. -->
     <link rel="preload" href={`${base}/fuentes/inter-latin-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={`${base}/fuentes/space-grotesk-latin-700-normal.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href={`${base}/fuentes/fuentes.css`} />
     <script is:inline>
       (function () {
         document.documentElement.classList.add('js');
