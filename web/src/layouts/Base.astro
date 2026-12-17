@@ -9,6 +9,7 @@ const nav = [
   { href: `${base}/certificaciones/`, txt: 'Certificaciones', id: 'certificaciones' },
   { href: `${base}/herramientas/`, txt: 'Herramientas', id: 'herramientas' },
   { href: `${base}/preparacion/`, txt: 'Preparación', id: 'preparacion' },
+  { href: `${base}/sobre-mi/`, txt: 'Sobre mí', id: 'sobre-mi' },
 ];
 const tituloPagina = titulo ? `${titulo} · Francisco Gutiérrez` : 'Francisco Gutiérrez · HTB writeups';
 const desc = descripcion || 'Writeups propios de máquinas retiradas de Hack The Box, en español. Portfolio de ciberseguridad de Francisco Gutiérrez García.';
@@ -24,6 +25,8 @@ const desc = descripcion || 'Writeups propios de máquinas retiradas de Hack The
     <meta property="og:title" content={tituloPagina} />
     <meta property="og:description" content={desc} />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content={`${base}/portada.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

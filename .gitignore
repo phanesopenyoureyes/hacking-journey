@@ -34,11 +34,3 @@ Thumbs.db
 *~
 .idea/
 .vscode/
-
-# Sitio generado por scripts/generar-sitio.py
-docs/maquinas/
-docs/certificaciones/
-docs/herramientas/
-docs/preparacion/
-docs/index.md
-docs/.pages

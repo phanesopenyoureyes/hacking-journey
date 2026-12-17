@@ -14,7 +14,7 @@ ph4n3s@htb:~$ cat hacking-journey
 
 <br>
 
-[![Portada del sitio web de writeups](docs/assets/portada.png)](https://phanesopenyoureyes.github.io/hacking-journey/)
+[![Portada del sitio web de writeups](web/public/portada.png)](https://phanesopenyoureyes.github.io/hacking-journey/)
 
 <sub>▲ El sitio en vivo, con buscador y las máquinas agrupadas por dificultad · **[phanesopenyoureyes.github.io/hacking-journey](https://phanesopenyoureyes.github.io/hacking-journey/)**</sub>
 
