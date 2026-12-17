@@ -40,6 +40,7 @@ maquinas.forEach((m) => (m.data.tecnicas || []).forEach((t) => { tecLabels[t] = 
   </section>
 
   <section class="contenedor listado">
+    <h2 class="sr-only">Listado de máquinas</h2>
     <div class="rejilla-maquinas" id="rejilla">
       {maquinas.map((m) => <TarjetaMaquina m={m} />)}
     </div>

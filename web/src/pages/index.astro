@@ -250,8 +250,10 @@ const personaLd = {
     .matriz__esq { }
     .matriz__cabcol { text-align: center; font-size: 0.82rem; color: var(--texto-tenue); padding-bottom: 2px; }
     .matriz__cabfila { display: flex; align-items: center; font-size: 0.9rem; font-family: var(--display); }
-    .matriz__celda { display: grid; place-items: center; min-height: 54px; border-radius: 10px; font-size: 1.05rem; font-weight: 600; color: var(--texto); border: 1px solid var(--borde); background: color-mix(in srgb, var(--verde) calc(var(--i) * 68%), transparent); }
-    .matriz__celda[data-v="0"] { color: var(--texto-debil); background: transparent; }
+    /* El número es grande y en negrita (texto grande AA) y el verde se mezcla
+       sobre el panel sólido, no transparente, para mantener el contraste (E3). */
+    .matriz__celda { display: grid; place-items: center; min-height: 54px; border-radius: 10px; font-size: 1.2rem; font-weight: 700; color: var(--texto); border: 1px solid var(--borde); background: color-mix(in srgb, var(--verde) calc(var(--i) * 50%), var(--panel-solido)); }
+    .matriz__celda[data-v="0"] { color: var(--texto-debil); background: var(--panel-solido); }
 
     .seccion--alt { background: var(--bg-2); border-block: 1px solid var(--borde); }
     .seccion__cab--fila { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
