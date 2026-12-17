@@ -86,9 +86,11 @@ function normalizarCuerpo(body, publicPrefix) {
     }
     b = out.join("\n");
   }
-  // Secciones vacías marcadas PENDIENTE (p. ej. "## Qué he aprendido\n\nPENDIENTE"):
-  // se omiten en la web (siguen como recordatorio en el README fuente).
-  b = b.replace(/\n#{2,6}\s+[^\n]+\s*\n+PENDIENTE\s*(?=\n#|\s*$)/g, "\n");
+  // Secciones marcadas PENDIENTE (p. ej. "## Qué he aprendido\n\nPENDIENTE"):
+  // se conserva el encabezado (para que el Índice siga teniendo su ancla) y se
+  // sustituye el "PENDIENTE" crudo por una nota limpia. En el README fuente sigue
+  // el marcador PENDIENTE como recordatorio para el autor.
+  b = b.replace(/^PENDIENTE\s*$/gm, "> _Sección en preparación._");
   b = b.trim();
   // Quita el H1 inicial (la plantilla ya muestra la cabecera)
   b = b.replace(/^#\s+.*\n+/, "");
