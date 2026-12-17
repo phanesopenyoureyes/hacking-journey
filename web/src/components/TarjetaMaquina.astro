@@ -4,13 +4,18 @@ import IconoSO from './IconoSO.astro';
 const { m } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const d = m.data;
+const estado = d.estado || 'publicado';
+const activa = estado === 'activa';
+const pendiente = estado === 'pendiente';
 const tecnicas = (d.tecnicas || []).slice(0, 3);
 ---
 <a
   class="tarjeta reveal"
+  class:list={[{ 'tarjeta--bloqueada': activa }]}
   href={`${base}/maquinas/${d.slug}/`}
   data-dif={d.dificultad}
   data-so={d.so}
+  data-estado={estado}
   data-tec={(d.tecnicas || []).join(' ')}
   data-tec-label={(d.tecnicas || []).map((t) => etiquetaTecnica(t)).join(' · ').toLowerCase()}
   data-nombre={d.titulo.toLowerCase()}
@@ -26,13 +31,25 @@ const tecnicas = (d.tecnicas || []).slice(0, 3);
         <span class="tarjeta__punto">·</span>{labelSo(d.so)}
       </p>
     </div>
-    <span class="tarjeta__so" data-so={d.so} title={labelSo(d.so)}><IconoSO so={d.so} size={17} /></span>
+    {activa
+      ? <span class="tarjeta__estado tarjeta__estado--bloq" title="Máquina activa en HTB — writeup al retirarse">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          Activa
+        </span>
+      : <span class="tarjeta__so" data-so={d.so} title={labelSo(d.so)}><IconoSO so={d.so} size={17} /></span>}
   </div>
-  <ul class="tarjeta__tecnicas">
-    {tecnicas.map((t) => <li class="chip">{etiquetaTecnica(t)}</li>)}
-    {(d.tecnicas || []).length > 3 && <li class="chip tenue">+{d.tecnicas.length - 3}</li>}
-  </ul>
-  <p class="tarjeta__fecha mono tenue">{fechaLegible(d.fecha)}</p>
+  {activa ? (
+    <p class="tarjeta__aviso">Resuelta · writeup disponible cuando HTB la retire</p>
+  ) : (
+    <ul class="tarjeta__tecnicas">
+      {tecnicas.map((t) => <li class="chip">{etiquetaTecnica(t)}</li>)}
+      {(d.tecnicas || []).length > 3 && <li class="chip tenue">+{d.tecnicas.length - 3}</li>}
+    </ul>
+  )}
+  <p class="tarjeta__fecha mono tenue">
+    {pendiente && <span class="tarjeta__tag">en curso</span>}
+    {fechaLegible(d.fecha)}
+  </p>
 </a>
 <style>
   .tarjeta { display: flex; flex-direction: column; gap: 14px; padding: 20px; background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease; position: relative; overflow: hidden; }
@@ -52,5 +69,13 @@ const tecnicas = (d.tecnicas || []).slice(0, 3);
   .tarjeta__tecnicas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: nowrap; gap: 6px; overflow: hidden; }
   .tarjeta__tecnicas .chip { display: inline-block; flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; }
   .tarjeta__tecnicas .chip.tenue { flex: 0 0 auto; }
-  .tarjeta__fecha { font-size: 0.76rem; margin: auto 0 0; }
+  .tarjeta__fecha { font-size: 0.76rem; margin: auto 0 0; display: flex; align-items: center; gap: 8px; }
+
+  /* Estados especiales (como en MkDocs): máquina activa bloqueada y writeup en curso. */
+  .tarjeta--bloqueada { border-style: dashed; }
+  .tarjeta--bloqueada .tarjeta__icono { opacity: 0.72; filter: grayscale(0.35); }
+  .tarjeta__estado { margin-left: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; }
+  .tarjeta__estado--bloq { color: #ffcf6b; background: color-mix(in srgb, #ffcf6b 14%, transparent); }
+  .tarjeta__aviso { margin: 0; font-size: 0.8rem; line-height: 1.45; color: var(--texto-tenue); }
+  .tarjeta__tag { font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--violeta-claro); background: color-mix(in srgb, var(--violeta) 16%, transparent); padding: 2px 7px; border-radius: 999px; }
 </style>
