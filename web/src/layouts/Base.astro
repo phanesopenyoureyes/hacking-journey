@@ -51,6 +51,14 @@ const desc = descripcion || 'Writeups propios de máquinas retiradas de Hack The
           var t = localStorage.getItem('tema');
           if (t === 'claro' || t === 'oscuro') document.documentElement.dataset.tema = t;
         } catch (e) {}
+        // Red de seguridad del revelado (C8): aunque el script principal falle,
+        // todo el contenido .reveal se muestra pasado un tiempo. Nunca se queda oculto.
+        window.addEventListener('DOMContentLoaded', function () {
+          setTimeout(function () {
+            var r = document.querySelectorAll('.reveal');
+            for (var i = 0; i < r.length; i++) r[i].classList.add('visible');
+          }, 1800);
+        });
       })();
     </script>
   </head>
