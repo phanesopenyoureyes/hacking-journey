@@ -1,0 +1,221 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Donut from '../components/Donut.astro';
+import Barras from '../components/Barras.astro';
+import TarjetaMaquina from '../components/TarjetaMaquina.astro';
+import { DIFICULTADES, labelDif, labelSo, etiquetaTecnica } from '../lib/datos.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const maquinas = (await getCollection('maquinas')).sort(
+  (a, b) => String(b.data.fecha).localeCompare(String(a.data.fecha))
+);
+const certs = await getCollection('certificaciones');
+const herramientas = await getCollection('herramientas');
+const preparacion = await getCollection('preparacion');
+
+// Métricas
+const total = maquinas.length;
+const porDif = DIFICULTADES.map((d) => ({
+  dificultad: d,
+  valor: maquinas.filter((m) => m.data.dificultad === d).length,
+}));
+const colorDif = { facil: 'var(--verde)', media: '#ffcf6b', dificil: '#ff8f6b', insane: '#ff6b8f' };
+const segDif = porDif.filter((x) => x.valor > 0).map((x) => ({ label: labelDif(x.dificultad), valor: x.valor, color: colorDif[x.dificultad] }));
+
+const soCont = {};
+maquinas.forEach((m) => { const s = m.data.so || 'otro'; soCont[s] = (soCont[s] || 0) + 1; });
+const segSo = Object.entries(soCont).sort((a, b) => b[1] - a[1]).map(([s, v], i) => ({
+  label: labelSo(s), valor: v, color: s === 'windows' ? 'var(--violeta)' : s === 'linux' ? 'var(--verde)' : '#8aa0ad',
+}));
+
+const tecCont = {};
+maquinas.forEach((m) => (m.data.tecnicas || []).forEach((t) => { tecCont[t] = (tecCont[t] || 0) + 1; }));
+const totalTecnicas = Object.keys(tecCont).length;
+const topTec = Object.entries(tecCont).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t, v]) => ({
+  label: etiquetaTecnica(t), valor: v, href: `${base}/maquinas/?tec=${t}`,
+}));
+
+const herrCont = {};
+maquinas.forEach((m) => (m.data.herramientas || []).forEach((h) => { herrCont[h] = (herrCont[h] || 0) + 1; }));
+const topHerr = Object.entries(herrCont).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([h, v]) => ({ label: h, valor: v }));
+
+// Matriz dificultad × SO (heatmap)
+const sosMatriz = Object.keys(soCont).sort((a, b) => soCont[b] - soCont[a]);
+const difsMatriz = DIFICULTADES.filter((d) => porDif.find((x) => x.dificultad === d)?.valor);
+const matriz = difsMatriz.map((d) => ({
+  dificultad: d,
+  celdas: sosMatriz.map((s) => maquinas.filter((m) => m.data.dificultad === d && (m.data.so || 'otro') === s).length),
+}));
+const maxCelda = Math.max(1, ...matriz.flatMap((f) => f.celdas));
+
+const destacadas = maquinas.slice(0, 6);
+
+const stats = [
+  { num: total, label: 'Máquinas resueltas', suf: '' },
+  { num: totalTecnicas, label: 'Técnicas distintas', suf: '' },
+  { num: Object.keys(herrCont).length, label: 'Herramientas usadas', suf: '' },
+  { num: certs.length + herramientas.length + preparacion.length, label: 'Fichas de apoyo', suf: '' },
+];
+---
+
+<Base activo="inicio">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="contenedor hero__cont">
+      <p class="eyebrow">Portfolio de ciberseguridad</p>
+      <h1 class="hero__titulo">
+        Rompo máquinas de <span class="grad">Hack The Box</span><br />y lo documento en español.
+      </h1>
+      <p class="hero__desc">
+        Writeups propios de máquinas <strong>retiradas</strong>: enumeración, explotación y escalada de
+        privilegios paso a paso, con la prueba delante. Todo lo que ves aquí lo he resuelto y escrito yo.
+      </p>
+      <div class="hero__acciones">
+        <a class="boton boton--primario" href={`${base}/maquinas/`}>Ver las máquinas →</a>
+        <a class="boton boton--violeta" href="#metrics">Ver métricas</a>
+      </div>
+
+      <div class="stats" id="stats">
+        {stats.map((s) => (
+          <div class="stat panel">
+            <span class="stat__num mono" data-contar={s.num}>0</span>
+            <span class="stat__label">{s.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- MÉTRICAS -->
+  <section class="seccion" id="metrics">
+    <div class="contenedor">
+      <div class="seccion__cab reveal">
+        <p class="eyebrow">// metrics</p>
+        <h2>El trabajo, en números</h2>
+        <p>Agregados en vivo a partir de los writeups publicados. Se actualizan solos cada vez que subo una máquina.</p>
+      </div>
+
+      <div class="metrica-grid">
+        <article class="panel metrica reveal">
+          <h3 class="metrica__tit">Por dificultad</h3>
+          <Donut segmentos={segDif} centro={total} centroSub="MÁQUINAS" />
+        </article>
+
+        <article class="panel metrica reveal">
+          <h3 class="metrica__tit">Sistema operativo</h3>
+          <Donut segmentos={segSo} centro={total} centroSub="MÁQUINAS" />
+        </article>
+
+        <article class="panel metrica reveal metrica--ancha">
+          <h3 class="metrica__tit">Técnicas más usadas</h3>
+          <Barras items={topTec} color="var(--verde)" />
+        </article>
+
+        <article class="panel metrica reveal metrica--ancha">
+          <h3 class="metrica__tit">Herramientas más usadas</h3>
+          <Barras items={topHerr} color="var(--violeta)" />
+        </article>
+
+        <article class="panel metrica reveal metrica--full">
+          <h3 class="metrica__tit">Dificultad × sistema operativo</h3>
+          <div class="matriz" style={`--cols:${sosMatriz.length}`}>
+            <span class="matriz__esq"></span>
+            {sosMatriz.map((s) => <span class="matriz__cabcol mono">{labelSo(s)}</span>)}
+            {matriz.map((fila) => (
+              <>
+                <span class={`matriz__cabfila dif dif--${fila.dificultad}`}>{labelDif(fila.dificultad)}</span>
+                {fila.celdas.map((v) => (
+                  <span
+                    class="matriz__celda mono"
+                    data-v={v}
+                    style={`--i:${v / maxCelda}`}
+                    title={`${v} máquina${v === 1 ? '' : 's'}`}
+                  >{v || ''}</span>
+                ))}
+              </>
+            ))}
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- DESTACADAS -->
+  <section class="seccion seccion--alt">
+    <div class="contenedor">
+      <div class="seccion__cab seccion__cab--fila reveal">
+        <div>
+          <p class="eyebrow">// últimas</p>
+          <h2>Writeups recientes</h2>
+        </div>
+        <a class="boton boton--violeta" href={`${base}/maquinas/`}>Todas las máquinas →</a>
+      </div>
+      <div class="rejilla-maquinas">
+        {destacadas.map((m) => <TarjetaMaquina m={m} />)}
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .hero { padding-block: clamp(64px, 11vw, 128px) 24px; }
+    .hero__cont { max-width: 860px; }
+    .hero__titulo { font-size: clamp(2.1rem, 6.2vw, 4rem); line-height: 1.05; margin: 18px 0 0; }
+    .grad { background: linear-gradient(110deg, var(--verde), var(--violeta-claro)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero__desc { font-size: clamp(1.02rem, 2vw, 1.2rem); color: var(--texto-tenue); max-width: 60ch; margin: 22px 0 0; }
+    .hero__desc strong { color: var(--texto); }
+    .hero__acciones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 52px; }
+    .stat { padding: 22px 20px; display: flex; flex-direction: column; gap: 6px; }
+    .stat__num { font-family: var(--display); font-size: clamp(2rem, 4.4vw, 2.9rem); font-weight: 700; color: var(--verde); line-height: 1; }
+    .stat__label { font-size: 0.86rem; color: var(--texto-tenue); }
+    @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+    .metrica-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .metrica { padding: 24px; }
+    .metrica__tit { font-size: 1rem; margin: 0 0 20px; color: var(--texto); display: flex; align-items: center; gap: 9px; }
+    .metrica__tit::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--verde); }
+    .metrica--full { grid-column: 1 / -1; }
+    @media (max-width: 860px) { .metrica-grid { grid-template-columns: 1fr; } .metrica--ancha, .metrica--full { grid-column: auto; } }
+
+    .matriz { display: grid; grid-template-columns: minmax(74px, auto) repeat(var(--cols), 1fr); gap: 8px; align-items: stretch; }
+    .matriz__esq { }
+    .matriz__cabcol { text-align: center; font-size: 0.82rem; color: var(--texto-tenue); padding-bottom: 2px; }
+    .matriz__cabfila { display: flex; align-items: center; font-size: 0.9rem; font-family: var(--display); }
+    .matriz__celda { display: grid; place-items: center; min-height: 54px; border-radius: 10px; font-size: 1.05rem; font-weight: 600; color: var(--texto); border: 1px solid var(--borde); background: color-mix(in srgb, var(--verde) calc(var(--i) * 68%), transparent); }
+    .matriz__celda[data-v="0"] { color: var(--texto-debil); background: transparent; }
+
+    .seccion--alt { background: var(--bg-2); border-block: 1px solid var(--borde); }
+    .seccion__cab--fila { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+    .rejilla-maquinas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 920px) { .rejilla-maquinas { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 580px) { .rejilla-maquinas { grid-template-columns: 1fr; } }
+  </style>
+
+  <script is:inline>
+    // Contadores animados (al entrar en viewport)
+    (function () {
+      var nums = document.querySelectorAll('[data-contar]');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function animar(el) {
+        var fin = parseInt(el.getAttribute('data-contar'), 10) || 0;
+        if (reduce) { el.textContent = fin; return; }
+        var ini = null, dur = 1100;
+        function paso(t) {
+          if (!ini) ini = t;
+          var p = Math.min((t - ini) / dur, 1);
+          var e = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(e * fin);
+          if (p < 1) requestAnimationFrame(paso);
+        }
+        requestAnimationFrame(paso);
+      }
+      var io = new IntersectionObserver(function (ent) {
+        ent.forEach(function (x) { if (x.isIntersecting) { animar(x.target); io.unobserve(x.target); } });
+      }, { threshold: 0.4 });
+      nums.forEach(function (n) { io.observe(n); });
+    })();
+  </script>
+</Base>

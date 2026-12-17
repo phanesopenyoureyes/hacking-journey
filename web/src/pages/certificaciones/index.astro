@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import TarjetaFicha from '../../components/TarjetaFicha.astro';
+const items = (await getCollection('certificaciones')).sort((a, b) => String(b.data.fecha).localeCompare(String(a.data.fecha)));
+---
+<Base activo="certificaciones" titulo="Certificaciones" descripcion="Certificaciones de ciberseguridad obtenidas o en curso por Francisco Gutiérrez García.">
+  <section class="cab"><div class="contenedor">
+    <p class="eyebrow">// certificaciones</p>
+    <h1>Certificaciones</h1>
+    <p class="tenue">Credenciales obtenidas o en curso.</p>
+  </div></section>
+  <section class="contenedor listado">
+    {items.length === 0
+      ? <p class="tenue">Todavía no hay certificaciones publicadas.</p>
+      : <div class="rejilla">{items.map((f) => <TarjetaFicha f={f} rutaBase="certificaciones" />)}</div>}
+  </section>
+  <style>
+    .cab { padding-block: clamp(40px, 7vw, 72px) 6px; }
+    .cab h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 10px 0 6px; }
+    .listado { padding-block: 28px 60px; }
+    .rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 920px) { .rejilla { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 580px) { .rejilla { grid-template-columns: 1fr; } }
+  </style>
+</Base>

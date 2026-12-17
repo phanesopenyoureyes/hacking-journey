@@ -1,0 +1,28 @@
+---
+// Barras horizontales animadas. Props: items [{label, valor, href?}], color, unidad.
+const { items = [], color = 'var(--verde)', max: maxProp } = Astro.props;
+const max = maxProp || Math.max(1, ...items.map((i) => i.valor));
+---
+<ul class="barras">
+  {items.map((i) => (
+    <li class="barras__fila">
+      <span class="barras__label">
+        {i.href ? <a href={i.href}>{i.label}</a> : i.label}
+      </span>
+      <span class="barras__pista">
+        <span class="barras__relleno" style={`--w:${(i.valor / max) * 100}%; background:${color}`}></span>
+      </span>
+      <span class="barras__valor mono">{i.valor}</span>
+    </li>
+  ))}
+</ul>
+<style>
+  .barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
+  .barras__fila { display: grid; grid-template-columns: minmax(96px, 34%) 1fr auto; align-items: center; gap: 12px; font-size: 0.9rem; }
+  .barras__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .barras__pista { height: 9px; background: var(--borde); border-radius: 999px; overflow: hidden; }
+  .barras__relleno { display: block; height: 100%; width: var(--w); border-radius: 999px; transform-origin: left; animation: crecer 0.9s cubic-bezier(.2,.8,.2,1) both; }
+  .barras__valor { color: var(--texto-tenue); font-size: 0.82rem; }
+  @keyframes crecer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) { .barras__relleno { animation: none; } }
+</style>

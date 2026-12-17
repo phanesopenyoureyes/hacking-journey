@@ -10,6 +10,13 @@ node_modules/
 site/
 .cache/
 
+# Web Astro: dependencias, build y contenido sincronizado (generado)
+web/node_modules/
+web/.astro/
+web/dist/
+web/src/content/
+web/public/w/
+
 # Ficheros sensibles: nunca deben entrar al repo
 *.ovpn
 *.pem
