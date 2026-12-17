@@ -49,7 +49,7 @@ const contacto = [
       <h2 class="contacto__tit">Contacto</h2>
       <div class="contacto__botones">
         {contacto.map((c) => (
-          <a class={`boton ${c.primario ? 'boton--primario' : 'boton--violeta'}`} href={c.url} rel="noopener" target="_blank">{c.txt} ↗</a>
+          <a class={`boton ${c.primario ? 'boton--primario' : 'boton--violeta'}`} href={c.url} rel="noopener noreferrer" target="_blank">{c.txt} ↗</a>
         ))}
       </div>
     </div>

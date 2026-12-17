@@ -260,28 +260,5 @@ const personaLd = {
     @media (max-width: 580px) { .rejilla-maquinas { grid-template-columns: 1fr; } }
   </style>
 
-  <script is:inline>
-    // Contadores animados (al entrar en viewport)
-    (function () {
-      var nums = document.querySelectorAll('[data-contar]');
-      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      function animar(el) {
-        var fin = parseInt(el.getAttribute('data-contar'), 10) || 0;
-        if (reduce) { el.textContent = fin; return; }
-        var ini = null, dur = 1100;
-        function paso(t) {
-          if (!ini) ini = t;
-          var p = Math.min((t - ini) / dur, 1);
-          var e = 1 - Math.pow(1 - p, 3);
-          el.textContent = Math.round(e * fin);
-          if (p < 1) requestAnimationFrame(paso);
-        }
-        requestAnimationFrame(paso);
-      }
-      var io = new IntersectionObserver(function (ent) {
-        ent.forEach(function (x) { if (x.isIntersecting) { animar(x.target); io.unobserve(x.target); } });
-      }, { threshold: 0.4 });
-      nums.forEach(function (n) { io.observe(n); });
-    })();
-  </script>
+  <script is:inline src={`${base}/js/inicio.js`} defer></script>
 </Base>

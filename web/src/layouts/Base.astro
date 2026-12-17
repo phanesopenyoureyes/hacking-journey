@@ -17,6 +17,27 @@ const nav = [
 ];
 const tituloPagina = titulo ? `${titulo} · Francisco Gutiérrez` : 'Francisco Gutiérrez · HTB writeups';
 const desc = descripcion || 'Writeups propios de máquinas retiradas de Hack The Box, en español. Portfolio de ciberseguridad de Francisco Gutiérrez García.';
+
+// Política de seguridad de contenido (D5). El sitio no hace ninguna petición a
+// terceros (fuentes e iconos son propios), así que casi todo es 'self'.
+// - El único <script> inline es el anti-parpadeo del <head>; se permite por su
+//   hash SHA-256 en vez de abrir 'unsafe-inline' a todos los scripts.
+// - style-src necesita 'unsafe-inline' por los atributos style="--var:..." que
+//   usan las gráficas (donut, barras, heatmap); es un riesgo bajo y acotado.
+const hashScriptInline = 'sha256-QrU9Fxi40neYpt2jrCU61mcBxT5FXNc849indm98jVo=';
+const csp = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  `script-src 'self' '${hashScriptInline}'`,
+  "connect-src 'self'",
+  "form-action 'self'",
+  "manifest-src 'self'",
+  "upgrade-insecure-requests",
+].join('; ');
 ---
 
 <!doctype html>
@@ -24,6 +45,8 @@ const desc = descripcion || 'Writeups propios de máquinas retiradas de Hack The
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content={csp} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>{tituloPagina}</title>
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
@@ -38,12 +61,9 @@ const desc = descripcion || 'Writeups propios de máquinas retiradas de Hack The
     <meta name="twitter:image" content={ogImagen} />
     {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Fuentes propias (D6): precarga de las dos más visibles del primer pintado. -->
+    <link rel="preload" href={`${base}/fuentes/inter-latin-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}/fuentes/space-grotesk-latin-700-normal.woff2`} as="font" type="font/woff2" crossorigin />
     <script is:inline>
       (function () {
         document.documentElement.classList.add('js');
@@ -171,33 +191,6 @@ const desc = descripcion || 'Writeups propios de máquinas retiradas de Hack The
       @media (max-width: 620px) { .pie__links { align-items: flex-start; } }
     </style>
 
-    <script is:inline>
-      // Toggle de tema
-      var tgl = document.getElementById('toggleTema');
-      if (tgl) tgl.addEventListener('click', function () {
-        var actual = document.documentElement.dataset.tema === 'claro' ? 'oscuro' : 'claro';
-        document.documentElement.dataset.tema = actual;
-        try { localStorage.setItem('tema', actual); } catch (e) {}
-      });
-      // Menú móvil
-      var mm = document.getElementById('menuMovil');
-      var nm = document.getElementById('navMovil');
-      if (mm && nm) mm.addEventListener('click', function () {
-        var ab = nm.classList.toggle('abierto');
-        mm.setAttribute('aria-expanded', ab ? 'true' : 'false');
-      });
-      // Revelado al hacer scroll (con fallback: si no hay observer, mostrar todo)
-      var reveals = document.querySelectorAll('.reveal');
-      if (!('IntersectionObserver' in window)) {
-        reveals.forEach(function (el) { el.classList.add('visible'); });
-      } else {
-        var io = new IntersectionObserver(function (entradas) {
-          entradas.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
-        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
-        reveals.forEach(function (el) { io.observe(el); });
-        // Red de seguridad: lo que siga oculto a los 1.5s se revela igualmente
-        setTimeout(function () { reveals.forEach(function (el) { el.classList.add('visible'); }); }, 1500);
-      }
-    </script>
+    <script is:inline src={`${base}/js/base.js`} defer></script>
   </body>
 </html>

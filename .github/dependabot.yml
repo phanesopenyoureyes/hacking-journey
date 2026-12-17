@@ -1,0 +1,23 @@
+# Dependabot (D2): avisa de actualizaciones de seguridad cada semana.
+# - npm: dependencias del sitio Astro (carpeta web/).
+# - github-actions: las acciones de los workflows (fijadas a SHA, ver más abajo).
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/web"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps"
+    labels:
+      - "dependencias"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "ci"
+    labels:
+      - "dependencias"
