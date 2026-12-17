@@ -34,11 +34,11 @@ Para que los hooks se ejecuten, una vez por máquina: `pip install pre-commit &&
 | `scripts/nuevo-writeup.sh` | Crea la carpeta y copia la plantilla | Rara vez |
 | `scripts/validar-writeups.py` | Comprueba metadatos y secciones | No |
 | `scripts/generar-indice.py` | Rellena las tablas de índice | No |
-| `scripts/generar-sitio.py` | Prepara `docs/` para el sitio | No |
+| `web/scripts/sync-contenido.mjs` | Sincroniza los writeups publicados al sitio | No |
 | `scripts/comprobar-enlaces.py` | Comprueba enlaces relativos | No |
 | `scripts/buscar-secretos.sh` | Busca claves, `.ovpn` y tokens propios | No |
-| `mkdocs.yml` | Título, menú y colores del sitio | Sí |
-| `requirements.txt` | Versiones fijadas de MkDocs | No |
+| `web/` (Astro) | El sitio: portada, listados y aspecto | Sí |
+| `web/package.json` | Versiones fijadas de Astro | No |
 | `.github/workflows/pages.yml` | Construye y publica el sitio | No |
 | `.github/workflows/ci.yml` | Comprobaciones en cada pull request | No |
 | `.pre-commit-config.yaml` | Comprueba antes de dejar commitear | No |
@@ -49,7 +49,7 @@ El único síntoma habitual es «he subido algo y el sitio no se ha actualizado�
 
 1. Entra en la pestaña **Actions** del repo y abre el último run en rojo. El error suele
    estar en la última línea roja del log.
-2. Reprodúcelo en local: `pip install -r requirements.txt` y luego `mkdocs build --strict`.
+2. Reprodúcelo en local: en `web/`, `npm install` (la primera vez) y luego `npm run build`.
 3. Arréglalo en el contenido. Los dos fallos típicos son un enlace que apunta a un
    fichero que ya no existe y un front-matter con un campo mal escrito.
 

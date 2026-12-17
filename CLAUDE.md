@@ -19,8 +19,11 @@ El repo tiene tres tipos de contenido, todos con el mismo flujo (carpeta +
 - **Preparación de certificaciones**: `preparacion/<slug>/`.
 
 Solo el contenido en `estado: publicado` aparece en el sitio y en los índices.
-El sitio (MkDocs Material) agrupa las máquinas por dificultad en menús
-desplegables y tiene secciones propias para Certificaciones y Herramientas.
+El sitio es una aplicación **Astro** (en `web/`) con una portada tipo dashboard
+(métricas en vivo), un listado de máquinas con filtros y secciones propias para
+Certificaciones, Herramientas y Preparación. Los writeups no cambian: un script de
+sincronización (`web/scripts/sync-contenido.mjs`) los lee de sus carpetas de siempre,
+normaliza el formato y Astro los renderiza. El sitio se construye en `site/`.
 
 ## Git
 
@@ -89,18 +92,19 @@ Casi todo lo que se pide es una de estas cosas:
 | Añadir una preparación de cert | `scripts/nueva-preparacion.sh <nombre>`. |
 | Publicar los cambios | Pasar el validador y el comprobador de enlaces, commit, push, y comprobar que el workflow de Pages acaba en verde. |
 | Actualizar el índice | `python scripts/generar-indice.py`. Nunca editar a mano las tablas entre los marcadores. |
-| Cambiar el aspecto del sitio | Solo `mkdocs.yml`. No tocar las plantillas del tema. |
-| Actualizar dependencias | Solo si lo pide el autor: fijar la versión nueva en `requirements.txt`, probar en local y decir qué cambia. Las versiones están fijadas a propósito. |
+| Cambiar el aspecto del sitio | En `web/`: tokens y estilos en `web/src/styles/global.css`, estructura en `web/src/layouts/` y `web/src/components/`. No tocar los writeups para maquetar. |
+| Actualizar dependencias | Solo si lo pide el autor: fijar la versión nueva en `web/package.json`, `npm install` en `web/`, probar en local y decir qué cambia. Las versiones están fijadas a propósito. |
 
 ## Cuando algo se rompe
 
 El fallo casi siempre está en el contenido, no en la infraestructura. Antes de tocar
-configuración, reproducir en local con `mkdocs build --strict` y leer la primera línea
-del error, que suele señalar fichero y línea.
+configuración, reproducir en local con `npm run build` dentro de `web/` (sincroniza los
+writeups y construye con Astro) y leer la primera línea del error, que suele señalar
+fichero y línea.
 
 Prohibido:
 
-- «Arreglar» un fallo desactivando comprobaciones (`--no-verify`, quitar `--strict`) o
+- «Arreglar» un fallo desactivando comprobaciones (`--no-verify`, saltarse el validador) o
   borrando ficheros que molestan.
 - Cambiar la versión de una dependencia para esquivar un error sin decirlo.
 - Hacer un cambio estructural sin explicarlo antes y esperar confirmación.

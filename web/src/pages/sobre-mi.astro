@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const contacto = [
+  { txt: 'LinkedIn', url: 'https://www.linkedin.com/in/francisco-gutierrez-garcia', primario: true },
+  { txt: 'GitHub', url: 'https://github.com/phanesopenyoureyes' },
+  { txt: 'Hack The Box', url: 'https://app.hackthebox.com/users/4011018' },
+  { txt: 'Email', url: 'mailto:fgg170708@proton.me' },
+];
+---
+<Base activo="sobre-mi" titulo="Sobre mí" descripcion="Francisco Gutiérrez García (ph4n3s): seguridad ofensiva, estudiante de ASIR y eJPT. Writeups propios de Hack The Box.">
+  <section class="cab"><div class="contenedor">
+    <p class="eyebrow">// whoami</p>
+    <h1>Sobre mí</h1>
+  </div></section>
+
+  <section class="contenedor cuerpo">
+    <div class="perfil panel reveal">
+      <span class="perfil__avatar mono" aria-hidden="true">FG</span>
+      <div>
+        <strong class="perfil__nombre">Francisco Gutiérrez García</strong>
+        <p class="perfil__linea">Seguridad ofensiva · alias <strong>ph4n3s</strong> en Hack The Box.</p>
+        <p class="perfil__linea tenue">Estudiante de <strong>ASIR</strong> · <strong>eJPT</strong> · inglés <strong>C1 (Cambridge)</strong>. Busco <strong>prácticas en ciberseguridad ofensiva</strong>.</p>
+      </div>
+    </div>
+
+    <div class="prosa reveal">
+      <p>
+        Este sitio reúne mis writeups de máquinas <strong>retiradas</strong> de Hack The Box y mi
+        preparación de certificaciones. En cada máquina explico el <em>porqué</em> de cada paso
+        —no solo el comando— y cierro con la nota de mitigación que habría evitado el fallo:
+        documento criterio y método, no solo el resultado.
+      </p>
+      <p>
+        Cada writeup sigue la misma estructura —reconocimiento, enumeración, explotación, escalada
+        y mitigación— y pasa un validador automático antes de publicarse.
+      </p>
+
+      <blockquote class="nota nota--info">
+        <strong>Qué es mío y en qué me ayuda la IA.</strong>
+        Las máquinas las resuelvo yo y los writeups los redacto yo: el camino, los atascos reales y
+        las decisiones técnicas son míos. Uso <strong>Claude Code</strong> para pulir la redacción y
+        para afinar las notas de mitigación del final de cada máquina. Si ves un fragmento en primera
+        persona contando un atasco o un error, ese soy yo.
+      </blockquote>
+    </div>
+
+    <div class="contacto reveal">
+      <h2 class="contacto__tit">Contacto</h2>
+      <div class="contacto__botones">
+        {contacto.map((c) => (
+          <a class={`boton ${c.primario ? 'boton--primario' : 'boton--violeta'}`} href={c.url} rel="noopener" target="_blank">{c.txt} ↗</a>
+        ))}
+      </div>
+    </div>
+
+    <div class="prosa reveal">
+      <blockquote class="nota nota--aviso">
+        <strong>Fines educativos.</strong>
+        Todo el contenido tiene fines exclusivamente educativos. Solo documento máquinas
+        <strong>retiradas</strong> de Hack The Box, resueltas en entornos de laboratorio autorizados.
+      </blockquote>
+    </div>
+  </section>
+
+  <style>
+    .cab { padding-block: clamp(40px, 7vw, 72px) 6px; }
+    .cab h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 10px 0 0; }
+    .cuerpo { padding-block: 28px 60px; display: grid; gap: 30px; max-width: 760px; }
+
+    .perfil { display: flex; gap: 20px; align-items: center; padding: 24px; }
+    .perfil__avatar { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 16px; background: linear-gradient(135deg, var(--verde), var(--violeta)); color: #04120c; font-size: 1.5rem; font-weight: 700; flex-shrink: 0; }
+    .perfil__nombre { font-size: 1.3rem; font-family: var(--display); }
+    .perfil__linea { margin: 6px 0 0; font-size: 0.95rem; }
+
+    .nota { border-radius: var(--radio-sm); padding: 4px 20px; margin: 0 0 1.3em; }
+    .nota strong:first-child { color: var(--texto); }
+    .nota--info { border-left: 3px solid var(--violeta); background: color-mix(in srgb, var(--violeta) 9%, transparent); }
+    .nota--aviso { border-left: 3px solid #ffcf6b; background: color-mix(in srgb, #ffcf6b 10%, transparent); }
+
+    .contacto__tit { font-size: 1.3rem; margin: 0 0 16px; }
+    .contacto__botones { display: flex; flex-wrap: wrap; gap: 10px; }
+  </style>
+</Base>

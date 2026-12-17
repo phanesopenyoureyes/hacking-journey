@@ -11,7 +11,7 @@ import sys
 
 PAT = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
 INLINE = re.compile(r"`[^`]*`")
-IGN = (".agents/", "site/", "docs/", "node_modules/")
+IGN = (".agents/", "site/", "docs/", "node_modules/", "web/")
 
 
 def main():

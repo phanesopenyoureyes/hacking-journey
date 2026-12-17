@@ -1,0 +1,29 @@
+---
+import { etiquetaTecnica, fechaLegible } from '../lib/datos.js';
+const { f, rutaBase } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const d = f.data;
+const sub = d.entidad || d.tipo || '';
+const temas = (d.temas || []).slice(0, 3);
+---
+<a class="ficha-card reveal" href={`${base}/${rutaBase}/${d.slug}/`}>
+  <div class="ficha-card__top">
+    <h3>{d.titulo}</h3>
+    {sub && <span class="chip chip--violeta">{sub}</span>}
+  </div>
+  {temas.length > 0 && (
+    <ul class="ficha-card__temas">
+      {temas.map((t) => <li class="chip">{etiquetaTecnica(t)}</li>)}
+      {(d.temas || []).length > 3 && <li class="chip tenue">+{d.temas.length - 3}</li>}
+    </ul>
+  )}
+  <p class="ficha-card__fecha mono tenue">{fechaLegible(d.fecha)}</p>
+</a>
+<style>
+  .ficha-card { display: flex; flex-direction: column; gap: 13px; padding: 20px; background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); transition: transform 0.18s, border-color 0.2s, box-shadow 0.2s; }
+  .ficha-card:hover { transform: translateY(-4px); text-decoration: none; border-color: var(--borde-fuerte); box-shadow: var(--sombra); }
+  .ficha-card__top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .ficha-card__top h3 { margin: 0; font-size: 1.1rem; color: var(--texto); }
+  .ficha-card__temas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .ficha-card__fecha { font-size: 0.76rem; margin: auto 0 0; }
+</style>

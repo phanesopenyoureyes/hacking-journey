@@ -1,0 +1,59 @@
+---
+import { etiquetaTecnica, fechaLegible } from '../lib/datos.js';
+const { f, Content, headings = [], rutaBase, etiqueta } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const d = f.data;
+const toc = headings.filter((h) => h.depth === 2);
+const sub = d.entidad || d.tipo || '';
+const externo = d.enlace || d.repo;
+---
+<article class="writeup">
+  <div class="contenedor">
+    <a class="volver mono" href={`${base}/${rutaBase}/`}>← {etiqueta}</a>
+    <header class="wu-cab">
+      <div>
+        <h1>{d.titulo}</h1>
+        <div class="wu-cab__meta mono">
+          {sub && <span class="chip chip--violeta">{sub}</span>}
+          <span class="tenue">{fechaLegible(d.fecha)}</span>
+        </div>
+      </div>
+    </header>
+    <div class="wu-cuerpo">
+      <aside class="wu-lateral">
+        {toc.length > 0 && (
+          <nav class="ficha" aria-label="Índice">
+            <h2 class="ficha__tit">Índice</h2>
+            <ul class="toc">{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+          </nav>
+        )}
+        {(d.temas || []).length > 0 && (
+          <div class="ficha">
+            <h2 class="ficha__tit">Temas</h2>
+            <ul class="ficha__chips">{d.temas.map((t) => <li class="chip chip--verde">{etiquetaTecnica(t)}</li>)}</ul>
+          </div>
+        )}
+        {externo && <a class="boton boton--primario ficha__htb" href={externo} rel="noopener" target="_blank">{d.repo ? 'Ver repositorio ↗' : 'Más información ↗'}</a>}
+      </aside>
+      <div class="prosa"><Content /></div>
+    </div>
+  </div>
+</article>
+<style>
+  .writeup { padding-block: clamp(28px, 5vw, 52px) 40px; }
+  .volver { color: var(--texto-tenue); font-size: 0.85rem; }
+  .volver:hover { color: var(--verde); }
+  .wu-cab { margin: 20px 0 32px; padding-bottom: 26px; border-bottom: 1px solid var(--borde); }
+  .wu-cab h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); margin: 0; }
+  .wu-cab__meta { display: flex; gap: 10px; align-items: center; margin-top: 10px; font-size: 0.9rem; }
+  .wu-cuerpo { display: grid; grid-template-columns: 240px 1fr; gap: 40px; align-items: start; }
+  .wu-lateral { position: sticky; top: 86px; display: grid; gap: 18px; }
+  .ficha { background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 16px 18px; }
+  .ficha__tit { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--texto-tenue); margin: 0 0 12px; }
+  .ficha__chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .toc { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .toc a { color: var(--texto-tenue); font-size: 0.88rem; }
+  .toc a:hover { color: var(--verde); }
+  .ficha__htb { justify-content: center; }
+  @media (max-width: 880px) { .wu-cuerpo { grid-template-columns: 1fr; } .wu-lateral { position: static; order: 2; } }
+</style>

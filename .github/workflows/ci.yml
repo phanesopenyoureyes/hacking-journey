@@ -38,8 +38,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Comprobar que el sitio construye
-        run: |
-          pip install -r requirements.txt
-          python scripts/generar-sitio.py
-          mkdocs build --strict
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Instalar dependencias de la web
+        working-directory: web
+        run: npm ci
+      - name: Comprobar que el sitio construye (sincroniza writeups + Astro)
+        working-directory: web
+        run: npm run build

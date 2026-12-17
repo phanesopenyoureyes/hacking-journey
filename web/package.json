@@ -1,0 +1,16 @@
+{
+  "name": "hacking-journey-web",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "sync": "node scripts/sync-contenido.mjs",
+    "dev": "npm run sync && astro dev",
+    "build": "npm run sync && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "5.14.1",
+    "gray-matter": "4.0.3"
+  }
+}
