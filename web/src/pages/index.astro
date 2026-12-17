@@ -65,9 +65,26 @@ const contadores = [
   { num: totalTecnicas, label: 'Técnicas distintas' },
   { num: Object.keys(herrCont).length, label: 'Herramientas usadas' },
 ];
+
+// JSON-LD Person (B6): que los buscadores con IA sepan quién soy.
+const personaLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: PERFIL.nombre,
+  alternateName: PERFIL.alias,
+  jobTitle: 'Analista de seguridad ofensiva (en formación)',
+  description: 'Estudiante de ASIR con el eJPT, documenta writeups propios de máquinas retiradas de Hack The Box en español.',
+  url: new URL(import.meta.env.BASE_URL, Astro.site).href,
+  knowsLanguage: ['es', 'en'],
+  knowsAbout: ['Pentesting', 'Hacking ético', 'Hack The Box', 'Escalada de privilegios', 'Active Directory', 'Enumeración', 'Explotación web'],
+  hasCredential: [
+    ...(obtenida ? [{ '@type': 'EducationalOccupationalCredential', name: obtenida.data.titulo, credentialCategory: 'Certificación profesional' }] : []),
+  ],
+  sameAs: [CONTACTO.linkedin, CONTACTO.github, CONTACTO.htb],
+};
 ---
 
-<Base activo="inicio">
+<Base activo="inicio" jsonld={personaLd}>
   <!-- HERO: identidad de portfolio -->
   <section class="hero">
     <div class="contenedor hero__cont">

@@ -11,6 +11,7 @@ const tecnicas = (d.tecnicas || []).slice(0, 3);
   data-dif={d.dificultad}
   data-so={d.so}
   data-tec={(d.tecnicas || []).join(' ')}
+  data-tec-label={(d.tecnicas || []).map((t) => etiquetaTecnica(t)).join(' · ').toLowerCase()}
   data-nombre={d.titulo.toLowerCase()}
 >
   <div class="tarjeta__cab">
