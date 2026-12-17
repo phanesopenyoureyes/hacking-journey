@@ -205,6 +205,11 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.1
 .nowrap { white-space: nowrap; }
 /* Solo para lectores de pantalla: texto invisible pero anunciado (E3). */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Oculta las tarjetas que no pasan el filtro. Va en global.css (no en el
+   <style> de la página) porque la tarjeta la renderiza el componente
+   TarjetaMaquina, con otro ámbito de estilos: una regla scoped de la página no
+   llegaría a casar. */
+.tarjeta.oculta { display: none !important; }
 .grid { display: grid; gap: 18px; }
 
 ::selection { background: color-mix(in srgb, var(--verde) 35%, transparent); color: var(--texto); }

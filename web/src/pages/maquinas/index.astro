@@ -69,7 +69,6 @@ maquinas.forEach((m) => (m.data.tecnicas || []).forEach((t) => { tecLabels[t] = 
     @media (max-width: 920px) { .rejilla-maquinas { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 580px) { .rejilla-maquinas { grid-template-columns: 1fr; } }
     .vacio { text-align: center; color: var(--texto-tenue); padding: 48px 0; }
-    .tarjeta.oculta { display: none; }
   </style>
 
   <script is:inline src={`${base}/js/maquinas.js`} defer></script>
