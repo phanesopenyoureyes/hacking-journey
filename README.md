@@ -51,8 +51,8 @@ y documento.
 | [`preparacion/`](./preparacion) | Guías de preparación de certificaciones |
 | [`herramientas/`](./herramientas) | Herramientas propias |
 | [`.plantillas/`](./.plantillas) | Plantillas de writeup, certificación y herramienta |
-| [`scripts/`](./scripts) | Scripts para crear contenido, validar, y generar índice y sitio |
-| [`docs/`](./docs) | Fuente del sitio web publicado |
+| [`scripts/`](./scripts) | Scripts para crear contenido, validar y generar el índice |
+| [`web/`](./web) | El sitio web (Astro): portada, listados y aspecto |
 
 > [!NOTE]
 > ¿Quieres añadir una máquina, una certificación o una herramienta? Mira
