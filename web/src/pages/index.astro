@@ -88,50 +88,59 @@ const personaLd = {
 ---
 
 <Base activo="inicio" jsonld={personaLd}>
-  <!-- HERO: identidad de portfolio -->
+  <!-- HERO: identidad de portfolio (dos columnas: identidad + tarjeta terminal) -->
   <section class="hero">
-    <div class="contenedor hero__cont">
-      <p class="hero__prompt mono">{PERFIL.alias}@htb:~$ <span>whoami</span></p>
-      <h1 class="hero__nombre">{PERFIL.nombre}</h1>
-      <p class="hero__sub">Seguridad ofensiva · alias <strong>{PERFIL.alias}</strong> en <span class="nowrap">Hack The Box</span></p>
-      <p class="hero__lema">Rompo máquinas de Hack The Box y lo documento en español.</p>
-      <p class="hero__desc">
-        En cada máquina explico el <strong>porqué</strong> de cada paso —no solo el comando— y cierro con la
-        nota de mitigación que habría evitado el fallo. Estudio <strong>ASIR</strong>, tengo el <strong>eJPT</strong>
-        y busco <strong>prácticas en ciberseguridad ofensiva</strong>.
-      </p>
+    <div class="contenedor hero__grid">
+      <div class="hero__texto">
+        <p class="hero__prompt mono">{PERFIL.alias}@htb:~$ <span>whoami</span></p>
+        <h1 class="hero__nombre">{PERFIL.nombre}</h1>
+        <p class="hero__sub">Seguridad ofensiva · alias <strong>{PERFIL.alias}</strong> en <span class="nowrap">Hack The Box</span></p>
+        <p class="hero__lema">Rompo máquinas de Hack The Box y lo documento en español.</p>
+        <p class="hero__desc">
+          En cada máquina explico el <strong>porqué</strong> de cada paso —no solo el comando— y cierro con la
+          nota de mitigación que habría evitado el fallo. Estudio <strong>ASIR</strong>, tengo el <strong>eJPT</strong>
+          y busco <strong>prácticas en ciberseguridad ofensiva</strong>.
+        </p>
 
-      <div class="cred">
-        <div class="cred__tile panel">
-          <span class="cred__num mono">{total}</span>
-          <span class="cred__lbl">máquinas resueltas</span>
+        <div class="hero__acciones">
+          <a class="boton boton--primario" href={`${base}/maquinas/`}>Ver máquinas →</a>
+          <a class="boton boton--violeta" href={`mailto:${CONTACTO.email}`}>Contacto</a>
+          <a class="boton" href={CONTACTO.htb} rel="noopener noreferrer" target="_blank">Hack The Box ↗</a>
+          <a class="boton" href={CONTACTO.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn ↗</a>
+          <a class="boton" href={CONTACTO.github} rel="noopener noreferrer" target="_blank">GitHub ↗</a>
         </div>
-        {obtenida && (
-          <div class="cred__tile panel">
-            <span class="cred__num cred__num--txt">{siglaCert(obtenida.data.titulo)}</span>
-            <span class="cred__lbl">certificación obtenida{obtenida.data.fecha ? ` · ${fechaLegible(obtenida.data.fecha).replace(/^\d+ /, '')}` : ''}</span>
-          </div>
-        )}
-        {enPrep && (
-          <div class="cred__tile panel">
-            <span class="cred__num cred__num--txt">{siglaCert(enPrep.data.titulo)}</span>
-            <span class="cred__lbl">certificación en preparación</span>
-          </div>
-        )}
       </div>
-      <ul class="cred__chips">
-        <li class="chip">{linux} Linux</li>
-        <li class="chip">{windows} Windows</li>
-        <li class="chip">{PERFIL.idioma}</li>
-      </ul>
 
-      <div class="hero__acciones">
-        <a class="boton boton--primario" href={`${base}/maquinas/`}>Ver máquinas →</a>
-        <a class="boton boton--violeta" href={`mailto:${CONTACTO.email}`}>Contacto</a>
-        <a class="boton" href={CONTACTO.htb} rel="noopener noreferrer" target="_blank">Hack The Box ↗</a>
-        <a class="boton" href={CONTACTO.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn ↗</a>
-        <a class="boton" href={CONTACTO.github} rel="noopener noreferrer" target="_blank">GitHub ↗</a>
-      </div>
+      <aside class="hero__panel" aria-label="Resumen del perfil">
+        <div class="hero__termbar">
+          <span class="hero__dots" aria-hidden="true"></span>
+          <span class="hero__termtit mono">perfil.sh</span>
+        </div>
+        <p class="hero__termcmd mono">{PERFIL.alias}@htb:~$ ./perfil.sh</p>
+        <dl class="cred">
+          <div class="cred__tile">
+            <dt class="cred__lbl">máquinas resueltas</dt>
+            <dd class="cred__num mono" data-contar={total}>{total}</dd>
+          </div>
+          {obtenida && (
+            <div class="cred__tile">
+              <dt class="cred__lbl">certificación obtenida{obtenida.data.fecha ? ` · ${fechaLegible(obtenida.data.fecha).replace(/^\d+ /, '')}` : ''}</dt>
+              <dd class="cred__num cred__num--txt">{siglaCert(obtenida.data.titulo)}</dd>
+            </div>
+          )}
+          {enPrep && (
+            <div class="cred__tile">
+              <dt class="cred__lbl">certificación en preparación</dt>
+              <dd class="cred__num cred__num--txt">{siglaCert(enPrep.data.titulo)}</dd>
+            </div>
+          )}
+        </dl>
+        <ul class="cred__chips">
+          <li class="chip">{linux} Linux</li>
+          <li class="chip">{windows} Windows</li>
+          <li class="chip">{PERFIL.idioma}</li>
+        </ul>
+      </aside>
     </div>
   </section>
 
@@ -166,7 +175,7 @@ const personaLd = {
 
         <article class="panel metrica reveal metrica--ancha">
           <h3 class="metrica__tit">Técnicas más usadas</h3>
-          <Barras items={topTec} color="var(--verde)" />
+          <Barras items={topTec} color="var(--indigo)" />
         </article>
 
         <article class="panel metrica reveal metrica--ancha">
@@ -215,37 +224,77 @@ const personaLd = {
   </section>
 
   <style>
-    .hero { padding-block: clamp(36px, 6vw, 60px) clamp(28px, 4vw, 44px); }
-    .hero__cont { max-width: 880px; }
+    .hero { padding-block: clamp(40px, 6vw, 72px) clamp(28px, 4vw, 48px); }
+    /* Dos columnas: identidad a la izquierda, tarjeta terminal a la derecha. */
+    .hero__grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: clamp(30px, 4vw, 60px); align-items: center; }
+    .hero__texto { min-width: 0; }
+    @media (max-width: 960px) { .hero__grid { grid-template-columns: 1fr; gap: 30px; align-items: stretch; } }
+    /* Prompt del shell: verde terminal (seña de identidad) + cursor que parpadea. */
     .hero__prompt { color: var(--verde); font-size: 0.85rem; letter-spacing: 0.04em; margin: 0; }
     .hero__prompt span { color: var(--texto-tenue); }
-    .hero__nombre { font-size: clamp(2.2rem, 5.6vw, 3.6rem); line-height: 1.04; margin: 14px 0 0; }
+    .hero__prompt::after {
+      content: ""; display: inline-block; width: 0.6em; height: 1.05em; margin-left: 2px;
+      vertical-align: text-bottom; background: var(--verde); border-radius: 1px;
+      animation: caret 1.05s steps(1) infinite;
+    }
+    @keyframes caret { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .hero__prompt::after { animation: none; opacity: 0.7; } }
+    /* Nombre: degradado índigo→violeta con brillo que recorre lentamente. */
+    .hero__nombre {
+      font-size: clamp(2.2rem, 5.6vw, 3.6rem); line-height: 1.04; margin: 14px 0 0;
+      background: linear-gradient(100deg, var(--texto) 18%, var(--indigo) 44%, var(--violeta) 60%, var(--texto) 86%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+      animation: brillo-nombre 8s ease-in-out infinite;
+    }
+    @keyframes brillo-nombre { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+    @media (prefers-reduced-motion: reduce) {
+      .hero__nombre { animation: none; background: none; -webkit-text-fill-color: var(--texto); color: var(--texto); }
+    }
     .hero__sub { font-size: clamp(1.05rem, 2.2vw, 1.35rem); font-family: var(--display); font-weight: 500; color: var(--violeta-claro); margin: 10px 0 0; }
     .hero__sub strong { color: var(--verde); }
     .hero__lema { font-family: var(--mono); font-size: 0.86rem; color: var(--texto-tenue); margin: 12px 0 0; }
     .hero__desc { font-size: clamp(0.98rem, 1.6vw, 1.1rem); color: var(--texto-tenue); max-width: 64ch; margin: 16px 0 0; }
     .hero__desc strong { color: var(--texto); }
 
-    .cred { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px; }
-    .cred__tile { padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
-    .cred__num { font-family: var(--display); font-size: clamp(1.7rem, 3.4vw, 2.3rem); font-weight: 700; color: var(--verde); line-height: 1; }
-    .cred__num--txt { color: var(--violeta-claro); }
-    .cred__lbl { font-size: 0.82rem; color: var(--texto-tenue); }
-    .cred__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
-    @media (max-width: 680px) { .cred { grid-template-columns: 1fr; } }
+    .hero__acciones { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
 
-    .hero__acciones { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+    /* ===== Tarjeta terminal "perfil.sh" (columna derecha del hero) ===== */
+    .hero__panel {
+      background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio);
+      backdrop-filter: blur(10px); box-shadow: var(--sombra); overflow: hidden; align-self: center;
+      transition: border-color 0.2s ease, box-shadow 0.25s ease;
+    }
+    .hero__termbar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--borde); background: color-mix(in srgb, var(--panel-solido) 65%, transparent); }
+    .hero__dots { position: relative; width: 10px; height: 10px; margin-right: 24px; border-radius: 50%; background: #ff5f57; box-shadow: 16px 0 0 #febc2e, 32px 0 0 #28c840; flex-shrink: 0; }
+    .hero__termtit { font-size: 0.76rem; letter-spacing: 0.06em; color: var(--texto-tenue); }
+    .hero__termcmd { font-size: 0.82rem; color: var(--verde); margin: 16px 18px 2px; }
+
+    .cred { display: grid; grid-template-columns: 1fr; gap: 0; margin: 0; }
+    .cred__tile {
+      display: flex; flex-direction: row-reverse; align-items: baseline; justify-content: flex-end;
+      gap: 16px; padding: 14px 18px; margin: 0; border-top: 1px solid var(--borde);
+    }
+    .cred__num { font-family: var(--display); font-size: clamp(1.7rem, 2.6vw, 2.1rem); font-weight: 700; color: var(--indigo); line-height: 1; min-width: 3ch; }
+    .cred__num--txt { color: var(--violeta-claro); font-size: clamp(1.3rem, 2vw, 1.6rem); }
+    .cred__lbl { font-size: 0.84rem; color: var(--texto-tenue); margin: 0; align-self: center; }
+    .cred__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 14px 18px 18px; border-top: 1px solid var(--borde); list-style: none; }
+    /* Las filas del readout no son tarjetas: anulo el hover de elevación global. */
+    .hero__panel .cred__tile:hover { transform: none; box-shadow: none; border-color: var(--borde); }
+    .hero__panel:hover { border-color: var(--borde-fuerte); box-shadow: var(--glow); }
+    @media (prefers-reduced-motion: reduce) { .hero__panel { transition: none; } }
 
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 30px; }
     .stat { padding: 22px 20px; display: flex; flex-direction: column; gap: 6px; }
-    .stat__num { font-family: var(--display); font-size: clamp(2rem, 4.4vw, 2.9rem); font-weight: 700; color: var(--verde); line-height: 1; }
+    .stat__num { font-family: var(--display); font-size: clamp(2rem, 4.4vw, 2.9rem); font-weight: 700; color: var(--indigo); line-height: 1; }
     .stat__label { font-size: 0.86rem; color: var(--texto-tenue); }
     @media (max-width: 680px) { .stats { grid-template-columns: 1fr; } }
 
     .metrica-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
     .metrica { padding: 24px; }
     .metrica__tit { font-size: 1rem; margin: 0 0 20px; color: var(--texto); display: flex; align-items: center; gap: 9px; }
-    .metrica__tit::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--verde); }
+    .metrica__tit::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: linear-gradient(135deg, var(--indigo), var(--violeta)); }
     .metrica--full { grid-column: 1 / -1; }
     @media (max-width: 860px) { .metrica-grid { grid-template-columns: 1fr; } .metrica--ancha, .metrica--full { grid-column: auto; } }
 
@@ -256,9 +305,10 @@ const personaLd = {
        propio texto, no solo el color): evita el fallo de contraste AA del rosa
        "Insane" sobre el panel oscuro. */
     .matriz__cabfila { display: flex; align-items: center; font-size: 0.9rem; font-weight: 600; font-family: var(--display); color: var(--texto); }
-    /* El número es grande y en negrita (texto grande AA) y el verde se mezcla
+    /* El número es grande y en negrita (texto grande AA) y el índigo se mezcla
        sobre el panel sólido, no transparente, para mantener el contraste (E3). */
-    .matriz__celda { display: grid; place-items: center; min-height: 54px; border-radius: 10px; font-size: 1.2rem; font-weight: 700; color: var(--texto); border: 1px solid var(--borde); background: color-mix(in srgb, var(--verde) calc(var(--i) * 50%), var(--panel-solido)); }
+    .matriz__celda { display: grid; place-items: center; min-height: 54px; border-radius: 10px; font-size: 1.2rem; font-weight: 700; color: var(--texto); border: 1px solid var(--borde); background: color-mix(in srgb, var(--indigo) calc(var(--i) * 52%), var(--panel-solido)); transition: transform 0.15s ease; }
+    .matriz__celda:not([data-v="0"]):hover { transform: scale(1.06); }
     .matriz__celda[data-v="0"] { color: var(--texto-debil); background: var(--panel-solido); }
 
     .seccion--alt { background: var(--bg-2); border-block: 1px solid var(--borde); }
