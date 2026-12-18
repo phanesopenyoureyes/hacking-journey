@@ -103,7 +103,7 @@ const personaLd = {
 
       <div class="cred">
         <div class="cred__tile panel">
-          <span class="cred__num mono">{total}</span>
+          <span class="cred__num mono" data-contar={total}>{total}</span>
           <span class="cred__lbl">máquinas resueltas</span>
         </div>
         {obtenida && (
@@ -166,7 +166,7 @@ const personaLd = {
 
         <article class="panel metrica reveal metrica--ancha">
           <h3 class="metrica__tit">Técnicas más usadas</h3>
-          <Barras items={topTec} color="var(--verde)" />
+          <Barras items={topTec} color="var(--indigo)" />
         </article>
 
         <article class="panel metrica reveal metrica--ancha">
@@ -217,9 +217,29 @@ const personaLd = {
   <style>
     .hero { padding-block: clamp(36px, 6vw, 60px) clamp(28px, 4vw, 44px); }
     .hero__cont { max-width: 880px; }
+    /* Prompt del shell: verde terminal (seña de identidad) + cursor que parpadea. */
     .hero__prompt { color: var(--verde); font-size: 0.85rem; letter-spacing: 0.04em; margin: 0; }
     .hero__prompt span { color: var(--texto-tenue); }
-    .hero__nombre { font-size: clamp(2.2rem, 5.6vw, 3.6rem); line-height: 1.04; margin: 14px 0 0; }
+    .hero__prompt::after {
+      content: ""; display: inline-block; width: 0.6em; height: 1.05em; margin-left: 2px;
+      vertical-align: text-bottom; background: var(--verde); border-radius: 1px;
+      animation: caret 1.05s steps(1) infinite;
+    }
+    @keyframes caret { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .hero__prompt::after { animation: none; opacity: 0.7; } }
+    /* Nombre: degradado índigo→violeta con brillo que recorre lentamente. */
+    .hero__nombre {
+      font-size: clamp(2.2rem, 5.6vw, 3.6rem); line-height: 1.04; margin: 14px 0 0;
+      background: linear-gradient(100deg, var(--texto) 18%, var(--indigo) 44%, var(--violeta) 60%, var(--texto) 86%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+      animation: brillo-nombre 8s ease-in-out infinite;
+    }
+    @keyframes brillo-nombre { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+    @media (prefers-reduced-motion: reduce) {
+      .hero__nombre { animation: none; background: none; -webkit-text-fill-color: var(--texto); color: var(--texto); }
+    }
     .hero__sub { font-size: clamp(1.05rem, 2.2vw, 1.35rem); font-family: var(--display); font-weight: 500; color: var(--violeta-claro); margin: 10px 0 0; }
     .hero__sub strong { color: var(--verde); }
     .hero__lema { font-family: var(--mono); font-size: 0.86rem; color: var(--texto-tenue); margin: 12px 0 0; }
@@ -228,7 +248,7 @@ const personaLd = {
 
     .cred { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px; }
     .cred__tile { padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
-    .cred__num { font-family: var(--display); font-size: clamp(1.7rem, 3.4vw, 2.3rem); font-weight: 700; color: var(--verde); line-height: 1; }
+    .cred__num { font-family: var(--display); font-size: clamp(1.7rem, 3.4vw, 2.3rem); font-weight: 700; color: var(--indigo); line-height: 1; }
     .cred__num--txt { color: var(--violeta-claro); }
     .cred__lbl { font-size: 0.82rem; color: var(--texto-tenue); }
     .cred__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
@@ -238,14 +258,14 @@ const personaLd = {
 
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 30px; }
     .stat { padding: 22px 20px; display: flex; flex-direction: column; gap: 6px; }
-    .stat__num { font-family: var(--display); font-size: clamp(2rem, 4.4vw, 2.9rem); font-weight: 700; color: var(--verde); line-height: 1; }
+    .stat__num { font-family: var(--display); font-size: clamp(2rem, 4.4vw, 2.9rem); font-weight: 700; color: var(--indigo); line-height: 1; }
     .stat__label { font-size: 0.86rem; color: var(--texto-tenue); }
     @media (max-width: 680px) { .stats { grid-template-columns: 1fr; } }
 
     .metrica-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
     .metrica { padding: 24px; }
     .metrica__tit { font-size: 1rem; margin: 0 0 20px; color: var(--texto); display: flex; align-items: center; gap: 9px; }
-    .metrica__tit::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--verde); }
+    .metrica__tit::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: linear-gradient(135deg, var(--indigo), var(--violeta)); }
     .metrica--full { grid-column: 1 / -1; }
     @media (max-width: 860px) { .metrica-grid { grid-template-columns: 1fr; } .metrica--ancha, .metrica--full { grid-column: auto; } }
 
@@ -256,9 +276,10 @@ const personaLd = {
        propio texto, no solo el color): evita el fallo de contraste AA del rosa
        "Insane" sobre el panel oscuro. */
     .matriz__cabfila { display: flex; align-items: center; font-size: 0.9rem; font-weight: 600; font-family: var(--display); color: var(--texto); }
-    /* El número es grande y en negrita (texto grande AA) y el verde se mezcla
+    /* El número es grande y en negrita (texto grande AA) y el índigo se mezcla
        sobre el panel sólido, no transparente, para mantener el contraste (E3). */
-    .matriz__celda { display: grid; place-items: center; min-height: 54px; border-radius: 10px; font-size: 1.2rem; font-weight: 700; color: var(--texto); border: 1px solid var(--borde); background: color-mix(in srgb, var(--verde) calc(var(--i) * 50%), var(--panel-solido)); }
+    .matriz__celda { display: grid; place-items: center; min-height: 54px; border-radius: 10px; font-size: 1.2rem; font-weight: 700; color: var(--texto); border: 1px solid var(--borde); background: color-mix(in srgb, var(--indigo) calc(var(--i) * 52%), var(--panel-solido)); transition: transform 0.15s ease; }
+    .matriz__celda:not([data-v="0"]):hover { transform: scale(1.06); }
     .matriz__celda[data-v="0"] { color: var(--texto-debil); background: var(--panel-solido); }
 
     .seccion--alt { background: var(--bg-2); border-block: 1px solid var(--borde); }

@@ -152,7 +152,7 @@ const csp = [
     </footer>
 
     <style>
-      .saltar { position: absolute; left: -999px; top: 0; background: var(--verde); color: #04120c; padding: 10px 16px; border-radius: 0 0 8px 0; z-index: 100; }
+      .saltar { position: absolute; left: -999px; top: 0; background: var(--indigo-prof); color: #fff; padding: 10px 16px; border-radius: 0 0 8px 0; z-index: 100; }
       .saltar:focus { left: 0; }
 
       .cabecera { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--borde); }
@@ -166,16 +166,24 @@ const csp = [
 
       .social { display: flex; gap: 4px; }
       .social a { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--borde); color: var(--texto-tenue); transition: color 0.2s, border-color 0.2s; }
-      .social a:hover { color: var(--verde); border-color: var(--verde); }
+      .social a:hover { color: var(--indigo); border-color: var(--indigo); }
       @media (max-width: 480px) { .social { display: none; } }
 
       .nav { display: flex; gap: 2px; margin-left: auto; }
-      .nav__enlace { font-family: var(--display); font-size: 0.9rem; font-weight: 500; color: var(--texto-tenue); padding: 8px 12px; border-radius: 999px; white-space: nowrap; transition: color 0.15s, background 0.15s; }
+      .nav__enlace { position: relative; font-family: var(--display); font-size: 0.9rem; font-weight: 500; color: var(--texto-tenue); padding: 8px 12px; border-radius: 999px; white-space: nowrap; transition: color 0.15s, background 0.15s; }
       .nav__enlace:hover { color: var(--texto); text-decoration: none; background: color-mix(in srgb, var(--panel-solido) 60%, transparent); }
-      .nav__enlace.activo { color: var(--verde); }
+      .nav__enlace.activo { color: var(--indigo); }
+      /* Subrayado animado bajo el enlace activo del menú */
+      .nav__enlace.activo::after {
+        content: ""; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 2px;
+        border-radius: 2px; background: linear-gradient(90deg, var(--indigo), var(--violeta));
+        transform: scaleX(0); transform-origin: left; animation: nav-sub 0.4s ease forwards;
+      }
+      @keyframes nav-sub { to { transform: scaleX(1); } }
+      @media (prefers-reduced-motion: reduce) { .nav__enlace.activo::after { animation: none; transform: scaleX(1); } }
 
       .toggle-tema { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--borde); background: transparent; color: var(--texto); cursor: pointer; transition: border-color 0.2s, color 0.2s; }
-      .toggle-tema:hover { border-color: var(--verde); color: var(--verde); }
+      .toggle-tema:hover { border-color: var(--indigo); color: var(--indigo); }
       .icono-sol { display: none; }
       :root[data-tema="claro"] .icono-luna { display: none; }
       :root[data-tema="claro"] .icono-sol { display: block; }

@@ -3,27 +3,43 @@
    en build). Se enlaza desde el <head> en Base.astro. */
 
 /* ============================================================
-   Sistema de diseño — verde + violeta neón sobre oscuro
+   Sistema de diseño — índigo + violeta sobre azul marino
+   (la gama de la versión MkDocs). El verde se reserva al prompt
+   del shell y a lo semántico "fácil/linux": es la seña terminal.
    ============================================================ */
 
 :root {
-  /* Acentos de marca */
-  --verde: #2fe6a0;
-  --verde-claro: #6bffc4;
+  /* Marca principal: índigo → violeta (como MkDocs: #4f46e5 / #6366f1 / #818cf8) */
+  --indigo: #818cf8;        /* índigo claro: acento legible en oscuro */
+  --indigo-fuerte: #6366f1; /* índigo medio */
+  --indigo-prof: #4f46e5;   /* índigo profundo: botón primario */
   --violeta: #a583ff;
   --violeta-claro: #c3a9ff;
 
+  /* Verde terminal (seña de identidad: prompt del shell, "fácil", linux) */
+  --verde: #2fe6a0;
+  --verde-claro: #6bffc4;
+
+  /* Azul marino de la versión MkDocs (cabecera / acentos de fondo) */
+  --marino-1: #0f172a;
+  --marino-2: #1e293b;
+
+  /* Marca "genérica" (la usa el CSS base para acentos, enlaces, foco…).
+     Apunta al índigo para teñir todo el sitio con la gama anterior. */
+  --marca: var(--indigo);
+
   /* Tema oscuro (por defecto) */
-  --bg: #080b10;
-  --bg-2: #0b1018;
-  --panel: rgba(18, 26, 36, 0.72);
-  --panel-solido: #0f151e;
-  --borde: rgba(118, 150, 170, 0.16);
-  --borde-fuerte: rgba(118, 150, 170, 0.28);
-  --texto: #e4ecf1;
-  --texto-tenue: #93a7b4;
-  --texto-debil: #637684;
-  --sombra: 0 18px 50px -20px rgba(0, 0, 0, 0.7);
+  --bg: #080b14;
+  --bg-2: #0b1020;
+  --panel: rgba(21, 27, 46, 0.72);
+  --panel-solido: #111528;
+  --borde: rgba(129, 140, 248, 0.18);
+  --borde-fuerte: rgba(129, 140, 248, 0.32);
+  --texto: #e6e9f5;
+  --texto-tenue: #9aa3c4;
+  --texto-debil: #6b7399;
+  --sombra: 0 18px 50px -20px rgba(0, 0, 0, 0.72);
+  --glow: 0 0 0 1px rgba(129, 140, 248, 0.34), 0 14px 44px -12px rgba(99, 102, 241, 0.42);
   --glow-verde: 0 0 0 1px rgba(47, 230, 160, 0.3), 0 10px 40px -12px rgba(47, 230, 160, 0.35);
   --glow-violeta: 0 0 0 1px rgba(165, 131, 255, 0.3), 0 10px 40px -12px rgba(165, 131, 255, 0.35);
 
@@ -37,21 +53,25 @@
 }
 
 :root[data-tema="claro"] {
-  --bg: #eef2f5;
-  --bg-2: #e3e9ed;
+  --bg: #eef1f8;
+  --bg-2: #e4e8f3;
   --panel: #ffffff;
   --panel-solido: #ffffff;
   /* C6: bordes y sombra más marcados para que las tarjetas se lean como tarjetas. */
-  --borde: rgba(24, 44, 60, 0.20);
-  --borde-fuerte: rgba(24, 44, 60, 0.34);
-  --texto: #0c1820;
-  --texto-tenue: #3c5666;
-  --texto-debil: #566f7e;
-  --verde: #0a8f60;
-  --verde-claro: #0f9d6b;
+  --borde: rgba(79, 70, 229, 0.18);
+  --borde-fuerte: rgba(79, 70, 229, 0.34);
+  --texto: #10152b;
+  --texto-tenue: #44507a;
+  --texto-debil: #5b668c;
+  --indigo: #4f46e5;
+  --indigo-fuerte: #4f46e5;
+  --indigo-prof: #4338ca;
   --violeta: #6b38f5;
   --violeta-claro: #5a2fe0;
-  --sombra: 0 10px 28px -14px rgba(18, 38, 52, 0.45), 0 2px 6px -3px rgba(18, 38, 52, 0.22);
+  --verde: #0a8f60;
+  --verde-claro: #0f9d6b;
+  --sombra: 0 10px 28px -14px rgba(28, 30, 72, 0.42), 0 2px 6px -3px rgba(28, 30, 72, 0.2);
+  --glow: 0 0 0 1px rgba(79, 70, 229, 0.3), 0 12px 34px -14px rgba(79, 70, 229, 0.4);
   --glow-verde: 0 0 0 1px rgba(10, 143, 96, 0.3), 0 10px 30px -14px rgba(10, 143, 96, 0.35);
   --glow-violeta: 0 0 0 1px rgba(107, 56, 245, 0.28), 0 10px 30px -14px rgba(107, 56, 245, 0.35);
 }
@@ -73,16 +93,23 @@ body {
   overflow-x: hidden;
 }
 
-/* Fondo: rejilla sutil + dos auroras */
+/* Fondo: tres auroras índigo/violeta con deriva lenta + rejilla sutil. */
 body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  inset: -10% -10% -10% -10%;
   z-index: -2;
   background:
-    radial-gradient(60% 50% at 12% -8%, rgba(47, 230, 160, 0.14), transparent 60%),
-    radial-gradient(55% 45% at 92% 2%, rgba(165, 131, 255, 0.16), transparent 60%),
-    var(--bg);
+    radial-gradient(48% 42% at 12% -6%, rgba(99, 102, 241, 0.26), transparent 62%),
+    radial-gradient(44% 40% at 90% 4%, rgba(165, 131, 255, 0.22), transparent 62%),
+    radial-gradient(40% 38% at 70% 92%, rgba(79, 70, 229, 0.16), transparent 64%);
+  animation: aurora 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes aurora {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(-2.5%, 1.8%, 0) scale(1.08); }
+  100% { transform: translate3d(2.5%, -1.5%, 0) scale(1.04); }
 }
 body::after {
   content: "";
@@ -94,18 +121,27 @@ body::after {
     linear-gradient(90deg, var(--borde) 1px, transparent 1px);
   background-size: 54px 54px;
   mask-image: radial-gradient(circle at 50% 0%, #000 0%, transparent 70%);
-  opacity: 0.5;
+  opacity: 0.45;
+  animation: rejilla 9s ease-in-out infinite alternate;
+}
+@keyframes rejilla {
+  from { opacity: 0.32; }
+  to   { opacity: 0.55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after { animation: none !important; }
+  body::before { inset: 0; }
 }
 
-a { color: var(--verde); text-decoration: none; }
+a { color: var(--indigo); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Foco visible de teclado (E3): anillo claro solo para quien navega con tabulador,
    nunca al hacer clic con el ratón. */
-:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; border-radius: 4px; }
 a:focus-visible, button:focus-visible, input:focus-visible,
 .boton:focus-visible, .pildora:focus-visible, .chip:focus-visible, .tarjeta:focus-visible {
-  outline: 2px solid var(--verde); outline-offset: 2px;
+  outline: 2px solid var(--indigo); outline-offset: 2px;
 }
 
 h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.15; letter-spacing: -0.01em; }
@@ -118,12 +154,12 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.1
   font-size: 0.72rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--verde);
+  color: var(--indigo);
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
-.eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--verde); }
+.eyebrow::before { content: ""; width: 22px; height: 1px; background: linear-gradient(90deg, var(--indigo), var(--violeta)); }
 
 /* Tarjetas glass */
 .panel {
@@ -150,13 +186,29 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.1
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
-.boton:hover, .boton-md:hover { transform: translateY(-2px); text-decoration: none; border-color: var(--verde); box-shadow: var(--glow-verde); }
+.boton:hover, .boton-md:hover { transform: translateY(-2px); text-decoration: none; border-color: var(--indigo); box-shadow: var(--glow); }
 .boton--primario {
-  background: linear-gradient(120deg, var(--verde), var(--verde-claro));
-  color: #04120c;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(120deg, var(--indigo-prof), var(--indigo-fuerte) 55%, var(--violeta));
+  color: #fff;
   border-color: transparent;
 }
-.boton--primario:hover { box-shadow: var(--glow-verde); border-color: transparent; }
+/* Barrido de brillo al pasar el ratón sobre el botón primario */
+.boton--primario::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-18deg);
+  transition: left 0.55s ease;
+}
+.boton--primario:hover { box-shadow: var(--glow); border-color: transparent; }
+.boton--primario:hover::after { left: 130%; }
+@media (prefers-reduced-motion: reduce) { .boton--primario::after { display: none; } }
 .boton--violeta { border-color: var(--borde-fuerte); }
 .boton--violeta:hover { border-color: var(--violeta); box-shadow: var(--glow-violeta); }
 
@@ -173,10 +225,10 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.1
   color: var(--texto-tenue);
   background: color-mix(in srgb, var(--panel-solido) 60%, transparent);
 }
-.chip--verde { color: var(--verde); border-color: color-mix(in srgb, var(--verde) 40%, transparent); }
+.chip--verde { color: var(--indigo); border-color: color-mix(in srgb, var(--indigo) 40%, transparent); }
 .chip--violeta { color: var(--violeta-claro); border-color: color-mix(in srgb, var(--violeta) 40%, transparent); }
 
-/* Dificultad */
+/* Dificultad (semántica: "fácil" en verde terminal, sube de temperatura hasta insane) */
 .dif { font-weight: 600; }
 .dif--facil { color: var(--verde); }
 .dif--media { color: #ffcf6b; }
@@ -196,10 +248,18 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.1
 /* Solo se anima el desplazamiento, no la opacidad: así el texto nunca pasa por
    un estado semitransparente de bajo contraste (que además rompía la medición
    AA de Lighthouse). */
-.js .reveal { transform: translateY(18px); transition: transform 0.6s ease; }
+.js .reveal { transform: translateY(22px); transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1); }
 .js .reveal.visible { transform: none; }
+/* Escalonado: cuando varias tarjetas .reveal comparten rejilla, entran en cascada. */
+.js .stats .reveal:nth-child(2), .js .metrica-grid .reveal:nth-child(2),
+.js .rejilla-maquinas .reveal:nth-child(2) { transition-delay: 0.07s; }
+.js .stats .reveal:nth-child(3), .js .metrica-grid .reveal:nth-child(3),
+.js .rejilla-maquinas .reveal:nth-child(3) { transition-delay: 0.14s; }
+.js .metrica-grid .reveal:nth-child(4), .js .rejilla-maquinas .reveal:nth-child(4) { transition-delay: 0.21s; }
+.js .rejilla-maquinas .reveal:nth-child(5) { transition-delay: 0.28s; }
+.js .rejilla-maquinas .reveal:nth-child(6) { transition-delay: 0.35s; }
 @media (prefers-reduced-motion: reduce) {
-  .js .reveal { transform: none !important; }
+  .js .reveal { transform: none !important; transition: none !important; }
 }
 
 /* Utilidades */
@@ -215,7 +275,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.1
 .tarjeta.oculta { display: none !important; }
 .grid { display: grid; gap: 18px; }
 
-::selection { background: color-mix(in srgb, var(--verde) 35%, transparent); color: var(--texto); }
+::selection { background: color-mix(in srgb, var(--indigo) 38%, transparent); color: var(--texto); }
 
 /* ============================================================
    Prosa (markdown renderizado de los writeups)
@@ -227,10 +287,10 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.1
 .prosa h2 { border-top: 1px solid var(--borde); padding-top: 1.1em; }
 .prosa p { margin: 0 0 1.1em; }
 .prosa strong { color: var(--texto); font-weight: 600; }
-.prosa a { color: var(--verde); text-decoration: underline; text-underline-offset: 3px; }
+.prosa a { color: var(--indigo); text-decoration: underline; text-underline-offset: 3px; }
 .prosa ul, .prosa ol { margin: 0 0 1.1em; padding-left: 1.4em; }
 .prosa li { margin: 0.3em 0; }
-.prosa li::marker { color: var(--verde); }
+.prosa li::marker { color: var(--indigo); }
 
 .prosa code {
   font-family: var(--mono);
@@ -259,8 +319,8 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.1
 .prosa blockquote {
   margin: 0 0 1.3em;
   padding: 2px 18px;
-  border-left: 3px solid var(--verde);
-  background: color-mix(in srgb, var(--verde) 7%, transparent);
+  border-left: 3px solid var(--indigo);
+  background: color-mix(in srgb, var(--indigo) 9%, transparent);
   border-radius: 0 var(--radio-sm) var(--radio-sm) 0;
   color: var(--texto-tenue);
 }
@@ -284,7 +344,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.1
 .lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid var(--borde); background: var(--panel); }
 .lang-switch button { appearance: none; border: 0; cursor: pointer; padding: 5px 9px; font-family: var(--mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; line-height: 1; color: var(--texto-tenue); background: transparent; border-radius: 999px; transition: color 0.15s ease, background 0.15s ease; }
 .lang-switch button:hover { color: var(--texto); }
-.lang-switch button.is-active { background: var(--verde); color: #04120c; }
+.lang-switch button.is-active { background: var(--indigo-prof); color: #fff; }
 @media (max-width: 480px) { .lang-switch { display: none; } }
 
 /* ===== Aviso (popup) de traducción automática ===== */
@@ -293,9 +353,30 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.1
 .lang-modal__box { max-width: 30rem; width: 100%; padding: 22px 24px 20px; border-radius: var(--radio); background: var(--panel-solido); color: var(--texto); box-shadow: var(--sombra); border: 1px solid var(--borde-fuerte); }
 .lang-modal__title { font-family: var(--display); margin: 0 0 12px; font-size: 1.15rem; font-weight: 700; color: var(--texto); }
 .lang-modal__text { margin: 0 0 12px; font-size: 0.9rem; line-height: 1.55; color: var(--texto-tenue); }
-.lang-modal__mail { font-weight: 700; color: var(--verde); word-break: break-all; }
-.lang-modal__btn { margin-top: 4px; appearance: none; border: 0; cursor: pointer; padding: 9px 18px; border-radius: 999px; font-family: var(--display); font-size: 0.85rem; font-weight: 700; color: #04120c; background: var(--verde); transition: filter 0.15s ease; }
+.lang-modal__mail { font-weight: 700; color: var(--indigo); word-break: break-all; }
+.lang-modal__btn { margin-top: 4px; appearance: none; border: 0; cursor: pointer; padding: 9px 18px; border-radius: 999px; font-family: var(--display); font-size: 0.85rem; font-weight: 700; color: #fff; background: var(--indigo-prof); transition: filter 0.15s ease; }
 .lang-modal__btn:hover { filter: brightness(1.08); }
+
+/* ============================================================
+   Efectos compartidos (hover de tarjetas). Van en global.css
+   porque las tarjetas se montan en páginas con estilos scoped:
+   una regla scoped no alcanzaría a estas clases.
+   ============================================================ */
+.stat, .cred__tile, .metrica {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+}
+.stat:hover, .cred__tile:hover {
+  transform: translateY(-4px);
+  border-color: var(--indigo);
+  box-shadow: var(--glow);
+}
+.metrica:hover {
+  border-color: var(--borde-fuerte);
+  box-shadow: var(--sombra);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stat:hover, .cred__tile:hover { transform: none; }
+}
 
 /* ===== Neutraliza el banner/adornos del widget de Google ===== */
 .goog-te-banner-frame.skiptranslate,

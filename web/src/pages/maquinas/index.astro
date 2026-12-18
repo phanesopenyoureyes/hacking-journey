@@ -60,16 +60,16 @@ maquinas.forEach((m) => (m.data.tecnicas || []).forEach((t) => { tecLabels[t] = 
     .cab { padding-block: clamp(40px, 7vw, 72px) 10px; }
     .cab h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 10px 0 6px; }
     .cab__desc { margin: 0 0 28px; }
-    .cab__desc b { color: var(--verde); }
+    .cab__desc b { color: var(--indigo); }
 
     .filtros { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
     .filtros__buscar { display: flex; align-items: center; gap: 9px; padding: 0 14px; background: var(--panel); border: 1px solid var(--borde); border-radius: 999px; color: var(--texto-tenue); flex: 1 1 260px; min-width: 220px; }
-    .filtros__buscar:focus-within { border-color: var(--verde); }
+    .filtros__buscar:focus-within { border-color: var(--indigo); }
     .filtros__buscar input { border: 0; background: transparent; color: var(--texto); font-family: var(--sans); font-size: 0.92rem; padding: 11px 0; width: 100%; outline: none; }
     .filtros__grupo { display: flex; flex-wrap: wrap; gap: 6px; background: var(--panel); border: 1px solid var(--borde); border-radius: 999px; padding: 4px; }
     .pildora { font-family: var(--display); font-size: 0.84rem; font-weight: 500; color: var(--texto-tenue); background: transparent; border: 0; padding: 7px 14px; border-radius: 999px; cursor: pointer; transition: color 0.15s, background 0.15s; }
     .pildora:hover { color: var(--texto); }
-    .pildora.activa { background: var(--verde); color: #04120c; }
+    .pildora.activa { background: var(--indigo-prof); color: #fff; }
 
     .listado { padding-block: 32px 60px; }
     .rejilla-maquinas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
