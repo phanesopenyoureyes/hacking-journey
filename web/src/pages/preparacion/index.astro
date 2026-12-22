@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { ESCENAS } from '../../lib/escenas.js';
 import TarjetaCert from '../../components/TarjetaCert.astro';
 import ejpt from '../../lib/hojas/ejpt.json';
 import cpts from '../../lib/hojas/cpts.json';
@@ -15,7 +16,7 @@ const items = (await getCollection('preparacion')).sort((a, b) => cuenta(a.data.
     <p class="tenue" data-sube>Mis hojas de preparación, con las máquinas en orden, el tema de cada una y los labs que merecen la pena.</p>
   </div></section>
   <section class="contenedor listado">
-    {items.map(({ data: d }) => <TarjetaCert d={d} href={`${base}/preparacion/${d.slug}/`} arte={hojas[d.slug] && `prep-${d.slug}`} ir="Ver la preparación">{hojas[d.slug] ? `${cuenta(d.slug)} máquinas en ${hojas[d.slug].length} ${d.slug === 'cpts' ? 'fases' : 'bloques'}` : 'Apuntes'}</TarjetaCert>)}
+    {items.map(({ data: d }) => <TarjetaCert d={d} href={`${base}/preparacion/${d.slug}/`} arte={ESCENAS[d.slug]?.arte} ir="Ver la preparación">{hojas[d.slug] ? `${cuenta(d.slug)} máquinas en ${hojas[d.slug].length} ${d.slug === 'cpts' ? 'fases' : 'bloques'}` : 'Apuntes'}</TarjetaCert>)}
   </section>
   <style>
     .cab { padding-block: clamp(40px, 7vw, 84px) 10px; }
