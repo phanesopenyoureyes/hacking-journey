@@ -104,13 +104,13 @@ const articuloLd = {
     .wu-cab { display: flex; align-items: center; gap: 18px; margin: 20px 0 32px; padding-bottom: 26px; border-bottom: 1px solid var(--borde); }
     .wu-cab__icono { width: 72px; height: 72px; border-radius: var(--radio); object-fit: contain; background: var(--panel); border: 1px solid var(--borde); padding: 6px; }
     /* En un writeup manda la lectura: el titular enorme es solo el h1. */
-    .wu-cab h1 { font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.005em; line-height: 0.95; font-size: clamp(2.3rem, 5.5vw, 3.4rem); margin: 0; }
+    .wu-cab h1 { font-size: clamp(2.5rem, 8vw, 6.5rem); overflow-wrap: anywhere; margin: 0; }
     .wu-cab__meta { display: flex; gap: 9px; align-items: center; margin-top: 10px; font-size: 0.9rem; }
 
-    .wu-cuerpo { display: grid; grid-template-columns: 240px 1fr; gap: 40px; align-items: start; }
+    .wu-cuerpo { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
     /* El lateral se queda fijo y, si es más alto que la pantalla, tiene su
        propio scroll (así el índice largo nunca deja el final fuera de vista). */
-    .wu-lateral { position: sticky; top: 86px; max-height: calc(100vh - 104px); overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 18px; padding-right: 4px; }
+    .wu-lateral { min-width: 0; position: sticky; top: 86px; max-height: calc(100vh - 104px); overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 18px; padding-right: 4px; }
     .ficha { background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 16px 18px; }
     .ficha__tit { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--texto-tenue); margin: 0 0 12px; }
     .ficha__chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }

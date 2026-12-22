@@ -69,8 +69,8 @@ const csp = [
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     <!-- Fuentes propias (D6): hoja estática con las @font-face + precarga de las
          dos más visibles del primer pintado. -->
-    <link rel="preload" href={`${base}/fuentes/inter-latin-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={`${base}/fuentes/big-shoulders-display-latin-700-normal.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}/fuentes/instrument-sans-latin-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}/fuentes/big-shoulders-display-latin-900-normal.woff2`} as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href={`${base}/fuentes/fuentes.css`} />
     <script is:inline>
       (function () {
@@ -104,14 +104,6 @@ const csp = [
             <a href={n.href} class={`nav__enlace${activo === n.id ? ' activo' : ''}`}>{n.txt}</a>
           ))}
         </nav>
-        <div class="social" aria-label="Perfiles">
-          <a href={CONTACTO.linkedin} rel="noopener noreferrer" target="_blank" aria-label="LinkedIn de Francisco Gutiérrez">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.84-2.05 3.78-2.05 4.04 0 4.79 2.66 4.79 6.12V21h-4v-5.47c0-1.3-.02-2.98-1.82-2.98-1.82 0-2.1 1.42-2.1 2.88V21H9z"/></svg>
-          </a>
-          <a href={CONTACTO.github} rel="noopener noreferrer" target="_blank" aria-label="GitHub de Francisco Gutiérrez">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48l-.01-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.26-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.39.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85l-.01 2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
-          </a>
-        </div>
         <div class="lang-switch" id="langSwitch" aria-label="Idioma / Language">
           <button type="button" data-lang="es" title="Español">ES</button>
           <button type="button" data-lang="en" title="English">EN</button>
@@ -120,6 +112,7 @@ const csp = [
           <svg class="icono-luna" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
           <svg class="icono-sol" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         </button>
+        <a class="boton boton--primario cab-cta" href={`mailto:${CONTACTO.email}`}>Contacto <span class="flecha" aria-hidden="true">→</span></a>
         <button class="menu-movil" id="menuMovil" type="button" aria-label="Menú" aria-expanded="false">
           <span></span><span></span><span></span>
         </button>
@@ -150,60 +143,59 @@ const csp = [
     </main>
 
     <footer class="pie">
-      <div class="contenedor pie__fila">
-        <div>
-          <p class="mono pie__marca">ph4n3s@htb:~$ <span class="tenue">whoami</span></p>
-          <p class="tenue">Francisco Gutiérrez García · writeups propios de máquinas retiradas de Hack The Box.</p>
+      <div class="contenedor">
+        <div class="pie__fila">
+          <p class="tenue pie__texto">Writeups propios de máquinas retiradas de Hack The Box, con fines educativos.</p>
+          <div class="pie__links">
+            <a href={`mailto:${CONTACTO.email}`}>{CONTACTO.email}</a>
+            <a href={CONTACTO.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+            <a href={CONTACTO.github} rel="noopener noreferrer" target="_blank">GitHub</a>
+            <a href={CONTACTO.htb} rel="noopener noreferrer" target="_blank">Hack The Box</a>
+            <a href={CONTACTO.repo} rel="noopener noreferrer" target="_blank">Repositorio</a>
+          </div>
         </div>
-        <div class="pie__links">
-          <a href={`mailto:${CONTACTO.email}`}>{CONTACTO.email}</a>
-          <a href={CONTACTO.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
-          <a href={CONTACTO.github} rel="noopener noreferrer" target="_blank">GitHub</a>
-          <a href={CONTACTO.repo} rel="noopener noreferrer" target="_blank">Repositorio</a>
-          <span class="tenue mono">Textos CC BY 4.0 · Código Apache 2.0</span>
-        </div>
+        <p class="pie__alias" aria-hidden="true">{PERFIL.alias}</p>
+        <p class="pie__legal mono"><span>{PERFIL.nombre}</span><span>Textos CC BY 4.0 · Código Apache 2.0</span></p>
       </div>
     </footer>
+    <div class="progreso" aria-hidden="true"><i></i></div>
 
     <style>
-      .saltar { position: absolute; left: -999px; top: 0; background: var(--texto); color: var(--bg); padding: 10px 16px; border-radius: 0 0 8px 0; z-index: 100; }
+      .saltar { position: absolute; left: -999px; top: 0; background: var(--texto); color: var(--bg); padding: 10px 16px; z-index: 100; }
       .saltar:focus { left: 0; }
 
-      .cabecera { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--borde); }
-      .cabecera__fila { display: flex; align-items: center; gap: 20px; height: 66px; }
+      .cabecera { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 95%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid transparent; transition: border-color 0.3s; }
+      .cabecera.bajada { border-color: var(--borde); }
+      .cabecera__fila { display: flex; align-items: center; gap: 12px; height: 80px; }
       .marca { display: inline-flex; align-items: baseline; gap: 6px; font-size: 0.95rem; font-weight: 600; }
       .marca:hover { text-decoration: none; }
       .marca__prompt { color: var(--verde); }
       .marca__sep { color: var(--texto-tenue); }
-      .marca__nombre { font-family: var(--display); color: var(--texto); margin-left: 6px; white-space: nowrap; }
-      @media (max-width: 1040px) { .marca__nombre { display: none; } }
+      .marca__nombre { font-family: var(--sans); color: var(--texto); margin-left: 8px; white-space: nowrap; }
+      @media (max-width: 1340px) { .marca__nombre { display: none; } }
 
-      .social { display: flex; gap: 4px; }
-      .social a { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--borde); color: var(--texto-tenue); transition: color 0.2s, border-color 0.2s; }
-      .social a:hover { color: var(--indigo); border-color: var(--indigo); }
-      @media (max-width: 480px) { .social { display: none; } }
-
-      .nav { display: flex; gap: 2px; margin-left: auto; }
-      .nav__enlace { position: relative; font-family: var(--display); font-size: 0.9rem; font-weight: 500; color: var(--texto-tenue); padding: 8px 12px; border-radius: 999px; white-space: nowrap; transition: color 0.15s, background 0.15s; }
+      .nav { display: flex; gap: 2px; margin-inline: auto; }
+      .nav__enlace { position: relative; font-family: var(--sans); font-size: 0.95rem; font-weight: 500; color: var(--texto-tenue); padding: 8px 12px; white-space: nowrap; transition: color 0.15s, background 0.15s; }
       .nav__enlace:hover { color: var(--texto); text-decoration: none; background: color-mix(in srgb, var(--panel-solido) 60%, transparent); }
-      .nav__enlace.activo { color: var(--indigo); }
+      .nav__enlace.activo { color: var(--texto); }
       /* Subrayado animado bajo el enlace activo del menú */
       .nav__enlace.activo::after {
-        content: ""; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 2px;
-        border-radius: 2px; background: linear-gradient(90deg, var(--indigo), var(--violeta));
+        content: ""; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 2px; background: var(--plata);
         transform: scaleX(0); transform-origin: left; animation: nav-sub 0.4s ease forwards;
       }
       @keyframes nav-sub { to { transform: scaleX(1); } }
       @media (prefers-reduced-motion: reduce) { .nav__enlace.activo::after { animation: none; transform: scaleX(1); } }
 
-      .toggle-tema { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--borde); background: transparent; color: var(--texto); cursor: pointer; transition: border-color 0.2s, color 0.2s; }
+      .cab-cta { padding: 13px 20px; font-size: 0.92rem; --corte: 11px; }
+      @media (max-width: 480px) { .cab-cta { display: none; } }
+      .toggle-tema { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--borde); background: transparent; color: var(--texto); cursor: pointer; transition: border-color 0.2s, color 0.2s; }
       .toggle-tema:hover { border-color: var(--indigo); color: var(--indigo); }
       .icono-sol { display: none; }
       :root[data-tema="claro"] .icono-luna { display: none; }
       :root[data-tema="claro"] .icono-sol { display: block; }
 
-      .menu-movil { display: none; flex-direction: column; gap: 5px; width: 40px; height: 40px; border: 1px solid var(--borde); border-radius: 10px; background: transparent; cursor: pointer; align-items: center; justify-content: center; }
-      .menu-movil span { width: 18px; height: 2px; background: var(--texto); border-radius: 2px; transition: transform 0.2s, opacity 0.2s; }
+      .menu-movil { display: none; flex-direction: column; gap: 5px; width: 44px; height: 44px; border: 1px solid var(--borde); background: transparent; cursor: pointer; align-items: center; justify-content: center; }
+      .menu-movil span { width: 18px; height: 2px; background: var(--texto); transition: transform 0.2s, opacity 0.2s; }
       .menu-movil[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
       .menu-movil[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
       .menu-movil[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
@@ -214,27 +206,33 @@ const csp = [
 
       .nav-movil__pie { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--borde); }
       .nav-movil__social { display: flex; gap: 8px; }
-      .nav-movil__social a { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--borde); color: var(--texto-tenue); }
+      .nav-movil__social a { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--borde); color: var(--texto-tenue); }
       .nav-movil__social a:hover { color: var(--texto); border-color: var(--borde-fuerte); }
       /* El selector ES/EN del menú solo aparece dentro del menú (bug: desaparecía en móvil). */
       #langSwitchMovil { display: none; }
 
-      @media (max-width: 820px) {
+      @media (max-width: 1080px) {
         .nav { display: none; }
+        .toggle-tema { margin-left: auto; }
         .menu-movil { display: flex; }
         /* En móvil el ES/EN de la cabecera se oculta y vive dentro del menú. */
         #langSwitch { display: none; }
         #langSwitchMovil { display: inline-flex; }
       }
 
-      .pie { border-top: 1px solid var(--borde); margin-top: 60px; padding-block: 36px; background: var(--bg-2); }
-      .pie__fila { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
-      .pie__marca { margin: 0 0 4px; }
-      .pie p { margin: 0; font-size: 0.9rem; }
-      .pie__links { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; font-size: 0.88rem; }
-      @media (max-width: 620px) { .pie__links { align-items: flex-start; } }
+      .pie { border-top: 1px solid var(--borde); padding-top: 56px; background: var(--bg); overflow: hidden; }
+      .pie__fila { display: flex; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
+      .pie__texto { margin: 0; max-width: 34ch; }
+      .pie__links { display: flex; flex-wrap: wrap; gap: 10px 28px; font-weight: 500; overflow-wrap: anywhere; }
+      .pie__alias { font-family: var(--display); font-weight: 900; font-size: min(33vw, 500px); line-height: 0.8; text-align: center; text-transform: uppercase; letter-spacing: -0.02em; margin: 0.16em 0 0.06em; color: var(--panel-solido); -webkit-text-stroke: 1px var(--borde); user-select: none; }
+      .pie__legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px; margin: 0; padding-block: 18px 24px; border-top: 1px solid var(--borde); font-size: 0.78rem; color: var(--texto-tenue); }
+
+      /* Barra de progreso de lectura, pegada al borde derecho */
+      .progreso { position: fixed; inset: 0 0 0 auto; width: 3px; z-index: 60; pointer-events: none; }
+      .progreso i { display: block; height: 100%; background: var(--plata); transform: scaleY(var(--p, 0)); transform-origin: top; }
     </style>
 
+    <script is:inline src={`${base}/js/motion.js`} defer></script>
     <script is:inline src={`${base}/js/base.js`} defer></script>
     <script is:inline src={`${base}/js/lang.js`} defer></script>
   </body>

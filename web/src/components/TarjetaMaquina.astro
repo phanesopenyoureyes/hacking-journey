@@ -58,9 +58,9 @@ const tecnicas = (d.tecnicas || []);
   .tarjeta:hover::after { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { .tarjeta:hover { transform: none; } }
   .tarjeta__cab { display: flex; align-items: center; gap: 13px; }
-  .tarjeta__icono { width: 44px; height: 44px; border-radius: 10px; object-fit: contain; background: color-mix(in srgb, var(--panel-solido) 70%, transparent); flex-shrink: 0; }
+  .tarjeta__icono { width: 44px; height: 44px; object-fit: contain; background: color-mix(in srgb, var(--panel-solido) 70%, transparent); flex-shrink: 0; }
   .tarjeta__icono--ph { display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 1.25rem; color: var(--texto); border: 1px solid var(--borde); background: var(--bg-2); text-transform: uppercase; }
-  .tarjeta__titulo { font-size: 1.1rem; margin: 0; color: var(--texto); }
+  .tarjeta__titulo { font-size: 1.55rem; text-transform: uppercase; margin: 0; color: var(--texto); }
   .tarjeta__meta { font-size: 0.78rem; margin: 2px 0 0; display: flex; gap: 7px; align-items: center; }
   .tarjeta__punto { color: var(--texto-debil); }
   .tarjeta__so { margin-left: auto; color: var(--texto-tenue); opacity: 0.75; align-self: flex-start; display: inline-flex; }
@@ -77,8 +77,8 @@ const tecnicas = (d.tecnicas || []);
   /* Estados especiales (como en MkDocs): máquina activa bloqueada y writeup en curso. */
   .tarjeta--bloqueada { border-style: dashed; }
   .tarjeta--bloqueada .tarjeta__icono { opacity: 0.72; filter: grayscale(0.35); }
-  .tarjeta__estado { margin-left: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; }
+  .tarjeta__estado { margin-left: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 8px; }
   .tarjeta__estado--bloq { color: var(--texto-tenue); background: color-mix(in srgb, var(--texto-tenue) 14%, transparent); }
   .tarjeta__aviso { margin: 0; font-size: 0.8rem; line-height: 1.45; color: var(--texto-tenue); }
-  .tarjeta__tag { font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--texto); background: color-mix(in srgb, var(--plata) 20%, transparent); padding: 2px 7px; border-radius: 999px; }
+  .tarjeta__tag { font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--texto); background: color-mix(in srgb, var(--plata) 20%, transparent); padding: 2px 7px; }
 </style>

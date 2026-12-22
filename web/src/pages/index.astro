@@ -55,7 +55,30 @@ const matriz = difsMatriz.map((d) => ({
 }));
 const maxCelda = Math.max(1, ...matriz.flatMap((f) => f.celdas));
 
-const destacadas = maquinas.slice(0, 6);
+// Portada: las 3 últimas a lo grande y las 4 siguientes en tarjeta.
+// El resumen y la captura salen del propio writeup.
+const limpiar = (t) => t.replace(/<[^>]+>/g, '').replace(/\\([<>])/g, '$1').replace(/[*`_]/g, '').replace(/\s+/g, ' ').trim();
+const proyectos = maquinas.slice(0, 3).map((m) => {
+  const parrafo = limpiar((m.body.split(/^## Resumen\s*$/m)[1] || '').trim().split(/\n\s*\n/)[0] || '');
+  const frases = parrafo.match(/.+?[.;…](?=\s|$)/g) || [parrafo];
+  let resumen = '';
+  for (const f of frases) { if (resumen && (resumen + f).length > 260) break; resumen += f; }
+  resumen = resumen.trim().replace(/;$/, '.');
+  const imgs = [...m.body.matchAll(/<img src="([^"]+)" alt="([^"]*)"(?! class="icono")/g)].map(([, src, alt]) => ({ src, alt }));
+  const img = imgs.find((i) => /web principal/i.test(i.alt)) || imgs.find((i) => /-web\.(png|webp)$/.test(i.src)) || imgs[0];
+  return { m, d: m.data, resumen, img };
+});
+const siguientes = maquinas.slice(3, 7);
+
+// Fases que sigue cada writeup
+const fases = [
+  { t: 'Reconocimiento', q: '¿Qué hay abierto?', id: 'rec' },
+  { t: 'Enumeración', q: '¿Qué esconde?', id: 'enu' },
+  { t: 'Explotación', q: '¿Por dónde se entra?', id: 'exp' },
+  { t: 'Escalada', q: '¿Cómo se llega a root?', id: 'esc' },
+  { t: 'Mitigación', q: '¿Cómo se habría evitado?', id: 'mit' },
+];
+const palabras = [...topTec.map((t) => t.label), ...topHerr.map((h) => h.label)];
 
 // Credenciales (A1): salen del contenido, nunca hardcodeadas.
 const linux = soCont.linux || 0;
@@ -90,68 +113,110 @@ const personaLd = {
 ---
 
 <Base activo="inicio" jsonld={personaLd}>
-  <!-- HERO: identidad a la izquierda, escena 3D a la derecha, datos en una línea -->
   <section class="hero">
     <div class="contenedor">
       <div class="hero__grid">
         <div class="hero__texto">
-          <p class="hero__prompt mono">{PERFIL.alias}@htb:~$ <span>whoami</span></p>
-          <h1 class="hero__nombre">{PERFIL.nombre}</h1>
-          <p class="hero__sub">Seguridad ofensiva · alias <strong>{PERFIL.alias}</strong> en <span class="nowrap">Hack The Box</span></p>
-          <p class="hero__desc">
-            En cada máquina explico el <strong>porqué</strong> de cada paso —no solo el comando— y cierro con la
-            nota de mitigación que habría evitado el fallo. Estudio <strong>ASIR</strong> y tengo el <strong>eJPT</strong>.
+          <h1 class="hero__nombre" data-lineas aria-label={PERFIL.nombre}>
+            {PERFIL.nombre.split(' ').map((p, i) => <span class="linea" style={`--d:${i * 110}ms`} aria-hidden="true"><span>{p}</span></span>)}
+          </h1>
+          <p class="hero__desc" data-sube style="--d:350ms">
+            Seguridad ofensiva. En cada máquina explico el porqué de cada paso, no solo el comando, y cierro con la
+            mitigación que habría evitado el fallo.
           </p>
-
-          <div class="hero__acciones">
-            <a class="boton boton--primario" href={`${base}/maquinas/`}>Ver máquinas →</a>
-            <a class="boton" href={`mailto:${CONTACTO.email}`}>Contacto</a>
+          <div class="hero__acciones" data-sube style="--d:450ms">
+            <a class="boton boton--primario" href={`${base}/maquinas/`}>Ver máquinas <span class="flecha" aria-hidden="true">→</span></a>
+            <a class="boton" href={CONTACTO.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
           </div>
-          <div class="hero__enlaces">
-            <a href={CONTACTO.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn ↗</a>
-            <a href={CONTACTO.github} rel="noopener noreferrer" target="_blank">GitHub ↗</a>
-            <a href={CONTACTO.htb} rel="noopener noreferrer" target="_blank">Hack The Box ↗</a>
-          </div>
+          <p class="hero__nota" data-sube style="--d:550ms">
+            <a href={CONTACTO.htb} rel="noopener noreferrer" target="_blank">{PERFIL.alias} en Hack The Box</a>{' · '}<a href={CONTACTO.github} rel="noopener noreferrer" target="_blank">GitHub</a><br />Estudiante de ASIR
+          </p>
         </div>
-
-        <EscenaHero writeups={total} />
+        <div class="hero__escena"><EscenaHero writeups={total} /></div>
       </div>
-
-      <ul class="hero__datos">
-        <li><strong data-contar={total}>{total}</strong> máquinas resueltas</li>
-        {obtenida && <li><strong>{siglaCert(obtenida.data.titulo)}</strong> obtenido</li>}
-        {enPrep && <li><strong>{siglaCert(enPrep.data.titulo)}</strong> en preparación</li>}
-        <li><strong>C1</strong> inglés</li>
-      </ul>
+      <dl class="hero__datos">
+        <div><dt>Máquinas resueltas</dt><dd>{total}</dd></div>
+        {obtenida && <div><dt>Certificación</dt><dd>{siglaCert(obtenida.data.titulo)}</dd></div>}
+        {enPrep && <div><dt>En preparación</dt><dd>{siglaCert(enPrep.data.titulo)}</dd></div>}
+        <div><dt>Inglés</dt><dd>C1 Cambridge</dd></div>
+      </dl>
     </div>
   </section>
 
-  <!-- WRITEUPS RECIENTES -->
-  <section class="seccion seccion--alt">
+  <!-- MÉTODO -->
+  <section class="metodo">
     <div class="contenedor">
-      <div class="seccion__cab seccion__cab--fila reveal">
-        <div>
-          <p class="eyebrow">// últimas</p>
-          <h2>Writeups recientes</h2>
-        </div>
-        <a class="boton" href={`${base}/maquinas/`}>Todas las máquinas →</a>
+      <h2 class="gigante metodo__tit" data-lineas>
+        <span class="linea"><span>No solo el comando.</span></span>
+        <span class="linea" style="--d:120ms"><span>También el porqué.</span></span>
+      </h2>
+      <ol class="fases" data-cascada>
+        {fases.map((f) => (
+          <li class={`fase fase--${f.id}`} data-sube>
+            <svg viewBox="0 0 220 96" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+              {f.id === 'rec' && <g><circle cx="110" cy="48" r="40" opacity=".35"/><circle cx="110" cy="48" r="22" opacity=".35"/><path class="a-radar" d="M110 48V8"/><rect class="a-punto" x="128" y="28" width="9" height="9" fill="currentColor" stroke="none"/><rect class="a-punto a-punto--2" x="84" y="58" width="9" height="9" fill="currentColor" stroke="none"/></g>}
+              {f.id === 'enu' && <g><g opacity=".35"><path d="M40 18h140M40 38h90M40 58h120M40 78h70"/></g><rect class="a-lupa" x="34" y="8" width="152" height="20"/></g>}
+              {f.id === 'exp' && <g><path opacity=".35" d="M118 10h62v76h-62z"/><path class="a-flecha" d="M36 48h60m-16-14 16 14-16 14"/><path d="M118 34v28" stroke-dasharray="6 5"/></g>}
+              {f.id === 'esc' && <g><path opacity=".35" d="M36 86h36V64h36V42h36V20h40"/><rect class="a-sube" x="44" y="66" width="16" height="16" fill="currentColor" stroke="none"/></g>}
+              {f.id === 'mit' && <g><path opacity=".35" d="M110 8l42 14v24c0 22-18 36-42 44-24-8-42-22-42-44V22z"/><path class="a-check" pathLength="1" d="M90 48l14 15 28-30"/></g>}
+            </svg>
+            <h3>{f.t}</h3>
+            <p>{f.q}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- WRITEUPS -->
+  <section class="inv trabajo">
+    <div class="contenedor">
+      <div class="trabajo__cab">
+        <h2 class="gigante" data-lineas>
+          <span class="linea"><span>Últimos</span></span>
+          <span class="linea" style="--d:120ms"><span>writeups</span></span>
+        </h2>
+        <a class="boton" data-sube href={`${base}/maquinas/`}>Las {total} máquinas <span class="flecha" aria-hidden="true">→</span></a>
       </div>
-      <div class="rejilla-maquinas">
-        {destacadas.map((m) => <TarjetaMaquina m={m} />)}
+
+      {proyectos.map(({ d, resumen, img }) => (
+        <article class="proy">
+          <div class="proy__txt">
+            <p class="mono proy__meta" data-sube><span class={`dif dif--${d.dificultad}`}>{labelDif(d.dificultad)}</span> {labelSo(d.so)} <span class="tenue">{fechaLegible(d.fecha)}</span></p>
+            <h3 class="gigante" data-lineas><span class="linea"><span>{d.titulo}</span></span></h3>
+            <p class="proy__res" data-sube>{resumen}</p>
+            <ul class="proy__tec" data-sube>{(d.tecnicas || []).slice(0, 4).map((t) => <li class="chip">{etiquetaTecnica(t)}</li>)}</ul>
+            <a class="proy__ir" data-sube href={`${base}/maquinas/${d.slug}/`}>Leer el writeup <span aria-hidden="true">→</span><span class="sr-only"> de {d.titulo}</span></a>
+          </div>
+          {img && (
+            <a class="ventana" data-sube href={`${base}/maquinas/${d.slug}/`} tabindex="-1" aria-hidden="true">
+              <span class="ventana__barra mono"><i></i><i></i><i></i>{d.slug}.htb</span>
+              <span class="ventana__img"><img src={img.src} alt="" loading="lazy" data-parallax="-46" /></span>
+            </a>
+          )}
+        </article>
+      ))}
+
+      <div class="rejilla-maquinas" data-cascada>
+        {siguientes.map((m) => <TarjetaMaquina m={m} />)}
       </div>
     </div>
   </section>
+
+  <!-- CINTA -->
+  <div class="cinta" aria-hidden="true">
+    <div class="cinta__tira">{[0, 1].map(() => <span>{palabras.map((p) => <b>{p}</b>)}</span>)}</div>
+  </div>
 
   <!-- MÉTRICAS -->
-  <section class="seccion" id="metrics">
+  <section class="seccion numeros" id="metrics">
     <div class="contenedor">
-      <div class="seccion__cab reveal">
-        <p class="eyebrow">// metrics</p>
-        <h2>El trabajo, en números</h2>
-        <p>Agregados en vivo a partir de los writeups publicados. Se actualizan solos cada vez que subo una máquina.</p>
-      </div>
+      <h2 class="gigante" data-lineas>
+        <span class="linea"><span>El trabajo,</span></span>
+        <span class="linea" style="--d:120ms"><span>en números</span></span>
+      </h2>
 
-      <div class="stats" id="stats">
+      <div class="stats" id="stats" data-cascada>
         {contadores.map((s) => (
           <div class="stat panel reveal">
             <span class="stat__num mono" data-contar={s.num}>{s.num}</span>
@@ -205,53 +270,106 @@ const personaLd = {
     </div>
   </section>
 
+  <!-- CONTACTO -->
+  <section class="inv cierre">
+    <div class="contenedor">
+      <h2 class="gigante" data-lineas>
+        <span class="linea"><span>¿Buscas a alguien</span></span>
+        <span class="linea" style="--d:120ms"><span>que documente así?</span></span>
+      </h2>
+      <div class="cierre__acc" data-sube>
+        <a class="boton boton--primario" href={`mailto:${CONTACTO.email}`}>Escríbeme <span class="flecha" aria-hidden="true">→</span></a>
+        <a class="boton" href={CONTACTO.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+      </div>
+    </div>
+  </section>
+
   <style>
-    .hero { padding-block: clamp(40px, 6vw, 72px) clamp(28px, 4vw, 48px); }
-    /* Dos columnas: identidad a la izquierda, escena 3D a la derecha. */
-    .hero__grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: clamp(28px, 4vw, 56px); align-items: center; }
-    .hero__texto { min-width: 0; }
-    @media (max-width: 960px) { .hero__grid { grid-template-columns: 1fr; gap: 28px; align-items: stretch; } }
-    /* Prompt del shell: plata + cursor que parpadea. */
-    .hero__prompt { color: var(--texto-tenue); font-size: 0.85rem; letter-spacing: 0.04em; margin: 0; }
-    .hero__prompt span { color: var(--texto); }
-    .hero__prompt::after {
-      content: ""; display: inline-block; width: 0.55em; height: 1em; margin-left: 2px;
-      vertical-align: text-bottom; background: var(--plata); animation: caret 1.05s steps(1) infinite;
+    .hero { overflow-x: clip; }
+    .hero__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; min-height: min(calc(100svh - 190px), 760px); }
+    .hero__texto { position: relative; z-index: 2; padding-block: 28px; }
+    .hero__nombre { font-size: clamp(4.2rem, 8.4vw, 8.2rem); line-height: 0.93; margin: 0; }
+    .hero__desc { font-size: clamp(1.05rem, 1.45vw, 1.28rem); line-height: 1.5; color: var(--texto-tenue); max-width: 35ch; margin: 28px 0 0; }
+    .hero__acciones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+    .hero__nota { margin: 30px 0 0; padding-left: 14px; border-left: 2px solid var(--borde-fuerte); font-size: 0.92rem; color: var(--texto-tenue); }
+    .hero__nota a { color: inherit; text-decoration: underline; text-decoration-color: var(--borde-fuerte); text-underline-offset: 4px; }
+    .hero__nota a:hover { color: var(--texto); text-decoration-color: currentColor; }
+    /* La escena se sale de su columna: es lo primero que se ve */
+    .hero__escena { margin: -2% -5% -2% -11%; }
+    .hero__datos { display: flex; flex-wrap: wrap; gap: 14px 52px; margin: 0; padding: 18px 0 30px; border-top: 1px solid var(--borde-fuerte); position: relative; z-index: 2; }
+    .hero__datos dt { font-family: var(--mono); font-size: 0.78rem; color: var(--texto-tenue); }
+    .hero__datos dd { margin: 2px 0 0; font-weight: 600; font-size: 1.05rem; }
+    @media (max-width: 960px) {
+      .hero__grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+      .hero__nombre { font-size: clamp(4.2rem, 21vw, 9rem); }
+      .hero__escena { margin: -10px calc(var(--lado) * -1) 10px; }
     }
-    @keyframes caret { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
-    @media (prefers-reduced-motion: reduce) { .hero__prompt::after { animation: none; opacity: 0.7; } }
-    /* Nombre: titular enorme en Big Shoulders, condensado y en mayúsculas. */
-    .hero__nombre {
-      font-family: var(--display); font-weight: 700; text-transform: uppercase;
-      font-size: clamp(2.9rem, 8vw, 5.3rem); line-height: 0.92; letter-spacing: 0.005em;
-      margin: 14px 0 0; color: var(--texto);
+
+    .metodo { padding-block: clamp(72px, 11vw, 160px); }
+    .metodo__tit { font-size: clamp(2.9rem, 9vw, 8.6rem); margin: 0 0 clamp(36px, 5vw, 72px); }
+    .fases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .fase { padding: 18px; background: var(--panel); border: 1px solid var(--borde); }
+    .fase svg { display: block; width: 100%; height: auto; margin-bottom: 18px; }
+    .fase h3 { font-family: var(--sans); font-weight: 600; font-size: 1.08rem; margin: 0 0 4px; }
+    .fase p { font-family: var(--mono); font-size: 0.8rem; color: var(--texto-tenue); margin: 0; }
+    @media (hover: hover) {
+      .mov .fase.dentro { transition: opacity 0.7s ease, transform 1s var(--salida), background 0.25s, color 0.25s; }
+      .fase:hover { background: var(--btn-primario-bg); color: var(--btn-primario-tx); }
+      .fase:hover p { color: inherit; }
     }
-    .hero__sub { font-size: clamp(1.02rem, 2vw, 1.3rem); font-family: var(--display); font-weight: 500; color: var(--texto-tenue); margin: 12px 0 0; }
-    .hero__sub strong { color: var(--texto); font-weight: 600; }
-    .hero__desc { font-size: clamp(0.98rem, 1.6vw, 1.08rem); color: var(--texto-tenue); max-width: 60ch; margin: 16px 0 0; }
-    .hero__desc strong { color: var(--texto); }
+    .a-radar, .a-punto, .a-lupa, .a-flecha, .a-sube, .a-check { color: var(--plata); }
+    .fase:hover :is(.a-radar, .a-punto, .a-lupa, .a-flecha, .a-sube, .a-check) { color: inherit; }
+    .a-radar { transform-origin: 110px 48px; animation: radar 3.4s linear infinite; }
+    .a-punto { animation: parpadeo 3.4s 0.45s infinite; } .a-punto--2 { animation-delay: 2.1s; }
+    .a-lupa { animation: lupa 4.2s var(--salida) infinite; }
+    .a-flecha { animation: entra 2.2s var(--salida) infinite; }
+    .a-sube { animation: sube 4s var(--salida) infinite; }
+    .a-check { stroke-width: 5; stroke-dasharray: 1; animation: check 3s var(--salida) infinite; }
+    @keyframes radar { to { transform: rotate(360deg); } }
+    @keyframes parpadeo { 0% { opacity: 1; } 55%, 100% { opacity: 0.1; } }
+    @keyframes lupa { 0%, 18% { transform: none; } 25%, 43% { transform: translateY(20px); } 50%, 68% { transform: translateY(40px); } 75%, 93% { transform: translateY(60px); } }
+    @keyframes entra { 0% { transform: translateX(-14px); } 45%, 70% { transform: translateX(38px); } 100% { transform: translateX(-14px); } }
+    @keyframes sube { 0%, 12% { transform: none; } 25%, 37% { transform: translate(36px, -22px); } 50%, 62% { transform: translate(72px, -44px); } 75%, 92% { transform: translate(108px, -66px); } }
+    @keyframes check { 0%, 12% { stroke-dashoffset: 1; } 45%, 100% { stroke-dashoffset: 0; } }
+    @media (max-width: 1000px) { .fases { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); } }
 
-    .hero__acciones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
-    .hero__enlaces { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 18px; }
-    .hero__enlaces a { font-family: var(--mono); font-size: 0.82rem; color: var(--texto-tenue); }
-    .hero__enlaces a:hover { color: var(--texto); text-decoration: none; }
+    .trabajo { padding-block: clamp(64px, 9vw, 130px); }
+    .trabajo__cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; flex-wrap: wrap; margin-bottom: clamp(36px, 5vw, 72px); }
+    .trabajo__cab h2, .numeros h2, .cierre h2 { font-size: clamp(3.4rem, 10.5vw, 10rem); margin: 0; }
+    .proy { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); gap: clamp(28px, 6vw, 96px); align-items: center; padding-block: clamp(28px, 3.4vw, 48px); border-top: 1px solid var(--borde-fuerte); }
+    .proy__meta { display: flex; gap: 14px; margin: 0 0 12px; font-size: 0.86rem; }
+    .proy h3 { font-size: clamp(3.1rem, 6.4vw, 6.2rem); margin: 0; overflow-wrap: anywhere; }
+    .proy__res { margin: 20px 0 0; color: var(--texto-tenue); font-size: 1.05rem; line-height: 1.55; max-width: 48ch; overflow-wrap: anywhere; }
+    .proy__tec { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+    .proy__ir { display: inline-block; margin-top: 26px; font-weight: 600; font-size: 1.08rem; padding-block: 6px; background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size 0.45s var(--salida); }
+    .proy__ir:hover { text-decoration: none; background-size: 100% 2px; }
+    .ventana { display: block; background: #121416; border: 1px solid #121416; }
+    .ventana__barra { display: flex; align-items: center; gap: 7px; height: 38px; padding-inline: 14px; color: #a4a9af; font-size: 0.78rem; }
+    .ventana__barra i { width: 8px; height: 8px; border-radius: 50%; background: #484d53; } .ventana__barra i:last-of-type { margin-right: 8px; }
+    .ventana__img { display: block; overflow: hidden; aspect-ratio: 16 / 9; }
+    .ventana__img img { display: block; width: 100%; height: 118%; margin-top: -4%; object-fit: cover; object-position: top; filter: grayscale(1) contrast(1.06); transition: filter 0.6s; }
+    .proy:hover .ventana__img img { filter: none; }
+    @media (hover: none) { .ventana__img img { filter: none; } }
+    @media (max-width: 860px) { .proy { grid-template-columns: minmax(0, 1fr); } }
+    .rejilla-maquinas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 12px; padding-top: clamp(28px, 3.4vw, 48px); border-top: 1px solid var(--borde-fuerte); }
 
-    /* Línea fina de datos bajo el hero (de contenido: máquinas, eJPT, CPTS, C1). */
-    .hero__datos { display: flex; flex-wrap: wrap; gap: 10px 34px; list-style: none; margin: clamp(26px, 4vw, 44px) 0 0; padding: 20px 0 0; border-top: 1px solid var(--borde); }
-    .hero__datos li { font-size: 0.92rem; color: var(--texto-tenue); }
-    .hero__datos strong { font-family: var(--display); font-weight: 700; font-size: 1.2rem; color: var(--texto); margin-right: 7px; }
+    .cinta { overflow: hidden; background: var(--bg); border-bottom: 1px solid var(--borde); padding-block: 26px; }
+    .cinta__tira { display: flex; width: max-content; will-change: transform; }
+    .cinta span { display: flex; }
+    .cinta b { display: flex; align-items: center; font-family: var(--display); font-weight: 900; font-size: clamp(2rem, 4.6vw, 4.2rem); line-height: 1; text-transform: uppercase; white-space: nowrap; }
+    .cinta b:nth-child(even) { color: transparent; -webkit-text-stroke: 1px var(--texto-tenue); }
+    .cinta b::after { content: ""; width: 12px; height: 12px; margin-inline: 30px; background: var(--plata); }
 
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 30px; }
-    .stat { padding: 22px 20px; display: flex; flex-direction: column; gap: 6px; }
-    .stat__num { font-family: var(--display); font-size: clamp(2rem, 4.4vw, 2.9rem); font-weight: 700; color: var(--indigo); line-height: 1; }
-    .stat__label { font-size: 0.86rem; color: var(--texto-tenue); }
-    @media (max-width: 680px) { .stats { grid-template-columns: 1fr; } }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: clamp(36px, 5vw, 72px) 0 12px; border-block: 1px solid var(--borde-fuerte); }
+    .stat { padding: 26px 22px 24px; background: none; border: 0; display: flex; flex-direction: column; gap: 8px; }
+    .stat + .stat { border-left: 1px solid var(--borde); }
+    .stat__num { font-family: var(--display); font-size: clamp(4.6rem, 13vw, 12rem); font-weight: 900; line-height: 0.8; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .stat__label { font-size: 1rem; color: var(--texto-tenue); }
+    @media (max-width: 680px) { .stats { grid-template-columns: 1fr; } .stat + .stat { border-left: 0; border-top: 1px solid var(--borde); } }
 
-    /* Separación clara entre los contadores y las gráficas (iban pegados). */
-    .metrica-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 30px; }
-    .metrica { padding: 24px; }
-    .metrica__tit { font-size: 1rem; margin: 0 0 20px; color: var(--texto); display: flex; align-items: center; gap: 9px; }
-    .metrica__tit::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--plata); }
+    .metrica-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .metrica { padding: clamp(20px, 2.4vw, 34px); }
+    .metrica__tit { font-family: var(--sans); font-weight: 600; font-size: 1.08rem; margin: 0 0 24px; }
     .metrica--full { grid-column: 1 / -1; }
     @media (max-width: 860px) { .metrica-grid { grid-template-columns: 1fr; } .metrica--ancha, .metrica--full { grid-column: auto; } }
 
@@ -261,18 +379,16 @@ const personaLd = {
     /* Etiqueta de fila con color de alto contraste (la dificultad la indica el
        propio texto, no solo el color): evita el fallo de contraste AA del rosa
        "Insane" sobre el panel oscuro. */
-    .matriz__cabfila { display: flex; align-items: center; font-size: 0.9rem; font-weight: 600; font-family: var(--display); color: var(--texto); }
+    .matriz__cabfila { display: flex; align-items: center; font-size: 0.9rem; font-weight: 600; color: var(--texto); }
     /* El número es grande y en negrita (texto grande AA) y el índigo se mezcla
        sobre el panel sólido, no transparente, para mantener el contraste (E3). */
-    .matriz__celda { display: grid; place-items: center; min-height: 54px; border-radius: 10px; font-size: 1.2rem; font-weight: 700; color: var(--texto); border: 1px solid var(--borde); background: color-mix(in srgb, var(--indigo) calc(var(--i) * 52%), var(--panel-solido)); transition: transform 0.15s ease; }
+    .matriz__celda { display: grid; place-items: center; min-height: 54px; font-size: 1.2rem; font-weight: 700; color: var(--texto); border: 1px solid var(--borde); background: color-mix(in srgb, var(--indigo) calc(var(--i) * 52%), var(--panel-solido)); transition: transform 0.15s ease; }
     .matriz__celda:not([data-v="0"]):hover { transform: scale(1.06); }
     .matriz__celda[data-v="0"] { color: var(--texto-debil); background: var(--panel-solido); }
 
-    .seccion--alt { background: var(--bg-2); border-block: 1px solid var(--borde); }
-    .seccion__cab--fila { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
-    .rejilla-maquinas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    @media (max-width: 920px) { .rejilla-maquinas { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 580px) { .rejilla-maquinas { grid-template-columns: 1fr; } }
+
+    .cierre { padding-block: clamp(72px, 11vw, 160px); }
+    .cierre__acc { display: flex; gap: 12px; flex-wrap: wrap; margin-top: clamp(32px, 4vw, 56px); }
   </style>
 
   <script is:inline src={`${base}/js/inicio.js`} defer></script>

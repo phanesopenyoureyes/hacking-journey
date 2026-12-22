@@ -45,9 +45,9 @@ const externo = d.enlace || d.repo;
   .volver { color: var(--texto-tenue); font-size: 0.85rem; }
   .volver:hover { color: var(--indigo); }
   .wu-cab { margin: 20px 0 32px; padding-bottom: 26px; border-bottom: 1px solid var(--borde); }
-  .wu-cab h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); margin: 0; }
+  .wu-cab h1 { overflow-wrap: anywhere; font-size: clamp(2.5rem, 7vw, 5.5rem); margin: 0; }
   .wu-cab__meta { display: flex; gap: 10px; align-items: center; margin-top: 10px; font-size: 0.9rem; }
-  .wu-cuerpo { display: grid; grid-template-columns: 240px 1fr; gap: 40px; align-items: start; }
+  .wu-cuerpo { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
   .wu-lateral { position: sticky; top: 86px; display: grid; gap: 18px; }
   .ficha { background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 16px 18px; }
   .ficha__tit { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--texto-tenue); margin: 0 0 12px; }
