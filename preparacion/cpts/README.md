@@ -44,7 +44,7 @@ Un pentest de empresa realista, que incluye entre otras cosas:
 
 - Completando el *job role path* **Penetration Tester** de HTB Academy.
 - Practicando máquinas (las que documento en este portfolio) para afianzar metodología.
-- Repasando de forma ordenada los temas de la hoja de abajo y marcando lo que domino y lo
+- Repasando de forma ordenada los temas de la hoja y marcando lo que domino y lo
   que me falta.
 
 ## Recursos

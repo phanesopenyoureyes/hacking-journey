@@ -1,7 +1,7 @@
 ---
 import { etiquetaTecnica, fechaLegible } from '../lib/datos.js';
 import EscenaCert from './EscenaCert.astro';
-const { f, Content, headings = [], rutaBase, etiqueta, escena } = Astro.props;
+const { f, Content, headings = [], rutaBase, etiqueta, escena, bloques, pista } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const d = f.data;
 const toc = headings.filter((h) => h.depth === 2);
@@ -25,10 +25,11 @@ const fecha = conMes ? fechaLegible(String(d.fecha).slice(0, 7)) : fechaLegible(
           {d.situacion === 'obtenida' && <span class="chip chip--ok">Obtenida</span>}
           <span class="tenue">{fecha}</span>
         </div>
-        {escena && <p class="wu-cab__pista tenue" data-sube style="--d:350ms">{escena === 'cambridge' ? 'Toca el libro, la capilla, la barca o la pluma.' : 'Entra en las cinco máquinas. A dos solo se llega pivotando.'}</p>}
+        {escena && <p class="wu-cab__pista tenue" data-sube style="--d:350ms">{pista}</p>}
       </div>
-      {escena && <EscenaCert tipo={escena} />}
+      {escena && <EscenaCert tipo={escena} bloques={bloques} />}
     </header>
+    <slot />
     <div class="wu-cuerpo">
       <aside class="wu-lateral">
         {toc.length > 0 && (

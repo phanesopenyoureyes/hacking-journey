@@ -2,13 +2,22 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import FichaDetalle from '../../components/FichaDetalle.astro';
+import Hoja from '../../components/Hoja.astro';
+import ejpt from '../../lib/hojas/ejpt.json';
+import cpts from '../../lib/hojas/cpts.json';
 export async function getStaticPaths() {
   const items = await getCollection('preparacion');
   return items.map((f) => ({ params: { slug: f.data.slug }, props: { f } }));
 }
 const { f } = Astro.props;
 const { Content, headings } = await render(f);
+const slug = f.data.slug;
+const datos = { ejpt, cpts }[slug];
+const cortos = { ejpt: ['Enumeración', 'Servicios', 'Explotación', 'Pivoting', 'Web'], cpts: ['Fundamentos', 'Servicios', 'Directorio Activo', 'Web', 'Escalada', 'Simulacro'] }[slug];
 ---
 <Base activo="preparacion" titulo={f.data.titulo} descripcion={`Preparación ${f.data.titulo}${f.data.entidad ? ' · ' + f.data.entidad : ''}.`}>
-  <FichaDetalle f={f} Content={Content} headings={headings} rutaBase="preparacion" etiqueta="preparación" />
+  <FichaDetalle f={f} Content={Content} headings={headings} rutaBase="preparacion" etiqueta="preparación" escena={datos && `hoja-${slug}`} bloques={cortos}
+    pista={slug === 'cpts' ? 'Cada bloque es una máquina y cada torre, una fase. Pulsa las que ya tengas.' : 'Cada casilla es una máquina. Pulsa las que ya tengas.'}>
+    {datos && <Hoja tipo={slug} datos={datos} cortos={cortos} enlace={f.data.enlace} />}
+  </FichaDetalle>
 </Base>

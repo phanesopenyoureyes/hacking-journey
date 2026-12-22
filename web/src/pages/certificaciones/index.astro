@@ -1,11 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { fechaLegible, siglaCert } from '../../lib/datos.js';
+import TarjetaCert from '../../components/TarjetaCert.astro';
+import { fechaLegible } from '../../lib/datos.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const arte = { ejpt: 'ejpt', 'c1-cambridge': 'cambridge' };
-const largo = (t) => t.split(' — ').slice(1).join(' — ');
 
 const certs = (await getCollection('certificaciones')).sort((a, b) => String(b.data.fecha).localeCompare(String(a.data.fecha)));
 const prep = (await getCollection('preparacion')).sort((a, b) => String(b.data.fecha).localeCompare(String(a.data.fecha)));
@@ -19,48 +19,15 @@ const enPrep = prep.filter((p) => !certs.some((c) => c.data.slug === p.data.slug
   </div></section>
 
   <section class="contenedor listado">
-    {certs.map(({ data: d }) => (
-      <a class="cert tarjeta-luz" href={`${base}/certificaciones/${d.slug}/`} data-sube>
-        <div class="cert__txt">
-          <p class="cert__meta"><span class="cert__ok">Obtenida</span> {fechaLegible(String(d.fecha).slice(0, 7))}</p>
-          <h2>{siglaCert(d.titulo)}</h2>
-          <p class="cert__largo">{largo(d.titulo)}</p>
-          <p class="tenue">{d.entidad}</p>
-          <span class="cert__ir">Ver el título <span aria-hidden="true">→</span></span>
-        </div>
-        {arte[d.slug] && <span class="cert__arte" aria-hidden="true"><img class="solo-oscuro" src={`${base}/img/cert-${arte[d.slug]}-oscuro.webp`} alt="" width="1300" height="1000" /><img class="solo-claro" src={`${base}/img/cert-${arte[d.slug]}-claro.webp`} alt="" width="1300" height="1000" /></span>}
-      </a>
-    ))}
-    {enPrep.map(({ data: d }) => (
-      <a class="cert cert--prep" href={`${base}/preparacion/${d.slug}/`} data-sube>
-        <div class="cert__txt">
-          <p class="cert__meta">En preparación</p>
-          <h2>{siglaCert(d.titulo)}</h2>
-          <p class="cert__largo">{largo(d.titulo)}</p>
-          <p class="tenue">{d.entidad}</p>
-          <span class="cert__ir">Ver cómo lo preparo <span aria-hidden="true">→</span></span>
-        </div>
-      </a>
-    ))}
+    {certs.map(({ data: d }) => <TarjetaCert d={d} href={`${base}/certificaciones/${d.slug}/`} arte={arte[d.slug]} ir="Ver el título"><span class="ok">Obtenida</span> {fechaLegible(String(d.fecha).slice(0, 7))}</TarjetaCert>)}
+    {enPrep.map(({ data: d }) => <TarjetaCert d={d} href={`${base}/preparacion/${d.slug}/`} arte={`hoja-${d.slug}`} ir="Ver cómo lo preparo" prep>En preparación</TarjetaCert>)}
   </section>
 
   <style>
     .cab { padding-block: clamp(40px, 7vw, 84px) 10px; }
     .cab h1 { font-size: clamp(3.1rem, 11vw, 11rem); margin: 0 0 14px; }
     .cab p { font-size: 1.12rem; max-width: 46ch; }
+    .ok { color: var(--verde); font-weight: 600; margin-right: 8px; }
     .listado { padding-block: 32px 80px; display: grid; gap: 22px; }
-    .cert { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; min-height: 440px; padding: clamp(26px, 4vw, 60px); border: 1px solid var(--borde); border-radius: clamp(26px, 3vw, 44px); background-color: color-mix(in srgb, var(--panel) 85%, transparent); overflow: hidden; }
-    .cert:hover { text-decoration: none; border-color: var(--plata); }
-    .cert--prep { min-height: 0; border-style: dashed; background-color: transparent; }
-    .cert h2 { margin: 10px 0 4px; font-weight: 900; font-size: clamp(5rem, 12vw, 11.5rem); line-height: 0.86; }
-    .cert--prep h2 { font-size: clamp(4rem, 8vw, 7rem); }
-    .cert p { margin: 0; } .cert__largo { font-weight: 600; font-size: clamp(1.15rem, 1.9vw, 1.6rem); line-height: 1.25; }
-    .cert .cert__largo { margin: 8px 0 4px; } .cert__meta { font-size: 0.95rem; color: var(--texto-tenue); } .cert__ok { color: var(--verde); font-weight: 600; margin-right: 8px; }
-    .cert__ir { display: inline-block; margin-top: 28px; font-weight: 600; color: var(--plata); } .cert__ir span { display: inline-block; transition: transform 0.45s var(--rebote); } .cert:hover .cert__ir span { transform: translateX(8px); }
-    .cert__arte { display: block; margin: -8% -9% -8% -12%; animation: flota 7s ease-in-out infinite; } .cert:nth-child(2) .cert__arte { animation-delay: -3s; }
-    .cert__arte img { display: block; width: 100%; height: auto; transition: scale 0.9s var(--salida), rotate 0.9s var(--salida); } .cert:hover .cert__arte img { scale: 1.06; rotate: -1.5deg; }
-    @keyframes flota { 50% { transform: translateY(-14px); } }
-    .solo-claro { display: none !important; } :global([data-tema="claro"]) .solo-claro { display: block !important; } :global([data-tema="claro"]) .solo-oscuro { display: none !important; }
-    @media (max-width: 860px) { .cert { grid-template-columns: minmax(0, 1fr); } .cert__arte { margin: 10px -12% -6%; } }
   </style>
 </Base>

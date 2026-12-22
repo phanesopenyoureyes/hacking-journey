@@ -13,6 +13,8 @@ export default defineConfig({
   outDir: "../site",
   trailingSlash: "always",
   build: { assets: "assets" },
+  // Ningún script incrustado: la CSP del sitio solo admite ficheros propios.
+  vite: { build: { assetsInlineLimit: 0 } },
   integrations: [sitemap()],
   markdown: {
     // wrap: true evita que los comandos largos se corten por la derecha (B5).

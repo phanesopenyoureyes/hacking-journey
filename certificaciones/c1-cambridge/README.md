@@ -1,6 +1,6 @@
 ---
 titulo: "C1 — Advanced, inglés de Cambridge"
-fecha: 2025-07-01
+fecha: 2025-07-25
 entidad: "Cambridge English"
 situacion: obtenida
 estado: publicado
@@ -8,6 +8,8 @@ temas: [ingles, idiomas]
 ---
 
 # C1 — Advanced, inglés de Cambridge
+
+![Resultados del C1 Advanced de Francisco Gutiérrez García, emitidos por Cambridge English](capturas/c1-certificado.png){ .cert-img }
 
 ## Resumen
 
@@ -17,7 +19,8 @@ escala, que va del A1 al C2.
 
 - **Entidad emisora:** Cambridge English
 - **Nivel:** C1 (MCER)
-- **Obtenida:** julio de 2025
+- **Convocatoria:** 25 de julio de 2025
+- **Puntuación global:** 182
 
 ## Destrezas
 

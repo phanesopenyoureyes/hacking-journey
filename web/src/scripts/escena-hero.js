@@ -20,7 +20,7 @@ const AZUL = new Color(0x4d8dff), VIOLETA = new Color(0xa27dff);
 const cae = (x) => { x = Math.min(1, Math.max(0, x)) - 1; return 1 + 2.1 * x * x * x + 1.1 * x * x; };
 const suave = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 4);
 
-export function crearEscena(canvas, { tema = 'oscuro', etiquetas = [], ligera = false } = {}) {
+export function crearEscena(canvas, { tema = 'oscuro', ligera = false } = {}) {
   const T = TEMAS[tema];
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   let dpr = Math.min(window.devicePixelRatio || 1, ligera ? 1.5 : 2);
@@ -246,21 +246,7 @@ export function crearEscena(canvas, { tema = 'oscuro', etiquetas = [], ligera = 
   const gm = new CapsuleGeometry(0.014, 0.02, 2, 6);
   for (let i = 0; i < (ligera ? 14 : 30); i++) { const m = new Mesh(gm, M.led); m.userData = { x: Math.sin(i * 12.9) * 6.6, z: Math.cos(i * 78.2) * 4.4, v: 0.12 + (i % 5) * 0.05, f: i * 0.37 }; motas.add(m); }
 
-  // ---------- Etiquetas HTML ----------
-  const anclas = { monitor: [monitor, -MW / 2 + 0.1, MY + MH / 2 + 0.05, 0], torre: [torre, TW / 2, TH + 0.25, TD / 2 - 0.2], teclado: [teclado, -2.55, 0.35, 0.95] };
-  const marcas = etiquetas.filter((e) => anclas[e.ancla]).map(({ el, ancla }) => {
-    const [padre, x, y, z] = anclas[ancla]; const o = new Object3D(); o.position.set(x, y, z); padre.add(o); return { el, o };
-  });
-  const v = new Vector3();
   let ancho = 1, alto = 1;
-  function etiquetar(visible) {
-    marcas.forEach(({ el, o }) => {
-      o.getWorldPosition(v).project(camera);
-      const x = (v.x * 0.5 + 0.5) * ancho, y = (-v.y * 0.5 + 0.5) * alto;
-      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-      el.style.opacity = visible ? '1' : '0';
-    });
-  }
 
   // ---------- Montaje de entrada: cada pieza cae en su sitio ----------
   const piezas = [[plataforma, 0, -3], [monitor, 0.35, 5], [torre, 0.55, 6], [mesa, 0.75, 2.5], [teclado, 0.85, 3.5], [raton, 1.0, 3.5]];
@@ -311,7 +297,6 @@ export function crearEscena(canvas, { tema = 'oscuro', etiquetas = [], ligera = 
     if (t - ultimaTex > 1 / 24 || t < ultimaTex) { ultimaTex = t; pantalla.dibujar(tp); tex.needsUpdate = true; }
 
     raiz.updateMatrixWorld();
-    etiquetar(t > 2.3);
     renderer.render(scene, camera);
   }
 

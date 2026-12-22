@@ -1,0 +1,31 @@
+---
+// Tarjeta grande de certificaciones y preparación, con la imagen de su escena 3D.
+import { siglaCert } from '../lib/datos.js';
+const { d, href, arte, ir, prep = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const largo = d.titulo.split(' — ').slice(1).join(' — ');
+---
+<a class:list={['cert', 'tarjeta-luz', { 'cert--prep': prep }]} href={href} data-sube>
+  <div class="cert__txt">
+    <p class="cert__meta"><slot /></p>
+    <h2>{siglaCert(d.titulo)}</h2>
+    <p class="cert__largo">{largo}</p>
+    <p class="tenue">{d.entidad}</p>
+    <span class="cert__ir">{ir} <span aria-hidden="true">→</span></span>
+  </div>
+  {arte && <span class="cert__arte" aria-hidden="true"><img class="solo-oscuro" src={`${base}/img/cert-${arte}-oscuro.webp`} alt="" width="1300" height="1000" /><img class="solo-claro" src={`${base}/img/cert-${arte}-claro.webp`} alt="" width="1300" height="1000" /></span>}
+</a>
+<style>
+  .cert { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; min-height: 440px; padding: clamp(26px, 4vw, 60px); border: 1px solid var(--borde); border-radius: clamp(26px, 3vw, 44px); background-color: color-mix(in srgb, var(--panel) 85%, transparent); overflow: hidden; }
+  .cert:hover { text-decoration: none; border-color: var(--plata); }
+  .cert--prep { border-style: dashed; background-color: transparent; }
+  .cert h2 { margin: 10px 0 4px; font-weight: 900; font-size: clamp(5rem, 12vw, 11.5rem); line-height: 0.86; }
+  .cert p { margin: 0; } .cert__largo { font-weight: 600; font-size: clamp(1.15rem, 1.9vw, 1.6rem); line-height: 1.25; }
+  .cert .cert__largo { margin: 8px 0 4px; } .cert__meta { font-size: 0.95rem; color: var(--texto-tenue); }
+  .cert__ir { display: inline-block; margin-top: 28px; font-weight: 600; color: var(--plata); } .cert__ir span { display: inline-block; transition: transform 0.45s var(--rebote); } .cert:hover .cert__ir span { transform: translateX(8px); }
+  .cert__arte { display: block; margin: -8% -9% -8% -12%; animation: flota 7s ease-in-out infinite; } .cert:nth-child(2) .cert__arte { animation-delay: -3s; }
+  .cert__arte img { display: block; width: 100%; height: auto; transition: scale 0.9s var(--salida), rotate 0.9s var(--salida); } .cert:hover .cert__arte img { scale: 1.06; rotate: -1.5deg; }
+  @keyframes flota { 50% { transform: translateY(-14px); } }
+  .solo-claro { display: none !important; } :global([data-tema="claro"]) .solo-claro { display: block !important; } :global([data-tema="claro"]) .solo-oscuro { display: none !important; }
+  @media (max-width: 860px) { .cert { grid-template-columns: minmax(0, 1fr); } .cert__arte { margin: 10px -12% -6%; } }
+</style>

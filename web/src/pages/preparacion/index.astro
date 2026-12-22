@@ -1,24 +1,26 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import TarjetaFicha from '../../components/TarjetaFicha.astro';
-const items = (await getCollection('preparacion')).sort((a, b) => String(b.data.fecha).localeCompare(String(a.data.fecha)));
+import TarjetaCert from '../../components/TarjetaCert.astro';
+import ejpt from '../../lib/hojas/ejpt.json';
+import cpts from '../../lib/hojas/cpts.json';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const hojas = { ejpt, cpts };
+const cuenta = (s) => hojas[s]?.reduce((n, b) => n + b.m.length, 0);
+const items = (await getCollection('preparacion')).sort((a, b) => cuenta(a.data.slug) - cuenta(b.data.slug));
 ---
-<Base activo="preparacion" titulo="Preparación de certificaciones" descripcion="Apuntes propios y preparación de certificaciones de ciberseguridad de Francisco Gutiérrez García.">
+<Base activo="preparacion" titulo="Preparación de certificaciones" descripcion="Hojas de ruta para preparar el eJPT y la CPTS: máquinas de Hack The Box recomendadas, en orden y con el tema que practicas en cada una.">
   <section class="cab"><div class="contenedor">
     <h1 data-lineas><span class="linea"><span>Preparación</span></span></h1>
-    <p class="tenue">Apuntes y rutas de estudio propias para certificaciones.</p>
+    <p class="tenue" data-sube>Mis hojas de ruta: qué máquinas hacer, en qué orden y qué tema practicas con cada una.</p>
   </div></section>
   <section class="contenedor listado">
-    {items.length === 0
-      ? <p class="tenue">Todavía no hay material de preparación publicado.</p>
-      : <div class="rejilla">{items.map((f) => <TarjetaFicha f={f} rutaBase="preparacion" />)}</div>}
+    {items.map(({ data: d }) => <TarjetaCert d={d} href={`${base}/preparacion/${d.slug}/`} arte={hojas[d.slug] && `hoja-${d.slug}`} ir="Abrir la hoja">{hojas[d.slug] ? `${cuenta(d.slug)} máquinas en ${hojas[d.slug].length} ${d.slug === 'cpts' ? 'fases' : 'bloques'}` : 'Apuntes'}</TarjetaCert>)}
   </section>
   <style>
-    .cab { padding-block: clamp(40px, 7vw, 72px) 6px; }
-    .cab h1 { font-size: clamp(3.4rem, 12vw, 12rem); margin: 0 0 14px; }
+    .cab { padding-block: clamp(40px, 7vw, 84px) 10px; }
+    .cab h1 { font-size: clamp(3.1rem, 11vw, 11rem); margin: 0 0 14px; }
     .cab p { font-size: 1.12rem; max-width: 46ch; }
-    .listado { padding-block: 28px 60px; }
-    .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px; }
+    .listado { padding-block: 32px 80px; display: grid; gap: 22px; }
   </style>
 </Base>
