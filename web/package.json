@@ -7,11 +7,15 @@
     "sync": "node scripts/sync-contenido.mjs",
     "dev": "npm run sync && astro dev",
     "build": "npm run sync && astro build && node scripts/optimizar-html.mjs",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test:overflow": "node scripts/comprobar-overflow.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
     "astro": "7.5.2",
     "gray-matter": "4.0.3"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
   }
 }
