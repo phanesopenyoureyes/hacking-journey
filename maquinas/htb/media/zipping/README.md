@@ -4,7 +4,7 @@ fecha: 2026-12-22
 plataforma: htb
 so: linux
 dificultad: Media
-estado: pendiente
+estado: publicado
 tecnicas: [enumeracion-web, lectura-de-ficheros, inyeccion-sql, bypass-de-filtro, into-outfile, lfi, rce, library-hijacking]
 herramientas: [nmap, feroxbuster, burpsuite, sqlmap, ltrace, strace, gcc]
 htb: "https://app.hackthebox.com/machines/Zipping"
@@ -14,7 +14,7 @@ htb: "https://app.hackthebox.com/machines/Zipping"
 
 ## Resumen
 
-PENDIENTE — por escribir en tu voz: qué era la máquina, por dónde se entró y cómo se escaló.
+Máquina **Linux** centrada en la web. La página de subida acepta un **ZIP** y, metiendo dentro un **symlink**, se consigue **leer ficheros** del sistema: con eso se saca el código de `/shop` y se descubre una **SQLi** en el parámetro `id` de `product.php`, con un filtro que se salta anteponiendo un **salto de línea** (`%0A`). La base de datos corre como **root**, así que con **`INTO OUTFILE`** se escribe una webshell y, aprovechando un **LFI** en `index.php`, se ejecuta: **RCE** como el usuario `rektsu`. La escalada a **root** es por **library hijacking** de un binario que se ejecuta con `sudo` y carga una `.so` inexistente desde una ruta escribible.
 
 ## Reconocimiento
 
@@ -202,8 +202,12 @@ Podemos crear una librería mliciosa en c que nos invoque una bash, tras ejecuta
 
 ## Mitigación
 
-PENDIENTE — por escribir en tu voz: cómo se habría evitado cada fallo (consultas parametrizadas, no correr MySQL como root, validar la subida, rutas absolutas en el binario).
+- **Subida de ficheros:** rechazar symlinks al descomprimir y validar el contenido real del archivo, no solo la extensión `.pdf`.
+- **SQLi:** usar consultas preparadas con parámetros en `product.php` en vez de concatenar el `id`; un filtro por regex no basta.
+- **Privilegios de la BD:** MySQL no debería correr como `root` ni tener el privilegio `FILE`, y `secure_file_priv` debería restringir las rutas; así `INTO OUTFILE` no habría escrito la webshell.
+- **LFI:** `index.php` no debería incluir una ruta que viene del usuario (`page`); usar una lista blanca de páginas.
+- **Binario con sudo:** no cargar la librería desde una ruta escribible por el usuario; ruta absoluta y `RUNPATH` fijo.
 
 ## Lo que me costó
 
-PENDIENTE — por escribir en tu voz: qué probaste primero, dónde te atascaste y qué te llevas de la máquina.
+Lo que más me costó fue la **enumeración**: me faltaba método para enumerar la base de datos y, sobre todo, binarios. La SQLi la saqué, pero el **bypass del filtro con el salto de línea** no se me habría ocurrido solo. Y la **escalada por library hijacking** era nueva para mí: entender *por qué* funcionaba me costó más que hacerla. La sintaxis todavía la tengo por afianzar, pero me llevo el patrón: cuando el que **valida** y el que **ejecuta** no ven lo mismo, ahí hay un bypass.
