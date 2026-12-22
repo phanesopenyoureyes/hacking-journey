@@ -7,7 +7,7 @@ export const DURACION = 26;
 
 const W = 1600, H = 900;
 const F = 54, LH = 74, X0 = 58, Y0 = 118;
-const C = { fondo: '#0a0b0c', barra: '#17191c', linea: '#2c3035', texto: '#eef0f2', tenue: '#8d939a', plata: '#c4c8cc', blanco: '#ffffff' };
+const C = { fondo: '#0a0b0c', barra: '#17191c', linea: '#2c3035', texto: '#eef0f2', tenue: '#8d939a', plata: '#5e9bff', blanco: '#ffffff' };
 const PROMPT = 'ph4n3s@kali:~$ ';
 
 const NMAP = [
@@ -32,23 +32,26 @@ function escrito(i, t) {
   return txt.slice(0, Math.max(0, Math.min(txt.length, Math.floor((t - t0) / dt))));
 }
 
-// Fantasma encapuchado, dibujo propio. h capucha · s cuerpo · k cara · e ojos
-const FANTASMA = [
-  '....hhhhhh....',
-  '...hhhhhhhh...',
-  '..hhhhhhhhhh..',
-  '..hhkkkkkkhh..',
-  '.hhkkkkkkkkhh.',
-  '.hhkekkkkekhh.',
-  '.hhkekkkkekhh.',
-  '.hhkkkkkkkkhh.',
-  '.shhkkkkkkhhs.',
-  '.sshhhhhhhhss.',
-  'ssssssssssssss',
-  'ssssssssssssss',
-  'ssssssssssssss',
+// Zorro con sudadera, dibujo propio. o pelo · d sombra · w crema · k negro · e ojos · b sudadera
+const ZORRO = [
+  '.oo..........oo.',
+  '.oko........oko.',
+  '.okko......okko.',
+  '.oooooooooooooo.',
+  'oooooooooooooooo',
+  'oooooooooooooooo',
+  'ooooeooooooeoooo',
+  'ooooeooooooeoooo',
+  'dwwwwoooooowwwwd',
+  '.wwwwwwkkwwwwww.',
+  '..wwwwwkkwwwww..',
+  '....dwwwwwwd....',
+  '...bbbbbbbbbb...',
+  '..bbbbbbbbbbbb..',
+  '..bbbbbbbbbbbb..',
+  '..bbbbbbbbbbbb..',
 ];
-const COLOR = { h: '#878d94', s: '#dfe2e5', k: '#0a0b0c', e: '#ffffff' };
+const COLOR = { o: '#f28b3e', d: '#cf6a24', w: '#fff0df', k: '#15171a', e: '#15171a', b: '#4d8dff' };
 
 export class Pantalla {
   constructor() {
@@ -78,7 +81,7 @@ export class Pantalla {
     if (t < 7) this.nmap(t);
     else if (t < 8.9) this.linea(0, PROMPT, escrito(1, t), t, true);
     else this.claude(t);
-    if (t >= 8.9) this.fantasma(t);
+    if (t >= 8.9) this.zorro(t);
   }
 
   txt(s, x, y, color, px = F, peso = 400) {
@@ -90,7 +93,7 @@ export class Pantalla {
 
   linea(fila, pre, s, t, cursor) {
     const y = Y0 + fila * LH;
-    let x = X0 + this.txt(pre, X0, y, C.tenue);
+    let x = X0 + this.txt(pre, X0, y, C.plata);
     x += this.txt(s, x, y, C.blanco, F, 500);
     if (cursor && t % 1 < 0.6) { this.c.fillStyle = C.plata; this.c.fillRect(x + 6, y - 27, 25, 52); }
   }
@@ -134,36 +137,32 @@ export class Pantalla {
     if (t >= FIN) {
       const k = Math.min(1, (t - FIN) / 0.35);
       c.fillStyle = C.plata; c.fillRect(X0 - 8, 730, (560) * k, 92);
-      if (k === 1) this.txt('writeup listo', X0 + 24, 778, '#0a0b0c', 54, 500);
+      if (k === 1) this.txt('writeup listo', X0 + 24, 778, '#05080f', 54, 500);
     }
   }
 
-  fantasma(t) {
-    const c = this.c, px = 21;
+  zorro(t) {
+    const c = this.c, px = 19, ox = 1165, base = 440;
     const trabaja = t > PASOS[0][0] && t < FIN;
-    const salto = t >= FIN && t < FIN + 2 ? Math.abs(Math.sin((t - FIN) * 6)) * 60 : 0;
-    const ox = 1190, oy = 420 + Math.sin(t * 2.2) * 6 - salto;
-    const ojos = t % 3.4 > 0.16;
-    FANTASMA.forEach((fila, r) => [...fila].forEach((ch, k) => {
+    const salto = t >= FIN && t < FIN + 2.1 ? Math.abs(Math.sin((t - FIN) * 6)) * 58 : 0;
+    const oy = base + Math.round(Math.sin(t * 2.4) * 4) - salto;
+    const pon = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(ox + x * px, oy + y * px, w * px + 1, h * px + 1); };
+    // Cola que se menea por detrás
+    [0, 1, 2, 3, 4].forEach((i) => {
+      const m = Math.round(Math.sin(t * 4 + i * 0.5) * i * 0.35 * 2) / 2;
+      pon(i > 3 ? COLOR.w : i > 2 ? COLOR.d : COLOR.o, 13.5 + i * 0.55 + m, 14 - i * 1.6, i === 4 ? 2 : 3, 2);
+    });
+    const parpadea = t % 3.1 < 0.15, feliz = t >= FIN;
+    ZORRO.forEach((fila, r) => [...fila].forEach((ch, k) => {
       if (ch === '.') return;
-      c.fillStyle = ch === 'e' && !ojos ? COLOR.k : COLOR[ch];
-      c.fillRect(ox + k * px, oy + r * px, px + 1, px + 1);
+      pon(ch === 'e' && (parpadea || feliz) && r === 6 ? COLOR.o : COLOR[ch], k, r, 1, 1);
     }));
-    // Bajo ondulado
-    c.fillStyle = COLOR.s;
-    for (let k = 0; k < 14; k++) {
-      const alto = 1 + Math.round(1 + Math.sin(k * 1.57 + Math.floor(t * 5)));
-      if (alto > 1) c.fillRect(ox + k * px, oy + 13 * px, px + 1, (alto - 1) * px);
-    }
+    if (feliz) { pon(COLOR.k, 3, 7, 3, 1); pon(COLOR.k, 10, 7, 3, 1); }
+    pon('#ffffff', 6, 12, 0.5, 2); pon('#ffffff', 9.5, 12, 0.5, 2); // cordones
     if (trabaja) {
-      // Portátil y manitas tecleando
       const g = Math.floor(t * 9) % 2;
-      c.fillStyle = COLOR.s;
-      c.fillRect(ox + 2 * px, oy + (10 - g) * px, 2 * px, px);
-      c.fillRect(ox + 10 * px, oy + (9 + g) * px, 2 * px, px);
-      c.fillStyle = '#3b4046'; c.fillRect(ox + 1.5 * px, 420 + 11 * px, 11 * px, 5 * px);
-      c.fillStyle = '#565c63'; c.fillRect(ox + 1.5 * px, 420 + 11 * px, 11 * px, px * 0.4);
-      c.fillStyle = '#c4c8cc'; c.fillRect(ox + 6.5 * px, 420 + 13 * px, px, px);
+      pon(COLOR.w, 2.5, 13.2 - g * 0.6, 2, 1); pon(COLOR.w, 11.5, 12.6 + g * 0.6, 2, 1);
+      pon('#3a4048', 2.5, 14, 11, 4.4); pon('#5a626c', 2.5, 14, 11, 0.4); pon('#5e9bff', 7.5, 15.8, 1, 1);
     }
   }
 }

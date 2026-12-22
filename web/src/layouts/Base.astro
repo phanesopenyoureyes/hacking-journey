@@ -180,7 +180,7 @@ const csp = [
       .nav__enlace.activo { color: var(--texto); }
       /* Subrayado animado bajo el enlace activo del menú */
       .nav__enlace.activo::after {
-        content: ""; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 2px; background: var(--texto);
+        content: ""; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 2px; background: var(--plata);
         transform: scaleX(0); transform-origin: left; animation: nav-sub 0.4s ease forwards;
       }
       @keyframes nav-sub { to { transform: scaleX(1); } }
@@ -228,8 +228,8 @@ const csp = [
       .pie__legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px; margin: 0; padding-block: 18px 24px; border-top: 1px solid var(--borde); font-size: 0.78rem; color: var(--texto-tenue); }
 
       /* Barra de progreso de lectura, pegada al borde derecho */
-      .progreso { position: fixed; inset: 0 0 0 auto; width: 3px; z-index: 60; pointer-events: none; mix-blend-mode: difference; }
-      .progreso i { display: block; height: 100%; background: #fff; transform: scaleY(var(--p, 0)); transform-origin: top; }
+      .progreso { position: fixed; inset: 0 0 0 auto; width: 3px; z-index: 60; pointer-events: none; }
+      .progreso i { display: block; height: 100%; background: var(--plata); transform: scaleY(var(--p, 0)); transform-origin: top; }
     </style>
 
     <script is:inline src={`${base}/js/motion.js`} defer></script>

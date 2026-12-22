@@ -3,12 +3,12 @@
    en build). Se enlaza desde el <head> en Base.astro. */
 
 /* ============================================================
-   Sistema de diseño: negro, blanco y plata.
+   Sistema de diseño: negro, blanco y azul.
    Hay dos paletas. La portada alterna secciones: las que llevan .inv
    usan la contraria a la del tema activo (negro -> blanco y al revés).
-   Los nombres --indigo, --violeta y --verde se conservan apuntando a
-   plata para no reescribir todo el marcado. El único color es el de
-   la dificultad, apagado.
+   Los nombres --indigo, --violeta y --verde y --plata se conservan
+   apuntando al acento azul para no reescribir todo el marcado. Aparte del
+   azul, el único color es el de la dificultad.
    ============================================================ */
 :root {
   --radio: 0px;
@@ -22,20 +22,20 @@
 }
 :root, :root[data-tema="claro"] .inv {
   color-scheme: dark;
-  --plata: #c4c8cc; --plata-claro: #e6e9ec;
+  --plata: #4d8dff; --plata-claro: #8ab4ff;
   --bg: #08090a; --bg-2: #0d0f10; --panel: #121416; --panel-solido: #121416;
   --borde: #2a2d31; --borde-fuerte: #484d53;
   --texto: #f4f5f6; --texto-tenue: #a4a9af; --texto-debil: #7c8288;
-  --btn-primario-bg: #e3e6e9; --btn-primario-bg2: #ffffff; --btn-primario-tx: #08090a;
+  --btn-primario-bg: #4d8dff; --btn-primario-bg2: #8ab4ff; --btn-primario-tx: #05080f;
   --dif-facil: #7bb49a; --dif-media: #c6a95f; --dif-dificil: #c68560; --dif-insane: #c0747f;
 }
 :root[data-tema="claro"], :root:not([data-tema="claro"]) .inv {
   color-scheme: light;
-  --plata: #4a4f55; --plata-claro: #2a2d31;
+  --plata: #1d5ae0; --plata-claro: #1546b3;
   --bg: #eceeef; --bg-2: #e2e5e7; --panel: #f8f9f9; --panel-solido: #f8f9f9;
   --borde: #c3c8cc; --borde-fuerte: #8f959b;
   --texto: #08090a; --texto-tenue: #4b5056; --texto-debil: #6a7076;
-  --btn-primario-bg: #0f1113; --btn-primario-bg2: #33383d; --btn-primario-tx: #ffffff;
+  --btn-primario-bg: #1d5ae0; --btn-primario-bg2: #1546b3; --btn-primario-tx: #ffffff;
   --dif-facil: #2c7355; --dif-media: #765d17; --dif-dificil: #94502b; --dif-insane: #984252;
 }
 :root, .inv {

@@ -314,9 +314,11 @@ const personaLd = {
     .fase p { font-family: var(--mono); font-size: 0.8rem; color: var(--texto-tenue); margin: 0; }
     @media (hover: hover) {
       .mov .fase.dentro { transition: opacity 0.7s ease, transform 1s var(--salida), background 0.25s, color 0.25s; }
-      .fase:hover { background: var(--texto); color: var(--bg); }
+      .fase:hover { background: var(--btn-primario-bg); color: var(--btn-primario-tx); }
       .fase:hover p { color: inherit; }
     }
+    .a-radar, .a-punto, .a-lupa, .a-flecha, .a-sube, .a-check { color: var(--plata); }
+    .fase:hover :is(.a-radar, .a-punto, .a-lupa, .a-flecha, .a-sube, .a-check) { color: inherit; }
     .a-radar { transform-origin: 110px 48px; animation: radar 3.4s linear infinite; }
     .a-punto { animation: parpadeo 3.4s 0.45s infinite; } .a-punto--2 { animation-delay: 2.1s; }
     .a-lupa { animation: lupa 4.2s var(--salida) infinite; }
