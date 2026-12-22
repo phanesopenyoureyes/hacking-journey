@@ -8,72 +8,90 @@
    del shell y a lo semántico "fácil/linux": es la seña terminal.
    ============================================================ */
 
+/* ============================================================
+   Sistema de diseño — plata / blanco / negro.
+   El único color además de esos es el de dificultad (apagado y
+   legible en los dos temas). Sin índigos ni violetas: los nombres
+   antiguos (--indigo, --violeta, --verde) se conservan apuntando a
+   plata, para no reescribir todo el marcado.
+   ============================================================ */
 :root {
-  /* Marca principal: índigo → violeta (como MkDocs: #4f46e5 / #6366f1 / #818cf8) */
-  --indigo: #818cf8;        /* índigo claro: acento legible en oscuro */
-  --indigo-fuerte: #6366f1; /* índigo medio */
-  --indigo-prof: #4f46e5;   /* índigo profundo: botón primario */
-  --violeta: #a583ff;
-  --violeta-claro: #c3a9ff;
+  /* Acento único: plata */
+  --plata: #c4c8cc;
+  --plata-claro: #e6e9ec;
 
-  /* Verde terminal (seña de identidad: prompt del shell, "fácil", linux) */
-  --verde: #2fe6a0;
-  --verde-claro: #6bffc4;
-
-  /* Azul marino de la versión MkDocs (cabecera / acentos de fondo) */
-  --marino-1: #0f172a;
-  --marino-2: #1e293b;
-
-  /* Marca "genérica" (la usa el CSS base para acentos, enlaces, foco…).
-     Apunta al índigo para teñir todo el sitio con la gama anterior. */
-  --marca: var(--indigo);
+  /* Compatibilidad con el marcado existente: todo acento = plata */
+  --indigo: var(--plata);
+  --indigo-fuerte: var(--plata);
+  --indigo-prof: var(--plata);
+  --violeta: var(--plata);
+  --violeta-claro: var(--plata);
+  --verde: var(--plata);
+  --verde-claro: var(--plata-claro);
+  --marca: var(--plata);
 
   /* Tema oscuro (por defecto) */
-  --bg: #080b14;
-  --bg-2: #0b1020;
-  --panel: rgba(21, 27, 46, 0.72);
-  --panel-solido: #111528;
-  --borde: rgba(129, 140, 248, 0.18);
-  --borde-fuerte: rgba(129, 140, 248, 0.32);
-  --texto: #e6e9f5;
-  --texto-tenue: #9aa3c4;
-  --texto-debil: #6b7399;
-  --sombra: 0 18px 50px -20px rgba(0, 0, 0, 0.72);
-  --glow: 0 0 0 1px rgba(129, 140, 248, 0.34), 0 14px 44px -12px rgba(99, 102, 241, 0.42);
-  --glow-verde: 0 0 0 1px rgba(47, 230, 160, 0.3), 0 10px 40px -12px rgba(47, 230, 160, 0.35);
-  --glow-violeta: 0 0 0 1px rgba(165, 131, 255, 0.3), 0 10px 40px -12px rgba(165, 131, 255, 0.35);
+  --bg: #090a0b;
+  --bg-2: #0d0f10;
+  --panel: #121416;
+  --panel-solido: #121416;
+  --borde: #2a2d31;
+  --borde-fuerte: #3a3e44;
+  --texto: #f4f5f6;
+  --texto-tenue: #9a9fa5;
+  --texto-debil: #6c7177;
 
-  --radio: 16px;
-  --radio-sm: 10px;
+  /* Botón primario: plata con texto oscuro. Secundario: solo borde. */
+  --btn-primario-bg: #d7dadd;
+  --btn-primario-bg2: #eceef0;
+  --btn-primario-tx: #0b0c0d;
+
+  /* Dificultad: único color permitido, apagado y legible en ambos temas. */
+  --dif-facil: #7bb49a;
+  --dif-media: #c6a95f;
+  --dif-dificil: #c68560;
+  --dif-insane: #c0747f;
+
+  /* Sin sombras ni glow: el borde de 1px hace el trabajo. */
+  --sombra: none;
+  --glow: none;
+  --glow-verde: none;
+  --glow-violeta: none;
+
+  /* Tarjetas y botones rectos. */
+  --radio: 6px;
+  --radio-sm: 4px;
   --ancho: 1120px;
+  --corte: 9px; /* tamaño de la esquina cortada del botón primario */
 
   --sans: "Inter", system-ui, -apple-system, sans-serif;
-  --display: "Space Grotesk", var(--sans);
+  --display: "Big Shoulders Display", "Inter", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 :root[data-tema="claro"] {
-  --bg: #eef1f8;
-  --bg-2: #e4e8f3;
+  --plata: #4a4f55;       /* plata oscura: acento legible sobre blanco */
+  --plata-claro: #2a2d31;
+  --verde-claro: #2a2d31;
+
+  --bg: #f1f2f3;
+  --bg-2: #e9eaec;
   --panel: #ffffff;
   --panel-solido: #ffffff;
-  /* C6: bordes y sombra más marcados para que las tarjetas se lean como tarjetas. */
-  --borde: rgba(79, 70, 229, 0.18);
-  --borde-fuerte: rgba(79, 70, 229, 0.34);
-  --texto: #10152b;
-  --texto-tenue: #44507a;
-  --texto-debil: #5b668c;
-  --indigo: #4f46e5;
-  --indigo-fuerte: #4f46e5;
-  --indigo-prof: #4338ca;
-  --violeta: #6b38f5;
-  --violeta-claro: #5a2fe0;
-  --verde: #0a8f60;
-  --verde-claro: #0f9d6b;
-  --sombra: 0 10px 28px -14px rgba(28, 30, 72, 0.42), 0 2px 6px -3px rgba(28, 30, 72, 0.2);
-  --glow: 0 0 0 1px rgba(79, 70, 229, 0.3), 0 12px 34px -14px rgba(79, 70, 229, 0.4);
-  --glow-verde: 0 0 0 1px rgba(10, 143, 96, 0.3), 0 10px 30px -14px rgba(10, 143, 96, 0.35);
-  --glow-violeta: 0 0 0 1px rgba(107, 56, 245, 0.28), 0 10px 30px -14px rgba(107, 56, 245, 0.35);
+  --borde: #c9cdd1;
+  --borde-fuerte: #aeb4bb;
+  --texto: #0d0e0f;
+  --texto-tenue: #555a60;
+  --texto-debil: #767b81;
+
+  --btn-primario-bg: #35393f;
+  --btn-primario-bg2: #4a4f55;
+  --btn-primario-tx: #ffffff;
+
+  --dif-facil: #3f8f6e;
+  --dif-media: #8f7327;
+  --dif-dificil: #a85f38;
+  --dif-insane: #a84f5e;
 }
 
 * { box-sizing: border-box; }
@@ -93,24 +111,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Fondo: tres auroras índigo/violeta con deriva lenta + rejilla sutil. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: -10% -10% -10% -10%;
-  z-index: -2;
-  background:
-    radial-gradient(48% 42% at 12% -6%, rgba(99, 102, 241, 0.26), transparent 62%),
-    radial-gradient(44% 40% at 90% 4%, rgba(165, 131, 255, 0.22), transparent 62%),
-    radial-gradient(40% 38% at 70% 92%, rgba(79, 70, 229, 0.16), transparent 64%);
-  animation: aurora 24s ease-in-out infinite alternate;
-  will-change: transform;
-}
-@keyframes aurora {
-  0%   { transform: translate3d(0, 0, 0) scale(1); }
-  50%  { transform: translate3d(-2.5%, 1.8%, 0) scale(1.08); }
-  100% { transform: translate3d(2.5%, -1.5%, 0) scale(1.04); }
-}
+/* Fondo: rejilla ultrafina y estática sobre el fondo casi negro. Sin auroras. */
 body::after {
   content: "";
   position: fixed;
@@ -119,21 +120,12 @@ body::after {
   background-image:
     linear-gradient(var(--borde) 1px, transparent 1px),
     linear-gradient(90deg, var(--borde) 1px, transparent 1px);
-  background-size: 54px 54px;
-  mask-image: radial-gradient(circle at 50% 0%, #000 0%, transparent 70%);
-  opacity: 0.45;
-  animation: rejilla 9s ease-in-out infinite alternate;
-}
-@keyframes rejilla {
-  from { opacity: 0.32; }
-  to   { opacity: 0.55; }
-}
-@media (prefers-reduced-motion: reduce) {
-  body::before, body::after { animation: none !important; }
-  body::before { inset: 0; }
+  background-size: 40px 40px;
+  mask-image: radial-gradient(circle at 50% 0%, #000 0%, transparent 72%);
+  opacity: 0.35;
 }
 
-a { color: var(--indigo); text-decoration: none; }
+a { color: var(--texto); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Foco visible de teclado (E3): anillo claro solo para quien navega con tabulador,
@@ -159,58 +151,45 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.1
   align-items: center;
   gap: 8px;
 }
-.eyebrow::before { content: ""; width: 22px; height: 1px; background: linear-gradient(90deg, var(--indigo), var(--violeta)); }
+.eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--plata); }
 
-/* Tarjetas glass */
+/* Tarjetas rectas: 1px de borde, sin cristal ni sombra. */
 .panel {
   background: var(--panel);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
-  backdrop-filter: blur(10px);
-  box-shadow: var(--sombra);
 }
 
-/* Botones */
+/* Botones rectos. Secundario: solo borde. */
 .boton, .boton-md {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   font-family: var(--display);
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
   padding: 11px 18px;
-  border-radius: 999px;
+  border-radius: var(--radio-sm);
   border: 1px solid var(--borde-fuerte);
   color: var(--texto);
   background: transparent;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
 }
-.boton:hover, .boton-md:hover { transform: translateY(-2px); text-decoration: none; border-color: var(--indigo); box-shadow: var(--glow); }
+.boton:hover, .boton-md:hover { text-decoration: none; border-color: var(--texto); color: var(--texto); }
+/* Primario: plata maciza con texto oscuro y una esquina cortada. */
 .boton--primario {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(120deg, var(--indigo-prof), var(--indigo-fuerte) 55%, var(--violeta));
-  color: #fff;
+  background: var(--btn-primario-bg);
+  color: var(--btn-primario-tx);
   border-color: transparent;
+  border-radius: 0;
+  clip-path: polygon(0 0, calc(100% - var(--corte)) 0, 100% var(--corte), 100% 100%, 0 100%);
 }
-/* Barrido de brillo al pasar el ratón sobre el botón primario */
-.boton--primario::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -120%;
-  width: 70%;
-  height: 100%;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-  transform: skewX(-18deg);
-  transition: left 0.55s ease;
-}
-.boton--primario:hover { box-shadow: var(--glow); border-color: transparent; }
-.boton--primario:hover::after { left: 130%; }
-@media (prefers-reduced-motion: reduce) { .boton--primario::after { display: none; } }
+.boton--primario:hover { background: var(--btn-primario-bg2); color: var(--btn-primario-tx); border-color: transparent; }
+/* "violeta" ya no existe como color: es otro botón secundario (solo borde). */
 .boton--violeta { border-color: var(--borde-fuerte); }
-.boton--violeta:hover { border-color: var(--violeta); box-shadow: var(--glow-violeta); }
+.boton--violeta:hover { border-color: var(--texto); }
 
 /* Chips */
 .chip {
@@ -230,10 +209,10 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.1
 
 /* Dificultad (semántica: "fácil" en verde terminal, sube de temperatura hasta insane) */
 .dif { font-weight: 600; }
-.dif--facil { color: var(--verde); }
-.dif--media { color: #ffcf6b; }
-.dif--dificil { color: #ff8f6b; }
-.dif--insane { color: #ff6b8f; }
+.dif--facil { color: var(--dif-facil); }
+.dif--media { color: var(--dif-media); }
+.dif--dificil { color: var(--dif-dificil); }
+.dif--insane { color: var(--dif-insane); }
 
 /* Secciones */
 .seccion { padding-block: clamp(56px, 9vw, 104px); }
@@ -349,8 +328,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.1
 .lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid var(--borde); background: var(--panel); }
 .lang-switch button { appearance: none; border: 0; cursor: pointer; padding: 5px 9px; font-family: var(--mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; line-height: 1; color: var(--texto-tenue); background: transparent; border-radius: 999px; transition: color 0.15s ease, background 0.15s ease; }
 .lang-switch button:hover { color: var(--texto); }
-.lang-switch button.is-active { background: var(--indigo-prof); color: #fff; }
-@media (max-width: 480px) { .lang-switch { display: none; } }
+.lang-switch button.is-active { background: var(--plata); color: var(--bg); }
 
 /* ===== Aviso (popup) de traducción automática ===== */
 .lang-modal__overlay { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(2px); animation: lang-fade 0.15s ease; }
@@ -359,7 +337,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.1
 .lang-modal__title { font-family: var(--display); margin: 0 0 12px; font-size: 1.15rem; font-weight: 700; color: var(--texto); }
 .lang-modal__text { margin: 0 0 12px; font-size: 0.9rem; line-height: 1.55; color: var(--texto-tenue); }
 .lang-modal__mail { font-weight: 700; color: var(--indigo); word-break: break-all; }
-.lang-modal__btn { margin-top: 4px; appearance: none; border: 0; cursor: pointer; padding: 9px 18px; border-radius: 999px; font-family: var(--display); font-size: 0.85rem; font-weight: 700; color: #fff; background: var(--indigo-prof); transition: filter 0.15s ease; }
+.lang-modal__btn { margin-top: 4px; appearance: none; border: 0; cursor: pointer; padding: 9px 18px; border-radius: var(--radio-sm); font-family: var(--display); font-size: 0.9rem; font-weight: 700; color: var(--btn-primario-tx); background: var(--btn-primario-bg); transition: filter 0.15s ease; }
 .lang-modal__btn:hover { filter: brightness(1.08); }
 
 /* ============================================================

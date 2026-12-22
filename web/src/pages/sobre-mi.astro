@@ -70,14 +70,14 @@ const contacto = [
     .cuerpo { padding-block: 28px 60px; display: grid; gap: 30px; max-width: 760px; }
 
     .perfil { display: flex; gap: 20px; align-items: center; padding: 24px; }
-    .perfil__avatar { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 16px; background: linear-gradient(135deg, var(--indigo-prof), var(--violeta)); color: #fff; font-size: 1.5rem; font-weight: 700; flex-shrink: 0; }
+    .perfil__avatar { display: grid; place-items: center; width: 70px; height: 70px; border-radius: var(--radio); background: var(--btn-primario-bg); color: var(--btn-primario-tx); font-family: var(--display); font-size: 1.6rem; font-weight: 700; flex-shrink: 0; }
     .perfil__nombre { font-size: 1.3rem; font-family: var(--display); }
     .perfil__linea { margin: 6px 0 0; font-size: 0.95rem; }
 
     .nota { border-radius: var(--radio-sm); padding: 4px 20px; margin: 0 0 1.3em; }
     .nota strong:first-child { color: var(--texto); }
     .nota--info { border-left: 3px solid var(--violeta); background: color-mix(in srgb, var(--violeta) 9%, transparent); }
-    .nota--aviso { border-left: 3px solid #ffcf6b; background: color-mix(in srgb, #ffcf6b 10%, transparent); }
+    .nota--aviso { border-left: 3px solid var(--texto-tenue); background: color-mix(in srgb, var(--texto-tenue) 9%, transparent); }
 
     .contacto__tit { font-size: 1.3rem; margin: 0 0 16px; }
     .contacto__botones { display: flex; flex-wrap: wrap; gap: 10px; }

@@ -70,7 +70,7 @@ const csp = [
     <!-- Fuentes propias (D6): hoja estática con las @font-face + precarga de las
          dos más visibles del primer pintado. -->
     <link rel="preload" href={`${base}/fuentes/inter-latin-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={`${base}/fuentes/space-grotesk-latin-700-normal.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}/fuentes/big-shoulders-display-latin-700-normal.woff2`} as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href={`${base}/fuentes/fuentes.css`} />
     <script is:inline>
       (function () {
@@ -128,6 +128,20 @@ const csp = [
         {nav.map((n) => (
           <a href={n.href} class={`nav__enlace${activo === n.id ? ' activo' : ''}`}>{n.txt}</a>
         ))}
+        <div class="nav-movil__pie">
+          <div class="lang-switch" id="langSwitchMovil" aria-label="Idioma / Language">
+            <button type="button" data-lang="es" title="Español">ES</button>
+            <button type="button" data-lang="en" title="English">EN</button>
+          </div>
+          <div class="nav-movil__social">
+            <a href={CONTACTO.linkedin} rel="noopener noreferrer" target="_blank" aria-label="LinkedIn de Francisco Gutiérrez">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.84-2.05 3.78-2.05 4.04 0 4.79 2.66 4.79 6.12V21h-4v-5.47c0-1.3-.02-2.98-1.82-2.98-1.82 0-2.1 1.42-2.1 2.88V21H9z"/></svg>
+            </a>
+            <a href={CONTACTO.github} rel="noopener noreferrer" target="_blank" aria-label="GitHub de Francisco Gutiérrez">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48l-.01-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.26-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.39.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85l-.01 2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+            </a>
+          </div>
+        </div>
       </nav>
     </header>
 
@@ -152,7 +166,7 @@ const csp = [
     </footer>
 
     <style>
-      .saltar { position: absolute; left: -999px; top: 0; background: var(--indigo-prof); color: #fff; padding: 10px 16px; border-radius: 0 0 8px 0; z-index: 100; }
+      .saltar { position: absolute; left: -999px; top: 0; background: var(--texto); color: var(--bg); padding: 10px 16px; border-radius: 0 0 8px 0; z-index: 100; }
       .saltar:focus { left: 0; }
 
       .cabecera { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--borde); }
@@ -198,9 +212,19 @@ const csp = [
       .nav-movil.abierto { display: flex; }
       .nav-movil .nav__enlace { padding: 11px 13px; }
 
+      .nav-movil__pie { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--borde); }
+      .nav-movil__social { display: flex; gap: 8px; }
+      .nav-movil__social a { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--borde); color: var(--texto-tenue); }
+      .nav-movil__social a:hover { color: var(--texto); border-color: var(--borde-fuerte); }
+      /* El selector ES/EN del menú solo aparece dentro del menú (bug: desaparecía en móvil). */
+      #langSwitchMovil { display: none; }
+
       @media (max-width: 820px) {
         .nav { display: none; }
         .menu-movil { display: flex; }
+        /* En móvil el ES/EN de la cabecera se oculta y vive dentro del menú. */
+        #langSwitch { display: none; }
+        #langSwitchMovil { display: inline-flex; }
       }
 
       .pie { border-top: 1px solid var(--borde); margin-top: 60px; padding-block: 36px; background: var(--bg-2); }
