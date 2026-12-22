@@ -1,0 +1,57 @@
+---
+// Preparación: lo principal es el enlace a la hoja de cálculo; debajo, la lista
+// de máquinas por temas y los labs. Datos en lib/hojas/, copiados de la hoja.
+import { getCollection } from 'astro:content';
+const { sigla, datos, labs, enlace } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const wu = Object.fromEntries((await getCollection('maquinas')).filter((m) => (m.data.estado || 'publicado') === 'publicado').map((m) => [m.data.titulo.toLowerCase(), m.data.slug]));
+const clase = (d) => `dif--${d.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()}`;
+---
+<a class="hoja tarjeta-luz" href={enlace} target="_blank" rel="noopener noreferrer" data-sube>
+  <span class="hoja__txt">
+    <b>Hoja de preparación {sigla}</b>
+    <span>Mi hoja de cálculo completa: máquinas, temas, plazos y labs. Ábrela, hazte una copia y ve marcando.</span>
+    <em>Abrir la hoja <i aria-hidden="true">↗</i></em>
+  </span>
+  <span class="hoja__mini" aria-hidden="true">{[...Array(30)].map((_, i) => <i style={`--n:${i}`} class:list={{ cab: i < 5, ok: i > 4 && i % 5 === 4 }}></i>)}</span>
+</a>
+
+<section class="bloque" data-sube>
+  <h2>Máquinas, por orden</h2>
+  <div class="temas">
+    {datos.map((b, i) => (
+      <details name="temas" open={i === 0}>
+        <summary><span class="num">{i + 1}</span><span class="tit">{b.n}</span><span class="tenue">{b.m.length} {b.m.length === 1 ? 'máquina' : 'máquinas'}</span></summary>
+        <ol>{b.m.map((m) => {
+          const s = wu[m.n.toLowerCase()];
+          return <li>{s ? <a href={`${base}/maquinas/${s}/`}>{m.n}</a> : <b>{m.n}</b>}<span class={`d ${clase(m.d)}`}>{m.d}</span><span class="tenue t">{m.t}</span></li>;
+        })}</ol>
+      </details>
+    ))}
+  </div>
+</section>
+
+<section class="bloque" data-sube>
+  <h2>Labs y Pro Labs</h2>
+  <ul class="labs" data-cascada>{labs.map((l) => <li><span class="tenue">{l.p}</span><h3>{l.n}</h3><p>{l.q}</p><p class="cuando">{l.c}</p></li>)}</ul>
+</section>
+
+<style>
+  .hoja { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); align-items: center; gap: clamp(24px, 5vw, 80px); margin-bottom: clamp(48px, 7vw, 92px); padding: clamp(26px, 4vw, 56px); border-radius: clamp(26px, 3vw, 44px); background: var(--grad); color: var(--btn-primario-tx); overflow: hidden; transition: transform 0.6s var(--rebote), box-shadow 0.4s; }
+  .hoja:hover { text-decoration: none; transform: translateY(-6px); box-shadow: 0 30px 70px -34px var(--plata); }
+  .hoja__txt { display: grid; gap: 14px; justify-items: start; } .hoja__txt b { font: 900 clamp(2.5rem, 5.6vw, 5.2rem)/1.04 var(--display); } .hoja__txt > span { font-size: clamp(1.05rem, 1.5vw, 1.25rem); line-height: 1.45; max-width: 42ch; }
+  .hoja em { margin-top: 8px; padding: 14px 26px; border-radius: 999px; background: var(--bg); color: var(--texto); font-style: normal; font-weight: 600; font-size: 1.08rem; } .hoja em i { display: inline-block; font-style: normal; transition: transform 0.45s var(--rebote); } .hoja:hover em i { transform: translate(4px, -4px); }
+  .hoja__mini { display: grid; grid-template-columns: 1.5fr repeat(4, 1fr); gap: 7px; padding: 16px; border-radius: 22px; background: var(--bg); transform: rotate(4deg) scale(1.04); transition: transform 0.8s var(--rebote); } .hoja:hover .hoja__mini { transform: rotate(1deg) scale(1.08); }
+  .hoja__mini i { height: clamp(18px, 2.4vw, 32px); border-radius: 7px; background: color-mix(in srgb, var(--plata) 22%, transparent); } .hoja__mini .cab { background: color-mix(in srgb, var(--plata) 55%, transparent); }
+  .hoja__mini .ok { animation: marca 7s calc(var(--n) * 0.11s) infinite; } @keyframes marca { 0%, 12% { background: color-mix(in srgb, var(--plata) 22%, transparent); scale: 1; } 17% { scale: 1.2; } 22%, 88% { background: var(--verde); scale: 1; } }
+  .bloque { margin-bottom: clamp(48px, 7vw, 92px); } .bloque h2 { margin: 0 0 26px; font-size: clamp(2.2rem, 4.8vw, 4.4rem); line-height: 0.95; }
+  .temas { display: grid; gap: 12px; }
+  details { border: 1px solid var(--borde); border-radius: 24px; background: var(--panel); overflow: hidden; transition: border-color 0.3s; } details[open], details:hover { border-color: var(--borde-fuerte); }
+  summary { display: flex; align-items: center; gap: 18px; padding: 18px 26px; cursor: pointer; list-style: none; font-size: 0.95rem; } summary::-webkit-details-marker { display: none; }
+  summary::after { content: ""; flex: none; width: 10px; height: 10px; border: solid var(--texto-tenue); border-width: 0 2px 2px 0; rotate: 45deg; margin-top: -5px; transition: rotate 0.45s var(--rebote), margin 0.45s; } details[open] summary::after { rotate: 225deg; margin-top: 5px; }
+  .num { font: 900 2.1rem/1 var(--display); color: var(--plata); min-width: 1ch; } .tit { flex: 1; font-weight: 600; font-size: 1.18rem; line-height: 1.25; }
+  ol, .labs { list-style: none; margin: 0; padding: 0; }
+  ol { padding: 0 26px 14px; } ol li { display: grid; grid-template-columns: minmax(130px, 0.55fr) 80px minmax(0, 2fr); gap: 20px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--borde); line-height: 1.4; } ol a, ol b { font-weight: 600; font-size: 1.04rem; } ol a { color: var(--texto); text-decoration: underline; text-decoration-color: var(--plata); text-underline-offset: 5px; } ol a:hover { color: var(--plata); } .d { font-weight: 500; font-size: 0.92rem; }
+  .labs { display: flex; flex-wrap: wrap; gap: 12px; } .labs li { flex: 1 1 max(30%, 260px); display: flex; flex-direction: column; gap: 10px; padding: 26px; border: 1px solid var(--borde); border-radius: 24px; background: var(--panel); font-size: 0.98rem; } .labs h3 { margin: 0; font-family: var(--sans); font-weight: 600; font-size: 1.3rem; line-height: 1.25; } .labs p { margin: 0; line-height: 1.5; } .cuando { margin-top: auto !important; padding-top: 8px; font-weight: 600; font-size: 0.92rem; color: var(--plata); }
+  @media (max-width: 760px) { .hoja { grid-template-columns: minmax(0, 1fr); } summary { padding: 16px 18px; gap: 14px; } summary .tenue { display: none; } ol { padding: 0 18px 10px; } ol li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; } .t { grid-column: 1 / -1; font-size: 0.94rem; } }
+</style>

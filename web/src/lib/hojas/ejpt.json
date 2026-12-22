@@ -1,38 +1,38 @@
 [
 {"n":"Enumeración y metodología","m":[
-  {"n": "Mirai", "so": "Linux", "t": "Credenciales por defecto (Raspberry Pi / Pi-hole) · sudo", "h": "nmap · ssh"},
-  {"n": "Bank", "so": "Linux", "t": "DNS: zone transfer · subida de PHP · /etc/passwd escribible", "h": "dig · gobuster"},
-  {"n": "Antique", "so": "Linux", "t": "SNMP y Telnet de una impresora · CUPS", "h": "nmap -sU · snmpwalk · telnet"},
-  {"n": "Bashed", "so": "Linux", "t": "Directorios → web shell (phpbash) · sudo -u · cron", "h": "gobuster · dirb"},
-  {"n": "Shocker", "so": "Linux", "t": "Enumerar cgi-bin · Shellshock · sudo perl", "h": "gobuster · nmap · msf"}
+  {"n": "Mirai", "t": "Credenciales por defecto (Raspberry Pi / Pi-hole) · sudo", "d": "Fácil"},
+  {"n": "Bank", "t": "DNS: zone transfer · subida de PHP · /etc/passwd escribible", "d": "Fácil"},
+  {"n": "Antique", "t": "SNMP y Telnet de una impresora · CUPS", "d": "Fácil"},
+  {"n": "Bashed", "t": "Directorios → web shell (phpbash) · sudo -u · cron", "d": "Fácil"},
+  {"n": "Shocker", "t": "Enumerar cgi-bin · Shellshock · sudo perl", "d": "Fácil"}
 ]},
 {"n":"Auditoría de servicios","m":[
-  {"n": "Devel", "so": "Windows", "t": "FTP anónimo + IIS → shell · exploit de kernel", "h": "ftp · msfvenom · msf"},
-  {"n": "Granny", "so": "Windows", "t": "IIS 6 con WebDAV → subida de shell", "h": "davtest · msfvenom"},
-  {"n": "Jerry", "so": "Windows", "t": "Tomcat Manager con credenciales por defecto → WAR", "h": "hydra · msfvenom · msf"},
-  {"n": "Postman", "so": "Linux", "t": "Redis sin autenticación → clave SSH · Webmin", "h": "redis-cli · john"},
-  {"n": "Irked", "so": "Linux", "t": "UnrealIRCd con backdoor · SUID · puertos altos", "h": "nmap -p- · msf"},
-  {"n": "Cap", "so": "Linux", "t": "IDOR · credenciales FTP en un pcap · capabilities", "h": "wireshark · ftp"}
+  {"n": "Devel", "t": "FTP anónimo + IIS → shell · exploit de kernel", "d": "Fácil"},
+  {"n": "Granny", "t": "IIS 6 con WebDAV → subida de shell", "d": "Fácil"},
+  {"n": "Jerry", "t": "Tomcat Manager con credenciales por defecto → WAR", "d": "Fácil"},
+  {"n": "Postman", "t": "Redis sin autenticación → clave SSH · Webmin", "d": "Fácil"},
+  {"n": "Irked", "t": "UnrealIRCd con backdoor · SUID · puertos altos", "d": "Fácil"},
+  {"n": "Cap", "t": "IDOR · credenciales FTP en un pcap · capabilities", "d": "Fácil"}
 ]},
 {"n":"Explotación y escalada","m":[
-  {"n": "Legacy", "so": "Windows", "t": "SMB MS08-067 con Metasploit", "h": "msf · meterpreter"},
-  {"n": "Blue", "so": "Windows", "t": "EternalBlue MS17-010 con Metasploit", "h": "msf · meterpreter"},
-  {"n": "Optimum", "so": "Windows", "t": "HFS 2.3 RCE · escalada en Windows", "h": "msf · local_exploit_suggester"},
-  {"n": "Bounty", "so": "Windows", "t": "Subida de web.config en IIS · JuicyPotato", "h": "gobuster · msf"},
-  {"n": "Knife", "so": "Linux", "t": "Backdoor en PHP 8.1 dev · sudo + GTFOBins", "h": "nmap · curl"},
-  {"n": "Blocky", "so": "Linux", "t": "JAR con credenciales · sudo ALL", "h": "gobuster · decompilador"},
-  {"n": "Traverxec", "so": "Linux", "t": "nostromo RCE · journalctl (pager) · crackeo de clave SSH", "h": "msf · john"},
-  {"n": "Nibbles", "so": "Linux", "t": "Nibbleblog (RCE autenticado) · sudo sobre script editable", "h": "gobuster · msf"}
+  {"n": "Legacy", "t": "SMB MS08-067 con Metasploit", "d": "Fácil"},
+  {"n": "Blue", "t": "EternalBlue MS17-010 con Metasploit", "d": "Fácil"},
+  {"n": "Optimum", "t": "HFS 2.3 RCE · escalada en Windows", "d": "Fácil"},
+  {"n": "Bounty", "t": "Subida de web.config en IIS · JuicyPotato", "d": "Fácil"},
+  {"n": "Knife", "t": "Backdoor en PHP 8.1 dev · sudo + GTFOBins", "d": "Fácil"},
+  {"n": "Blocky", "t": "JAR con credenciales · sudo ALL", "d": "Fácil"},
+  {"n": "Traverxec", "t": "nostromo RCE · journalctl (pager) · crackeo de clave SSH", "d": "Fácil"},
+  {"n": "Nibbles", "t": "Nibbleblog (RCE autenticado) · sudo sobre script editable", "d": "Fácil"}
 ]},
 {"n":"Pivoting","m":[
-  {"n": "Horizontall", "so": "Linux", "t": "Strapi RCE · port forwarding a un servicio interno", "h": "ssh -L · chisel"}
+  {"n": "Horizontall", "t": "Strapi RCE · port forwarding a un servicio interno", "d": "Fácil"}
 ]},
 {"n":"Web","m":[
-  {"n": "Validation", "so": "Linux", "t": "SQL injection (manual y con sqlmap)", "h": "burp · sqlmap"},
-  {"n": "Blunder", "so": "Linux", "t": "Bludit: fuerza bruta de login + CVE", "h": "gobuster · hydra · msf"},
-  {"n": "Curling", "so": "Linux", "t": "Joomla: usuario en la web + RCE por plantilla", "h": "gobuster · joomscan"},
-  {"n": "Backdoor", "so": "Linux", "t": "LFI en un plugin de WordPress", "h": "wpscan · burp"},
-  {"n": "Networked", "so": "Linux", "t": "Subida de archivos (bypass) · inyección en cron", "h": "gobuster · burp"},
-  {"n": "Headless", "so": "Linux", "t": "XSS (cookie de admin) · inyección de comandos", "h": "burp · gobuster"}
+  {"n": "Validation", "t": "SQL injection (manual y con sqlmap)", "d": "Fácil"},
+  {"n": "Blunder", "t": "Bludit: fuerza bruta de login + CVE", "d": "Fácil"},
+  {"n": "Curling", "t": "Joomla: usuario en la web + RCE por plantilla", "d": "Fácil"},
+  {"n": "Backdoor", "t": "LFI en un plugin de WordPress", "d": "Fácil"},
+  {"n": "Networked", "t": "Subida de archivos (bypass) · inyección en cron", "d": "Fácil"},
+  {"n": "Headless", "t": "XSS (cookie de admin) · inyección de comandos", "d": "Fácil"}
 ]}
 ]
