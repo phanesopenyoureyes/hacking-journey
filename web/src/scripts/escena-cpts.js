@@ -1,10 +1,9 @@
 // CPTS: el pentest a una empresa entera. Un edificio con una fase por planta que
-// se abre como un cajón; en la azotea, el informe. Las luces del canto de cada
-// planta son sus máquinas y se ponen verdes cuando el visitante las marca.
+// se abre como un cajón; en la azotea, el informe.
 import { BoxGeometry, CatmullRomCurve3, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DoubleSide, Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, PlaneGeometry, PointLight, RingGeometry, SphereGeometry, TorusGeometry, TubeGeometry, Vector3 } from 'three';
 import { AZUL, VERDE, VIOLETA, caja, crearTaller, filo, lienzo, pieza, placa, rebote, std, suave } from './taller.js';
-import datos from '../lib/hojas/cpts.json';
 
+const FASES = ['Fundamentos y enumeración', 'Contraseñas y servicios', 'Pivoting y Active Directory', 'Web', 'Aplicaciones y escalada', 'Informe y simulacro'];
 const AN = 6.4, FO = 4, AL = 1.5; // ancho, fondo y alto de planta
 
 export function crear(canvas, opts) {
@@ -29,7 +28,7 @@ export function crear(canvas, opts) {
 
   // ---------- Edificio ----------
   const torre = new Group(); torre.position.set(0, 0.12, -1.3); raiz.add(torre);
-  const plantas = datos.map((b, i) => {
+  const plantas = FASES.map((_, i) => {
     const g = new Group(); torre.add(g); const y = i * AL, techo = i === 5;
     if (!techo) { // lo que no se mueve: pared del fondo, cristales y pilares
       caja(g, forja, AN, AL - 0.04, 0.14, 0, AL / 2, -FO / 2 + 0.07, 0.04);
@@ -39,8 +38,7 @@ export function crear(canvas, opts) {
     }
     const cajon = new Group(); g.add(cajon);
     const piso = suelo.clone(); placa(cajon, [piso, forja], AN - 0.02, 0.16, FO, 0.22, 0, 0, 0, 0.03);
-    // Luces: una por máquina de la fase
-    const n = b.m.length, paso = Math.min(0.32, (AN - 0.7) / n), leds = b.m.map((m, k) => { const e = new Mesh(new BoxGeometry(Math.min(0.14, paso * 0.62), 0.075, 0.03), luzDe(0x5a6ba6)); e.position.set((k - (n - 1) / 2) * paso, 0.08, FO / 2 + 0.012); cajon.add(e); return { e, m: m.n, f: -9 }; });
+    const n = 18, leds = [...Array(n)].map((_, k) => { const e = new Mesh(new BoxGeometry(0.17, 0.06, 0.03), luzDe(0x5a6ba6)); e.position.set((k - (n - 1) / 2) * 0.32, 0.08, FO / 2 + 0.012); cajon.add(e); return e; });
     const mundo = new Group(); mundo.position.y = 0.16; cajon.add(mundo); g.userData.i = i; W.pulsables.push(g);
     return { g, cajon, piso, mundo, leds, y, i, a: 0, t0: -9 };
   });
@@ -98,22 +96,19 @@ export function crear(canvas, opts) {
   const luz = new PointLight(0xcfdcff, 0, 9, 1.4); torre.add(luz);
 
   // ---------- Juego ----------
-  const lista = datos.flatMap((b, i) => b.m.map((m) => ({ ...m, i }))), por = Object.fromEntries(lista.map((e) => [e.n, e])), total = lista.length;
-  let hechas = new Set(opts.hechas || []), activa = -1, tocado = false, espera = 2.9, ruleta = null; const gris = new Color(claro ? 0x9fb0e2 : 0x4a5a94), blancoC = new Color(0xffffff);
-  function abrir(i) { if (i >= 0 && i !== activa) plantas[i].t0 = W.t; activa = i; }
-  function bloque(i) { abrir(i); const n = i < 0 ? 0 : datos[i].m.length; decir(i, i < 0 ? '' : `Fase ${i + 1}. ${datos[i].n}: ${n} máquinas.`); }
-  const destello = (n) => { const l = plantas[por[n].i].leds.find((x) => x.m === n); if (l) l.f = W.t; };
-  W.alPulsar((g) => { tocado = true; opts.alBloque?.(g.userData.i); });
+  let activa = -1, tocado = false, espera = 2.9; const gris = new Color(claro ? 0x9fb0e2 : 0x4a5a94), blancoC = new Color(0xffffff);
+  function abrir(i) { if (i !== activa) plantas[i].t0 = W.t; activa = i; }
+  function bloque(i) { abrir(i); decir(i, `Fase ${i + 1}: ${FASES[i]}.`); }
+  W.alPulsar((g) => { tocado = true; bloque(g.userData.i); });
 
   W.empezar((t, dt) => {
     if (!tocado && t > espera) { bloque((activa + 1) % 6); espera = t + 3.8; }
-    if (ruleta && t > ruleta.t) { ruleta.k++; if (ruleta.k > 9) { const e = por[ruleta.n]; abrir(e.i); destello(e.n); decir(e.i, `Te toca ${e.n}: ${e.t}`); ruleta = null; } else { abrir((ruleta.k * 5 + por[ruleta.n].i) % 6); ruleta.t = t + 0.13 + ruleta.k * 0.016; } }
     calle.scale.setScalar(Math.max(0.001, suave((t - 0.3) / 0.8)));
     arboles.forEach((g) => { g.scale.setScalar(Math.max(0.001, g.userData.s * rebote((t - 1.5 - g.userData.i * 0.09) / 0.8))); g.rotation.z = Math.sin(t * 1.1 + g.userData.i) * 0.03; });
     plantas.forEach((p) => {
       const n = 0.5 + p.i * 0.2; p.g.visible = t > n; p.g.position.y = p.y + 6 * (1 - rebote((t - n) / 0.8));
       p.a += ((p.i === activa ? 1 : 0) - p.a) * Math.min(1, dt * 6); p.cajon.position.z = p.i === 5 ? 0 : p.a * 2.35; p.piso.color.copy(pisoA).lerp(pisoB, p.a); p.mundo.scale.setScalar(p.i === 5 ? 1 : 1 + p.a * 0.04);
-      p.leds.forEach((l, k) => { const q = t - l.f, h = hechas.has(l.m); l.e.material.color.lerp(h ? VERDE : p.i === activa ? ((t * 9 | 0) % Math.max(p.leds.length + 6, 12) === k ? blancoC : AZUL) : gris, Math.min(1, dt * 9)); l.e.scale.setScalar(q < 1.6 ? 1 + Math.abs(Math.sin(q * 6)) * 1.1 : 1); });
+      p.leds.forEach((e, k) => e.material.color.lerp(p.i === activa ? ((t * 11 | 0) % 24 === k ? blancoC : AZUL) : gris, Math.min(1, dt * 9)));
     });
     const pa = plantas[Math.max(0, activa)]; luz.position.lerp(new Vector3(0, pa.y + 2, 3.4), Math.min(1, dt * 6)); luz.intensity += ((activa >= 0 ? 9 : 0) - luz.intensity) * Math.min(1, dt * 4);
     // Miniescenas
@@ -126,12 +121,7 @@ export function crear(canvas, opts) {
     const e = (t * 1.05) % 8, ei = Math.min(5, e | 0), ef = ei < 5 ? Math.min(1, (e % 1) * 1.7) : 0; dado.position.x = -2.2 + (ei + (ei < 5 ? ef : 0)) * 0.84; dado.position.y = 0.16 * (ei + 1 + (ei < 5 ? ef : 0)) + 0.2 + Math.sin(ef * Math.PI) * 0.26; dado.rotation.z = -ef * Math.PI / 2; dado.material = ei === 5 ? cRoot : cUser; if (ei === 5) dado.position.y += Math.abs(Math.sin((e - 5) * 4)) * 0.1;
     const bp = bandera.geometry.attributes.position; for (let k = 0; k < bp.count; k++) { const q = 0.55 - bx[k * 3]; bp.array[k * 3 + 2] = Math.sin(t * 4 - q * 5) * 0.09 * q; } bp.needsUpdate = true;
     const r6 = plantas[5].a, v = rebote((t - 2) / 0.8); informe.visible = t > 2; informe.scale.setScalar(Math.max(0.001, v * (0.78 + r6 * 0.32))); informe.position.set(1.25 - r6 * 0.5, 0.95 + r6 * 0.3 + Math.sin(t * 1.5) * 0.06, 0.6 + r6 * 0.7); informe.rotation.z = Math.sin(t * 0.8) * 0.06 - 0.06;
-    escribir(tocado || hechas.size ? Math.floor(hechas.size / total * 10) : activa === 5 ? Math.min(10, Math.floor((t - plantas[5].t0) * 3.6)) : 3);
+    escribir(activa === 5 ? Math.min(10, Math.floor((t - plantas[5].t0) * 3.6)) : 3);
   });
-  return Object.assign(W.api, {
-    bloque(i) { tocado = true; bloque(i); },
-    hechas(l) { const n = new Set(l); l.filter((m) => !hechas.has(m)).forEach(destello); hechas = n; },
-    mira(n) { if (por[n] && !ruleta) { tocado = true; abrir(por[n].i); destello(n); decir(por[n].i, `${n}: ${por[n].t}`); } },
-    ruleta(n) { tocado = true; ruleta = { k: 0, t: W.t, n }; decir(-1, 'Eligiendo…'); },
-  });
+  return Object.assign(W.api, { bloque(i) { tocado = true; bloque(i); } });
 }

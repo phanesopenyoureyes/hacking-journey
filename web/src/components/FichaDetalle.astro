@@ -1,7 +1,7 @@
 ---
 import { etiquetaTecnica, fechaLegible } from '../lib/datos.js';
 import EscenaCert from './EscenaCert.astro';
-const { f, Content, headings = [], rutaBase, etiqueta, escena, bloques, pista } = Astro.props;
+const { f, Content, headings = [], rutaBase, etiqueta, escena, bloques, pista, accion } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const d = f.data;
 const toc = headings.filter((h) => h.depth === 2);
@@ -26,6 +26,7 @@ const fecha = conMes ? fechaLegible(String(d.fecha).slice(0, 7)) : fechaLegible(
           <span class="tenue">{fecha}</span>
         </div>
         {escena && <p class="wu-cab__pista tenue" data-sube style="--d:350ms">{pista}</p>}
+        {accion && <a class="boton boton--primario wu-cab__ir" data-sube style="--d:450ms" href={accion.href} rel="noopener noreferrer" target="_blank">{accion.txt} <span class="flecha" aria-hidden="true">↗</span></a>}
       </div>
       {escena && <EscenaCert tipo={escena} bloques={bloques} />}
     </header>
@@ -44,7 +45,7 @@ const fecha = conMes ? fechaLegible(String(d.fecha).slice(0, 7)) : fechaLegible(
             <ul class="ficha__chips">{d.temas.map((t) => <li class="chip chip--verde">{etiquetaTecnica(t)}</li>)}</ul>
           </div>
         )}
-        {externo && <a class="boton boton--primario ficha__htb" href={externo} rel="noopener noreferrer" target="_blank">{d.repo ? 'Ver repositorio ↗' : 'Más información ↗'}</a>}
+        {externo && !accion && <a class="boton boton--primario ficha__htb" href={externo} rel="noopener noreferrer" target="_blank">{d.repo ? 'Ver repositorio ↗' : 'Más información ↗'}</a>}
       </aside>
       <div class="prosa"><Content /></div>
     </div>
@@ -61,6 +62,7 @@ const fecha = conMes ? fechaLegible(String(d.fecha).slice(0, 7)) : fechaLegible(
   .sigla { text-transform: none; }
   .wu-cab__largo { margin: 10px 0 0; font-weight: 600; font-size: clamp(1.3rem, 2.4vw, 2rem); line-height: 1.2; max-width: 20ch; }
   .wu-cab__pista { margin: 24px 0 0; max-width: 34ch; }
+  .wu-cab__ir { margin-top: 26px; }
   .wu-cab--escena { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); gap: clamp(20px, 3vw, 48px); align-items: center; }
   .wu-cab.wu-cab--escena h1 { font-size: clamp(5rem, 13vw, 13rem); }
   @media (max-width: 900px) { .wu-cab--escena { grid-template-columns: minmax(0, 1fr); } }

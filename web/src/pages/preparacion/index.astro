@@ -12,10 +12,10 @@ const items = (await getCollection('preparacion')).sort((a, b) => cuenta(a.data.
 <Base activo="preparacion" titulo="Preparación de certificaciones" descripcion="Hojas de ruta para preparar el eJPT y la CPTS: máquinas de Hack The Box recomendadas, en orden y con el tema que practicas en cada una.">
   <section class="cab"><div class="contenedor">
     <h1 data-lineas><span class="linea"><span>Preparación</span></span></h1>
-    <p class="tenue" data-sube>Mis hojas de ruta: qué máquinas hacer, en qué orden y qué tema practicas con cada una.</p>
+    <p class="tenue" data-sube>Mis hojas de preparación, con las máquinas en orden, el tema de cada una y los labs que merecen la pena.</p>
   </div></section>
   <section class="contenedor listado">
-    {items.map(({ data: d }) => <TarjetaCert d={d} href={`${base}/preparacion/${d.slug}/`} arte={hojas[d.slug] && `hoja-${d.slug}`} ir="Abrir la hoja">{hojas[d.slug] ? `${cuenta(d.slug)} máquinas en ${hojas[d.slug].length} ${d.slug === 'cpts' ? 'fases' : 'bloques'}` : 'Apuntes'}</TarjetaCert>)}
+    {items.map(({ data: d }) => <TarjetaCert d={d} href={`${base}/preparacion/${d.slug}/`} arte={hojas[d.slug] && `prep-${d.slug}`} ir="Ver la preparación">{hojas[d.slug] ? `${cuenta(d.slug)} máquinas en ${hojas[d.slug].length} ${d.slug === 'cpts' ? 'fases' : 'bloques'}` : 'Apuntes'}</TarjetaCert>)}
   </section>
   <style>
     .cab { padding-block: clamp(40px, 7vw, 84px) 10px; }

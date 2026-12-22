@@ -20,7 +20,7 @@ const enPrep = prep.filter((p) => !certs.some((c) => c.data.slug === p.data.slug
 
   <section class="contenedor listado">
     {certs.map(({ data: d }) => <TarjetaCert d={d} href={`${base}/certificaciones/${d.slug}/`} arte={arte[d.slug]} ir="Ver el título"><span class="ok">Obtenida</span> {fechaLegible(String(d.fecha).slice(0, 7))}</TarjetaCert>)}
-    {enPrep.map(({ data: d }) => <TarjetaCert d={d} href={`${base}/preparacion/${d.slug}/`} arte={`hoja-${d.slug}`} ir="Ver cómo lo preparo" prep>En preparación</TarjetaCert>)}
+    {enPrep.map(({ data: d }) => <TarjetaCert d={d} href={`${base}/preparacion/${d.slug}/`} arte={`prep-${d.slug}`} ir="Ver cómo lo preparo" prep>En preparación</TarjetaCert>)}
   </section>
 
   <style>

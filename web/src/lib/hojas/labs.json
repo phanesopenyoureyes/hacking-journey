@@ -1,0 +1,16 @@
+{
+  "ejpt": [
+    { "n": "Labs del curso Penetration Testing Student", "p": "INE", "q": "Todo el temario guiado y, al final, labs sin guía.", "c": "Durante los bloques 1 a 5" },
+    { "n": "Simulacros tipo examen", "p": "INE", "q": "Varios hosts, como el real: enumerar, explotar, pivotar y tomar notas.", "c": "Al final, a contrarreloj" },
+    { "n": "Wreath", "p": "TryHackMe", "q": "Red de 3 máquinas centrada en pivoting.", "c": "Con el bloque de pivoting" },
+    { "n": "Blue, Ice, Ignite, Startup, RootMe y Skynet", "p": "TryHackMe", "q": "Metasploit, CMS, subida de archivos y escalada.", "c": "Bloques 1 a 3 y web" },
+    { "n": "Starting Point", "p": "Hack The Box", "q": "Máquinas guiadas para coger soltura.", "c": "Antes de empezar" }
+  ],
+  "cpts": [
+    { "n": "Zephyr", "p": "HTB Pro Labs", "q": "Active Directory completo, pivoting y movimiento lateral.", "c": "Justo antes de reservar el examen" },
+    { "n": "Dante", "p": "HTB Pro Labs", "q": "14 máquinas: pivoting, web, escalada en Linux y algo de AD.", "c": "Tras la fase 5, antes de Zephyr" },
+    { "n": "P.O.O.", "p": "HTB Pro Labs", "q": "Una red pequeña para calentar.", "c": "Antes de Zephyr" },
+    { "n": "Chains de VulnLab", "p": "HTB Labs", "q": "Cadenas cortas de 2 o 3 máquinas con AD.", "c": "Mientras haces las fases 3 y 5" },
+    { "n": "Offshore", "p": "HTB Pro Labs", "q": "Red corporativa grande de AD, más de lo que pide la CPTS.", "c": "Opcional, si te falta confianza" }
+  ]
+}

@@ -2,9 +2,10 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import FichaDetalle from '../../components/FichaDetalle.astro';
-import Hoja from '../../components/Hoja.astro';
+import Preparacion from '../../components/Preparacion.astro';
 import ejpt from '../../lib/hojas/ejpt.json';
 import cpts from '../../lib/hojas/cpts.json';
+import labs from '../../lib/hojas/labs.json';
 export async function getStaticPaths() {
   const items = await getCollection('preparacion');
   return items.map((f) => ({ params: { slug: f.data.slug }, props: { f } }));
@@ -16,8 +17,9 @@ const datos = { ejpt, cpts }[slug];
 const cortos = { ejpt: ['Enumeración', 'Servicios', 'Explotación', 'Pivoting', 'Web'], cpts: ['Fundamentos', 'Servicios', 'Directorio Activo', 'Web', 'Escalada', 'Simulacro'] }[slug];
 ---
 <Base activo="preparacion" titulo={f.data.titulo} descripcion={`Preparación ${f.data.titulo}${f.data.entidad ? ' · ' + f.data.entidad : ''}.`}>
-  <FichaDetalle f={f} Content={Content} headings={headings} rutaBase="preparacion" etiqueta="preparación" escena={datos && `hoja-${slug}`} bloques={cortos}
-    pista={slug === 'cpts' ? 'El examen es una empresa entera. Cada planta es una fase: púlsalas para abrirlas.' : 'Cada casilla es una máquina. Pulsa las que ya tengas.'}>
-    {datos && <Hoja tipo={slug} datos={datos} cortos={cortos} enlace={f.data.enlace} />}
+  <FichaDetalle f={f} Content={Content} headings={headings} rutaBase="preparacion" etiqueta="preparación" escena={datos && `prep-${slug}`} bloques={cortos}
+    accion={datos && { href: f.data.enlace, txt: 'Abrir la hoja' }}
+    pista={slug === 'cpts' ? 'El examen es una empresa entera. Cada planta es una fase: púlsalas para abrirlas.' : 'Cinco bloques, en orden, hasta la medalla. Pulsa una isla para ir a ella.'}>
+    {datos && <Preparacion sigla={f.data.titulo.split(' — ')[0]} datos={datos} labs={labs[slug]} enlace={f.data.enlace} />}
   </FichaDetalle>
 </Base>

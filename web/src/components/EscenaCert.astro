@@ -1,13 +1,13 @@
 ---
-// Escena 3D interactiva de una certificación o de una hoja de preparación. Sin WebGL queda una imagen fija y
+// Escena 3D interactiva de una certificación o de una preparación. Sin WebGL queda una imagen fija y
 // los mandos se ocultan.
 const { tipo, bloques = [] } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const destrezas = [['reading', 'Reading'], ['writing', 'Writing'], ['listening', 'Listening'], ['speaking', 'Speaking']];
 const nodos = [['web', 'Web'], ['ftp', 'Ficheros'], ['piv', 'Pivote'], ['bd', 'Base de datos'], ['dom', 'Dominio']];
-const texto = tipo === 'hoja-ejpt'
-  ? 'Ilustración 3D: una hoja de cálculo inclinada; cada casilla es una máquina recomendada para el eJPT.'
-  : tipo === 'hoja-cpts'
+const texto = tipo === 'prep-ejpt'
+  ? 'Ilustración 3D: cinco islas unidas por un camino, una por bloque del eJPT: telescopio, puertas, cohete, túnel y ventana web.'
+  : tipo === 'prep-cpts'
   ? 'Ilustración 3D: el edificio de una empresa con una fase de la CPTS en cada planta: radar, caja fuerte, árbol del dominio, webs, escalera hasta root e informe en la azotea.'
   : tipo === 'cambridge'
   ? 'Ilustración 3D: un libro abierto del que salen una capilla gótica, un puente de piedra y un río con una barca.'
@@ -22,7 +22,7 @@ const texto = tipo === 'hoja-ejpt'
   <figcaption class="sr-only">{texto}</figcaption>
   <div class="mandos">
     {bloques.length > 0
-      ? <><p class="estado-red" role="status"></p><div class="destrezas" role="group" aria-label="Bloques de la hoja">{bloques.map((n, i) => <button type="button" data-bloque={i}>{n}</button>)}<button class="azar" type="button" data-azar>Elige una por mí</button></div></>
+      ? <><p class="estado-red" role="status"></p><div class="destrezas" role="group" aria-label="Bloques de la preparación">{bloques.map((n, i) => <button type="button" data-bloque={i}>{n}</button>)}</div></>
       : tipo === 'cambridge'
       ? <div class="destrezas" role="group" aria-label="Destrezas del examen">{destrezas.map(([id, n]) => <button type="button" data-accion={id}>{n}</button>)}</div>
       : <><p class="estado-red" role="status">Pulsa una máquina para entrar.</p><button class="otra" type="button" data-accion="reiniciar">Empezar de nuevo</button></>}
@@ -46,7 +46,6 @@ const texto = tipo === 'hoja-ejpt'
   .destrezas button, .otra { padding: 11px 20px; border: 1px solid var(--borde-fuerte); border-radius: 999px; background: color-mix(in srgb, var(--panel) 70%, transparent); color: var(--texto); font: 600 0.95rem/1.2 var(--sans); cursor: pointer; transition: transform 0.45s var(--rebote), background 0.3s, border-color 0.3s, color 0.3s; }
   .destrezas button:hover, .otra:hover { transform: translateY(-3px); border-color: var(--plata); }
   .destrezas button.activa { background: var(--plata); border-color: var(--plata); color: var(--btn-primario-tx); }
-  .destrezas .azar { background: var(--grad); border-color: transparent; color: var(--btn-primario-tx); }
   .mandos .estado-red:empty { display: none; }
   .estado-red { margin: 0; font-weight: 500; text-align: center; } .estado-red.mal { color: var(--dif-dificil); }
   .fija .mandos, .fija .nodo { display: none; }
@@ -59,31 +58,24 @@ const texto = tipo === 'hoja-ejpt'
   const alCambiarTema = (f: () => void) => new MutationObserver(f).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
   function fija() { const p = () => { img.src = fig.dataset[tema()]!; img.hidden = false; }; lienzo.remove(); fig.classList.add('fija'); p(); alCambiarTema(p); }
 
-  const emitir = (n: string, detail: any) => document.dispatchEvent(new CustomEvent(n, { detail }));
-  // Hoja de preparación: la escena y la tabla de abajo se hablan por eventos
-  async function arrancarHoja(tipo: string) {
-    const { crear } = tipo === 'cpts' ? await import('../scripts/escena-cpts.js') : await import('../scripts/escena-hoja.js');
+  // Preparación: el edificio de la CPTS o la ruta del eJPT, con un botón por bloque
+  async function arrancarPrep(tipo: string) {
+    const { crear } = tipo === 'cpts' ? await import('../scripts/escena-cpts.js') : await import('../scripts/escena-ruta.js');
     await Promise.race([Promise.all(['500 40px "JetBrains Mono"', '900 40px "Big Shoulders Display"', '600 40px "Instrument Sans"'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1500))]);
-    const estado = fig.querySelector('.estado-red')!; let hechas: string[] = [];
-    try { hechas = JSON.parse(localStorage.getItem('hoja-' + tipo) || '[]'); } catch (e) {}
+    const estado = fig.querySelector('.estado-red')!;
     const alCambiar = (i: number, txt: string) => { estado.textContent = txt; fig.querySelectorAll<HTMLElement>('[data-bloque]').forEach((b) => b.classList.toggle('activa', +b.dataset.bloque! === i)); };
-    const nueva = () => crear(lienzo, { tema: tema(), hechas, alCambiar, alPulsar: (m: string) => emitir('hoja:pulsa', m), alBloque: (i: number) => emitir('hoja:bloque', i), ligera: matchMedia('(pointer: coarse), (max-width: 760px)').matches });
+    const nueva = () => crear(lienzo, { tema: tema(), alCambiar, ligera: matchMedia('(pointer: coarse), (max-width: 760px)').matches });
     let escena = nueva(), visible = true;
     const poner = () => escena.mover(visible && !document.hidden);
     document.addEventListener('visibilitychange', poner);
     new IntersectionObserver((e) => { visible = e[0].isIntersecting; poner(); }).observe(fig);
-    const oye = (n: string, f: (d: any) => void) => document.addEventListener(n, (e) => f((e as CustomEvent).detail));
-    oye('hoja:bloque', (i) => escena.bloque(i)); oye('hoja:hechas', (l) => { hechas = l; escena.hechas(l); }); oye('hoja:mira', (m) => escena.mira(m)); oye('hoja:ruleta', (m) => escena.ruleta(m)); oye('hoja:texto', (t) => { estado.textContent = t; });
+    fig.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-bloque]'); if (b) escena.bloque(+b.dataset.bloque!); });
     alCambiarTema(() => { escena.destruir(); escena = nueva(); escena.fotograma(2.4); poner(); });
     fig.classList.add('lista'); poner();
   }
-  fig.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-bloque], [data-azar]'); if (!b) return;
-    if (b.dataset.bloque) emitir('hoja:bloque', +b.dataset.bloque); else emitir('hoja:azar', null);
-  });
 
   async function arrancar() {
-    if (fig.dataset.escena!.startsWith('hoja-')) return arrancarHoja(fig.dataset.escena!.slice(5));
+    if (fig.dataset.escena!.startsWith('prep-')) return arrancarPrep(fig.dataset.escena!.slice(5));
     const esCam = fig.dataset.escena === 'cambridge';
     const { crear } = esCam ? await import('../scripts/escena-cambridge.js') : await import('../scripts/escena-ejpt.js');
     await Promise.race([Promise.all(['500 40px "JetBrains Mono"', '900 40px "Big Shoulders Display"', '600 40px "Instrument Sans"'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1500))]);
