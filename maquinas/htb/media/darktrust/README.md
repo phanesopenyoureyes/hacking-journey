@@ -63,7 +63,7 @@ Buscando por ahí aparece la candidata más reciente y crítica: **NemesIIS (CVE
 **inyección de código previa a la autenticación** en la compilación dinámica de ASP.NET que
 permite **RCE**:
 
-![Investigación del CVE NemesIIS](capturas/darktrust-05-cve-nemesiis.png)
+> Detalle oficial del CVE en la guía de seguridad de Microsoft (MSRC): [CVE-2026-142748](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748).
 
 ## Acceso inicial — NemesIIS (RCE)
 

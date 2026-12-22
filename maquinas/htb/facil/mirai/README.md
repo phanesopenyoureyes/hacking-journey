@@ -54,7 +54,7 @@ Así que fuzzeamos directorios **usando el método POST** con `ffuf`, y aparece 
 
 ![Versión de Pi-hole](capturas/mirai-06-pihole-version.png)
 
-![Panel de administración de Pi-hole](capturas/mirai-07-pihole-admin.png)
+> La contraseña por defecto del usuario `pi` de Raspberry Pi OS está documentada por la Raspberry Pi Foundation: [Configuration — Users](https://www.raspberrypi.com/documentation/computers/configuration.html).
 
 ## Explotación — Acceso inicial (`pi`)
 
