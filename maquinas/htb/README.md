@@ -60,6 +60,7 @@ La tabla se genera sola con `python scripts/generar-indice.py`. No la edites a m
 
 | Máquina | SO | Fecha | Técnicas |
 | --- | --- | --- | --- |
+| [Zipping](media/zipping/) | Linux | 2026-12-22 | `enumeracion-web`, `lectura-de-ficheros`, `inyeccion-sql`, `bypass-de-filtro`, `into-outfile`, `lfi`, `rce`, `library-hijacking` |
 | [Union](media/union/) | Linux | 2026-12-19 | `enumeracion-web`, `inyeccion-sql`, `lectura-de-ficheros`, `credenciales-en-fichero`, `reutilizacion-de-credenciales`, `cve`, `pkexec` |
 | [DarkTrust](media/darktrust/) | Windows | 2026-12-12 | `iis`, `cve`, `credenciales-winscp`, `dll-hijacking`, `seimpersonate`, `godpotato` |
 | [Certified](media/certified/) | Windows | 2026-12-08 | `active-directory`, `bloodhound`, `writeowner`, `genericwrite`, `kerberoasting`, `shadow-credentials`, `adcs-esc9` |
