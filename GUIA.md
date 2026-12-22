@@ -1,7 +1,7 @@
-# Guía para publicar (sin Claude)
+# Guía para publicar
 
 Esta guía explica cómo añadir una **máquina**, una **certificación** o una
-**herramienta** y que aparezca sola en la web. No hace falta Claude ni saber mucho:
+**herramienta** y que aparezca sola en la web. No hace falta saber mucho:
 la web se actualiza sola cada vez que subes algo a GitHub.
 
 ## La regla de oro

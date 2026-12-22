@@ -8,7 +8,7 @@ const temas = (d.temas || []).slice(0, 3);
 ---
 <a class="ficha-card reveal" href={`${base}/${rutaBase}/${d.slug}/`}>
   <div class="ficha-card__top">
-    <h3>{d.titulo}</h3>
+    <h2>{d.titulo}</h2>
     {badge && <span class={`estado estado--${badge.tipo}`}>{badge.texto}</span>}
   </div>
   {sub && <p class="ficha-card__sub tenue">{sub}</p>}
@@ -18,17 +18,19 @@ const temas = (d.temas || []).slice(0, 3);
       {(d.temas || []).length > 3 && <li class="chip tenue">+{d.temas.length - 3}</li>}
     </ul>
   )}
-  <p class="ficha-card__fecha mono tenue">{fechaLegible(d.fecha)}</p>
+  <p class="ficha-card__fecha"><span class="tenue">{fechaLegible(d.fecha)}</span><b aria-hidden="true">→</b></p>
 </a>
 <style>
-  .ficha-card { display: flex; flex-direction: column; gap: 13px; padding: 20px; background-color: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); transition: transform 0.18s, border-color 0.2s, box-shadow 0.2s; }
-  .ficha-card:hover { transform: translateY(-4px); text-decoration: none; border-color: var(--borde-fuerte); box-shadow: var(--sombra); }
+  .ficha-card { display: flex; flex-direction: column; gap: 16px; padding: clamp(24px, 3vw, 38px); background-color: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); transition: transform 0.18s, border-color 0.2s, box-shadow 0.2s; }
+  .ficha-card:hover { transform: translateY(-6px); text-decoration: none; border-color: var(--borde-fuerte); box-shadow: var(--sombra); }
   .ficha-card__top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
-  .ficha-card__top h3 { margin: 0; font-size: 1.5rem; color: var(--texto); }
+  .ficha-card__top h2 { margin: 0; font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1; color: var(--texto); }
   .ficha-card__sub { font-size: 0.85rem; margin: -4px 0 0; }
   .estado { border-radius: 999px; flex-shrink: 0; font-family: var(--mono); font-size: 0.72rem; padding: 3px 10px; font-weight: 600; white-space: nowrap; }
   .estado--obtenida { color: var(--bg); background: var(--plata); }
   .estado--preparacion { color: var(--violeta-claro); border: 1px solid color-mix(in srgb, var(--violeta) 45%, transparent); background: color-mix(in srgb, var(--violeta) 12%, transparent); }
   .ficha-card__temas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .ficha-card__fecha { font-size: 0.76rem; margin: auto 0 0; }
+  .ficha-card__fecha { display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem; margin: auto 0 0; }
+  .ficha-card__fecha b { font-size: 1.5rem; color: var(--plata); transition: transform 0.45s var(--rebote); }
+  .ficha-card:hover .ficha-card__fecha b { transform: translateX(8px); }
 </style>

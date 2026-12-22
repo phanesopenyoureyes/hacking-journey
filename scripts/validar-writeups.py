@@ -25,7 +25,7 @@ TIPOS = {
     "certificacion": (
         "certificaciones/*/README.md",
         ["titulo", "fecha", "entidad", "estado", "temas"],
-        ["resumen", "que aprendi"],
+        ["resumen", ("que aprendi", "destrezas")],
     ),
     "herramienta": (
         "herramientas/*/README.md",

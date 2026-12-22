@@ -6,8 +6,7 @@ const items = (await getCollection('preparacion')).sort((a, b) => String(b.data.
 ---
 <Base activo="preparacion" titulo="Preparación de certificaciones" descripcion="Apuntes propios y preparación de certificaciones de ciberseguridad de Francisco Gutiérrez García.">
   <section class="cab"><div class="contenedor">
-    <p class="eyebrow">// preparacion</p>
-    <h1>Preparación</h1>
+    <h1 data-lineas><span class="linea"><span>Preparación</span></span></h1>
     <p class="tenue">Apuntes y rutas de estudio propias para certificaciones.</p>
   </div></section>
   <section class="contenedor listado">
@@ -17,10 +16,9 @@ const items = (await getCollection('preparacion')).sort((a, b) => String(b.data.
   </section>
   <style>
     .cab { padding-block: clamp(40px, 7vw, 72px) 6px; }
-    .cab h1 { font-size: clamp(3.4rem, 9vw, 7.5rem); margin: 10px 0 6px; }
+    .cab h1 { font-size: clamp(3.4rem, 12vw, 12rem); margin: 0 0 14px; }
+    .cab p { font-size: 1.12rem; max-width: 46ch; }
     .listado { padding-block: 28px 60px; }
-    .rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    @media (max-width: 920px) { .rejilla { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 580px) { .rejilla { grid-template-columns: 1fr; } }
+    .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px; }
   </style>
 </Base>

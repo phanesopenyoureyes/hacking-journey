@@ -142,7 +142,7 @@ h1, .gigante { font-weight: 900; text-transform: uppercase; line-height: 0.88; l
 .boton:hover .flecha { transform: translateX(6px); }
 
 /* Luz que sigue al ratón dentro de las tarjetas (motion.js da --mx y --my) */
-.panel, .tarjeta, .fase, .ficha-card, .ficha { background-image: radial-gradient(260px circle at var(--mx, -400px) var(--my, -400px), color-mix(in srgb, var(--plata) 22%, transparent), transparent 70%); }
+.panel, .tarjeta, .fase, .ficha-card, .ficha, .tarjeta-luz { background-image: radial-gradient(260px circle at var(--mx, -400px) var(--my, -400px), color-mix(in srgb, var(--plata) 22%, transparent), transparent 70%); }
 
 /* Chips */
 .chip {

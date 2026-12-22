@@ -29,12 +29,6 @@ de cada paso —no solo el comando— y cierro con una nota de mitigación que d
 habría evitado el fallo. Es a la vez mi cuaderno de aprendizaje y una muestra de cómo trabajo
 y documento.
 
-> [!NOTE]
-> **Cómo están escritos estos writeups.** Las máquinas las he hecho enteras y los writeups
-> los he redactado yo. **Claude Code** me ayuda a **afinarlos** para que sean legibles y
-> didácticos, y **añade las notas de mitigación** del final de cada máquina, que son parte
-> importante del writeup y se mantienen.
-
 > **Estado actual:** preparando **CPTS** (objetivo 2027) y, después, **OSCP**.
 
 > [!TIP]

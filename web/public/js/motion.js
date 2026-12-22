@@ -82,11 +82,11 @@
   // Luz bajo el ratón en las tarjetas e inclinación de las ventanas
   if (matchMedia('(hover: hover)').matches) doc.addEventListener('pointermove', function (e) {
     if (!e.target.closest) return;
-    var c = e.target.closest('.panel, .tarjeta, .fase, .ficha-card, .ficha'), v = e.target.closest('.ventana'), r;
+    var c = e.target.closest('.panel, .tarjeta, .fase, .ficha-card, .ficha, .tarjeta-luz'), v = e.target.closest('.ventana'), r;
     if (c) { r = c.getBoundingClientRect(); c.style.setProperty('--mx', e.clientX - r.left + 'px'); c.style.setProperty('--my', e.clientY - r.top + 'px'); }
     if (v && !suave && !quieto()) { r = v.getBoundingClientRect(); v.style.setProperty('--rx', ((e.clientX - r.left) / r.width - 0.5) * 9 + 'deg'); v.style.setProperty('--ry', (0.5 - (e.clientY - r.top) / r.height) * 7 + 'deg'); }
   }, { passive: true });
-  lista('.panel, .tarjeta, .fase, .ficha-card, .ficha, .ventana').forEach(function (el) { el.addEventListener('pointerleave', function () { ['--mx', '--my', '--rx', '--ry'].forEach(function (p) { el.style.removeProperty(p); }); }); });
+  lista('.panel, .tarjeta, .fase, .ficha-card, .ficha, .tarjeta-luz, .ventana').forEach(function (el) { el.addEventListener('pointerleave', function () { ['--mx', '--my', '--rx', '--ry'].forEach(function (p) { el.style.removeProperty(p); }); }); });
 
   // Cintas: una hacia cada lado, y aceleran con el scroll
   var tiras = lista('.cinta__tira').map(function (el, i) { return { el: el, x: 0, dir: i % 2 ? 1 : -1 }; });

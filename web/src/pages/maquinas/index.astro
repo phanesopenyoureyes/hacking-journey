@@ -25,8 +25,7 @@ maquinas.forEach((m) => (m.data.tecnicas || []).forEach((t) => { tecLabels[t] = 
 <Base activo="maquinas" titulo="Máquinas" descripcion="Writeups de máquinas retiradas de Hack The Box resueltas por Francisco Gutiérrez, filtrables por dificultad, sistema operativo y técnica.">
   <section class="cab">
     <div class="contenedor">
-      <p class="eyebrow">// maquinas</p>
-      <h1>Máquinas</h1>
+      <h1 data-lineas><span class="linea"><span>Máquinas</span></span></h1>
       <p class="tenue cab__desc"><b id="conteo" class="mono">{nPublicadas}</b> writeups publicados{nOtras > 0 && <> · <span class="mono">{nOtras}</span> en curso o pendientes de retirada</>}. Filtra por dificultad, sistema o busca por nombre.</p>
 
       <div class="filtros" id="filtros">
@@ -58,7 +57,7 @@ maquinas.forEach((m) => (m.data.tecnicas || []).forEach((t) => { tecLabels[t] = 
 
   <style>
     .cab { padding-block: clamp(40px, 7vw, 72px) 10px; }
-    .cab h1 { font-size: clamp(3.4rem, 9vw, 7.5rem); margin: 10px 0 6px; }
+    .cab h1 { font-size: clamp(3.4rem, 12vw, 12rem); margin: 0 0 14px; }
     .cab__desc { margin: 0 0 28px; }
     .cab__desc b { color: var(--indigo); }
 
