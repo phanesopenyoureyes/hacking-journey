@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const total = (await getCollection('maquinas')).filter((m) => (m.data.estado || 'publicado') === 'publicado').length;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const contacto = [
   { txt: 'LinkedIn', url: 'https://www.linkedin.com/in/francisco-gutierrez-garcia', primario: true },
@@ -10,76 +12,50 @@ const contacto = [
 ---
 <Base activo="sobre-mi" titulo="Sobre mí" descripcion="Francisco Gutiérrez García (ph4n3s): seguridad ofensiva, estudiante de ASIR y eJPT. Writeups propios de Hack The Box.">
   <section class="cab"><div class="contenedor">
-    <p class="eyebrow">// whoami</p>
-    <h1>Sobre mí</h1>
+    <h1 data-lineas><span class="linea"><span>Sobre mí</span></span></h1>
   </div></section>
 
   <section class="contenedor cuerpo">
-    <div class="perfil panel reveal">
-      <span class="perfil__avatar mono" aria-hidden="true">FG</span>
-      <div>
-        <strong class="perfil__nombre">Francisco Gutiérrez García</strong>
-        <p class="perfil__linea">Seguridad ofensiva · alias <strong>ph4n3s</strong> en Hack The Box.</p>
-        <p class="perfil__linea tenue">Estudiante de <strong>ASIR</strong> · <strong>eJPT</strong> · inglés <strong>C1 (Cambridge)</strong>.</p>
+    <aside class="lado" data-sube>
+      <div class="ficha yo">
+        <span class="yo__avatar" aria-hidden="true">FG</span>
+        <strong>Francisco Gutiérrez García</strong>
+        <p>Seguridad ofensiva · alias <b>ph4n3s</b> en Hack The Box. Estudiante de ASIR.</p>
+        <div class="yo__enlaces">
+          {contacto.map((c) => <a href={c.url} rel="noopener noreferrer" target="_blank">{c.txt} <span aria-hidden="true">↗</span></a>)}
+        </div>
       </div>
-    </div>
+    </aside>
 
-    <div class="prosa reveal">
-      <p>
-        Este sitio reúne mis writeups de máquinas <strong>retiradas</strong> de Hack The Box y mi
-        preparación de certificaciones. En cada máquina explico el <em>porqué</em> de cada paso
-        —no solo el comando— y cierro con la nota de mitigación que habría evitado el fallo:
-        documento criterio y método, no solo el resultado.
-      </p>
-      <p>
-        Cada writeup sigue la misma estructura —reconocimiento, enumeración, explotación, escalada
-        y mitigación— y pasa un validador automático antes de publicarse.
-      </p>
+    <div class="texto">
+      <p class="grande" data-sube>Este sitio reúne mis writeups de máquinas retiradas de Hack The Box y mi preparación de certificaciones.</p>
+      <p data-sube>En cada máquina explico el <em>porqué</em> de cada paso, no solo el comando, y cierro con la nota de mitigación que habría evitado el fallo: documento criterio y método, no solo el resultado.</p>
+      <p data-sube>Todos siguen la misma estructura (reconocimiento, enumeración, explotación, escalada y mitigación) y pasan un validador automático antes de publicarse.</p>
 
-      <blockquote class="nota nota--info">
-        <strong>Qué es mío y en qué me ayuda la IA.</strong>{' '}
-        <strong>Las máquinas las resuelvo yo.</strong> El método, los atascos reales y las decisiones
-        técnicas son míos. Uso <strong>Claude Code</strong> para redactar y ordenar los writeups a
-        partir de <strong>mis notas y mis capturas</strong>, para afinar las notas de mitigación del
-        final de cada máquina y para construir esta web. Si ves un fragmento en primera persona
-        contando un atasco o un error, ese soy yo.
-      </blockquote>
-    </div>
-
-    <div class="contacto reveal">
-      <h2 class="contacto__tit">Contacto</h2>
-      <div class="contacto__botones">
-        {contacto.map((c) => (
-          <a class={`boton ${c.primario ? 'boton--primario' : 'boton--violeta'}`} href={c.url} rel="noopener noreferrer" target="_blank">{c.txt} ↗</a>
-        ))}
+      <div class="hitos" data-cascada>
+        <a class="ficha hito" data-sube href={`${base}/maquinas/`}><b>{total}</b><span>máquinas documentadas</span></a>
+        <a class="ficha hito" data-sube href={`${base}/certificaciones/ejpt/`}><b>eJPT</b><span>INE Security, 2026</span></a>
+        <a class="ficha hito" data-sube href={`${base}/certificaciones/c1-cambridge/`}><b>C1</b><span>inglés de Cambridge, 2025</span></a>
       </div>
-    </div>
 
-    <div class="prosa reveal">
-      <blockquote class="nota nota--aviso">
-        <strong>Fines educativos.</strong>{' '}
-        Todo el contenido tiene fines exclusivamente educativos. Solo documento máquinas{' '}
-        <strong>retiradas</strong> de Hack The Box, resueltas en entornos de laboratorio autorizados.
-      </blockquote>
+      <p class="aviso" data-sube><strong>Fines educativos.</strong> Solo documento máquinas retiradas de Hack The Box, resueltas en entornos de laboratorio autorizados.</p>
     </div>
   </section>
 
   <style>
-    .cab { padding-block: clamp(40px, 7vw, 72px) 6px; }
-    .cab h1 { font-size: clamp(3.4rem, 9vw, 7.5rem); margin: 10px 0 0; }
-    .cuerpo { padding-block: 28px 60px; display: grid; gap: 30px; max-width: 760px; }
-
-    .perfil { display: flex; gap: 20px; align-items: center; padding: 24px; }
-    .perfil__avatar { display: grid; place-items: center; width: 70px; height: 70px; border-radius: var(--radio); background: var(--btn-primario-bg); color: var(--bg); font-family: var(--display); font-size: 1.6rem; font-weight: 700; flex-shrink: 0; }
-    .perfil__nombre { font-size: 1.3rem; font-family: var(--display); }
-    .perfil__linea { margin: 6px 0 0; font-size: 0.95rem; }
-
-    .nota { border-radius: var(--radio-sm); padding: 4px 20px; margin: 0 0 1.3em; }
-    .nota strong:first-child { color: var(--texto); }
-    .nota--info { border-left: 3px solid var(--violeta); background: color-mix(in srgb, var(--violeta) 9%, transparent); }
-    .nota--aviso { border-left: 3px solid var(--texto-tenue); background: color-mix(in srgb, var(--texto-tenue) 9%, transparent); }
-
-    .contacto__tit { font-size: 1.3rem; margin: 0 0 16px; }
-    .contacto__botones { display: flex; flex-wrap: wrap; gap: 10px; }
+    .cab { padding-block: clamp(40px, 7vw, 84px) 10px; }
+    .cab h1 { font-size: clamp(3.6rem, 14vw, 14rem); margin: 0; }
+    .cuerpo { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(28px, 6vw, 96px); align-items: start; padding-block: 36px 90px; }
+    .lado { position: sticky; top: 108px; }
+    .yo { padding: 28px; border: 1px solid var(--borde); border-radius: var(--radio); background-color: var(--panel); }
+    .yo strong { display: block; font-size: 1.2rem; } .yo p { margin: 8px 0 20px; color: var(--texto-tenue); } .yo p b { color: var(--texto); }
+    .yo__avatar { display: grid; place-items: center; width: 92px; height: 92px; margin-bottom: 20px; border-radius: 28px; background: var(--grad); background-size: 200% 100%; color: var(--btn-primario-tx); font-family: var(--display); font-weight: 900; font-size: 2.6rem; animation: ondea 5s ease-in-out infinite alternate; }
+    .yo__enlaces { display: grid; } .yo__enlaces a { display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--borde); font-weight: 600; transition: padding 0.4s var(--salida), color 0.25s; } .yo__enlaces a:hover { padding-left: 8px; color: var(--plata); text-decoration: none; }
+    .texto p { margin: 0 0 1.2em; font-size: 1.14rem; line-height: 1.65; max-width: 62ch; } .texto .grande { font-family: var(--display); font-weight: 800; font-size: clamp(2.2rem, 4.6vw, 4.2rem); line-height: 1.04; max-width: 20ch; }
+    .hitos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; margin: 40px 0; }
+    .hito { padding: 24px; border: 1px solid var(--borde); border-radius: var(--radio); background-color: var(--panel); } .hito:hover { text-decoration: none; border-color: var(--plata); }
+    .hito b { display: block; font-family: var(--display); font-weight: 900; font-size: 4.4rem; line-height: 0.9; } .hito span { color: var(--texto-tenue); }
+    .texto .aviso { font-size: 0.98rem; color: var(--texto-tenue); } .aviso strong { color: var(--texto); }
+    @media (max-width: 860px) { .cuerpo { grid-template-columns: minmax(0, 1fr); } .lado { position: static; order: 2; } }
   </style>
 </Base>

@@ -36,6 +36,12 @@
   var tecLabels = {};
   try { tecLabels = JSON.parse(document.getElementById('tec-labels').textContent || '{}'); } catch (e) {}
 
+  // Prefiltro por ?dif= o ?so= (atajos de la portada): pulsa la píldora que toca
+  ['dif', 'so'].forEach(function (f) {
+    var v = new URLSearchParams(location.search).get(f);
+    if (v) document.querySelectorAll('.pildora[data-filtro="' + f + '"]').forEach(function (b) { if (b.dataset.valor === v) b.click(); });
+  });
+
   // Prefiltro por ?tec= (slug) o ?q= (texto). Si es un slug conocido, muestra su etiqueta bonita.
   var params = new URLSearchParams(location.search);
   var tec = params.get('tec');

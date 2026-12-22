@@ -8,7 +8,9 @@ export async function getStaticPaths() {
 }
 const { f } = Astro.props;
 const { Content, headings } = await render(f);
+const escena = { ejpt: 'ejpt', 'c1-cambridge': 'cambridge' }[f.data.slug];
 ---
 <Base activo="certificaciones" titulo={f.data.titulo} descripcion={`Certificación ${f.data.titulo}${f.data.entidad ? ' · ' + f.data.entidad : ''}.`}>
-  <FichaDetalle f={f} Content={Content} headings={headings} rutaBase="certificaciones" etiqueta="certificaciones" />
+  <FichaDetalle f={f} Content={Content} headings={headings} rutaBase="certificaciones" etiqueta="certificaciones" escena={escena}
+    pista={escena === 'cambridge' ? 'Toca el libro, la capilla, la barca o la pluma.' : 'Entra en las cinco máquinas. A dos solo se llega pivotando.'} />
 </Base>

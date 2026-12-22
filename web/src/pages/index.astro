@@ -1,11 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Donut from '../components/Donut.astro';
-import Barras from '../components/Barras.astro';
 import TarjetaMaquina from '../components/TarjetaMaquina.astro';
 import EscenaHero from '../components/EscenaHero.astro';
-import { DIFICULTADES, labelDif, labelSo, etiquetaTecnica, PERFIL, CONTACTO, siglaCert, fechaLegible } from '../lib/datos.js';
+import { DIFICULTADES, labelDif, labelSo, etiquetaTecnica, PERFIL, CONTACTO, siglaCert, fechaLegible, minutos } from '../lib/datos.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -25,35 +23,21 @@ const porDif = DIFICULTADES.map((d) => ({
   dificultad: d,
   valor: maquinas.filter((m) => m.data.dificultad === d).length,
 }));
-const colorDif = { facil: 'var(--dif-facil)', media: 'var(--dif-media)', dificil: 'var(--dif-dificil)', insane: 'var(--dif-insane)' };
-const segDif = porDif.filter((x) => x.valor > 0).map((x) => ({ label: labelDif(x.dificultad), valor: x.valor, color: colorDif[x.dificultad] }));
+
 
 const soCont = {};
 maquinas.forEach((m) => { const s = m.data.so || 'otro'; soCont[s] = (soCont[s] || 0) + 1; });
-// Linux y Windows en dos grises claramente distintos (escala de plata).
-const segSo = Object.entries(soCont).sort((a, b) => b[1] - a[1]).map(([s, v], i) => ({
-  label: labelSo(s), valor: v, color: s === 'linux' ? 'var(--plata)' : s === 'windows' ? 'var(--texto-debil)' : 'var(--borde-fuerte)',
-}));
 
 const tecCont = {};
 maquinas.forEach((m) => (m.data.tecnicas || []).forEach((t) => { tecCont[t] = (tecCont[t] || 0) + 1; }));
-const totalTecnicas = Object.keys(tecCont).length;
-const topTec = Object.entries(tecCont).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t, v]) => ({
+const tecnicas = Object.entries(tecCont).sort((a, b) => b[1] - a[1]).map(([t, v]) => ({
   label: etiquetaTecnica(t), valor: v, href: `${base}/maquinas/?tec=${t}`,
 }));
+const sistemas = Object.entries(soCont).sort((a, b) => b[1] - a[1]);
 
 const herrCont = {};
 maquinas.forEach((m) => (m.data.herramientas || []).forEach((h) => { herrCont[h] = (herrCont[h] || 0) + 1; }));
 const topHerr = Object.entries(herrCont).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([h, v]) => ({ label: h, valor: v }));
-
-// Matriz dificultad × SO (heatmap)
-const sosMatriz = Object.keys(soCont).sort((a, b) => soCont[b] - soCont[a]);
-const difsMatriz = DIFICULTADES.filter((d) => porDif.find((x) => x.dificultad === d)?.valor);
-const matriz = difsMatriz.map((d) => ({
-  dificultad: d,
-  celdas: sosMatriz.map((s) => maquinas.filter((m) => m.data.dificultad === d && (m.data.so || 'otro') === s).length),
-}));
-const maxCelda = Math.max(1, ...matriz.flatMap((f) => f.celdas));
 
 // Portada: las 3 últimas a lo grande y las 4 siguientes en tarjeta.
 // El resumen y la captura salen del propio writeup.
@@ -62,37 +46,31 @@ const proyectos = maquinas.slice(0, 3).map((m) => {
   const parrafo = limpiar((m.body.split(/^## Resumen\s*$/m)[1] || '').trim().split(/\n\s*\n/)[0] || '');
   const frases = parrafo.match(/.+?[.;…](?=\s|$)/g) || [parrafo];
   let resumen = '';
-  for (const f of frases) { if (resumen && (resumen + f).length > 260) break; resumen += f; }
+  for (const f of frases) { if (resumen && resumen.length > 110 && (resumen + f).length > 300) break; resumen += f; }
   resumen = resumen.trim().replace(/;$/, '.');
+  // Frase literal de "Lo que me costó": la que habla del atasco; si no, la primera
+  const costo = limpiar((m.body.split(/^## Lo que me cost[^\n]*$/m)[1] || '').split(/^## /m)[0]).match(/.+?[.](?=\s|$)/g) || [];
+  const cabe = costo.map((f) => f.trim()).filter((f) => f.length > 50 && f.length < 320);
+  const cita = cabe.find((f) => /dolor de cabeza|más me cost/i.test(f) && !/^La segunda/.test(f)) || cabe.find((f) => /cost|atasc|buen rato/i.test(f)) || cabe[0];
   const imgs = [...m.body.matchAll(/<img src="([^"]+)" alt="([^"]*)"(?! class="icono")/g)].map(([, src, alt]) => ({ src, alt }));
   const img = imgs.find((i) => /web principal/i.test(i.alt)) || imgs.find((i) => /-web\.(png|webp)$/.test(i.src)) || imgs[0];
-  return { m, d: m.data, resumen, img };
+  return { m, d: m.data, resumen, img, cita, min: minutos(m.body) };
 });
 const siguientes = maquinas.slice(3, 7);
 
 // Fases que sigue cada writeup
 const fases = [
-  { t: 'Reconocimiento', q: '¿Qué hay abierto?', id: 'rec' },
-  { t: 'Enumeración', q: '¿Qué esconde?', id: 'enu' },
-  { t: 'Explotación', q: '¿Por dónde se entra?', id: 'exp' },
-  { t: 'Escalada', q: '¿Cómo se llega a root?', id: 'esc' },
-  { t: 'Mitigación', q: '¿Cómo se habría evitado?', id: 'mit' },
+  { t: 'Reconocimiento', id: 'rec' },
+  { t: 'Enumeración', id: 'enu' },
+  { t: 'Explotación', id: 'exp' },
+  { t: 'Escalada', id: 'esc' },
+  { t: 'Mitigación', id: 'mit' },
 ];
-const palabras = [...topTec.map((t) => t.label), ...topHerr.map((h) => h.label)];
 
 // Credenciales (A1): salen del contenido, nunca hardcodeadas.
-const linux = soCont.linux || 0;
-const windows = soCont.windows || 0;
 // Certificación obtenida (situacion) y en preparación (preparacion sin cert obtenida).
-const obtenida = certs.find((c) => c.data.situacion === 'obtenida') || certs[0];
+const obtenida = certs.find((c) => c.data.situacion === 'obtenida' && !(c.data.temas || []).includes('idiomas'));
 const enPrep = preparacion.find((p) => !certs.some((c) => c.data.slug === p.data.slug));
-
-// Contadores animados (A2): bajan a la sección de métricas, sin "fichas de apoyo".
-const contadores = [
-  { num: total, label: 'Máquinas resueltas' },
-  { num: totalTecnicas, label: 'Técnicas distintas' },
-  { num: Object.keys(herrCont).length, label: 'Herramientas usadas' },
-];
 
 // JSON-LD Person (B6): que los buscadores con IA sepan quién soy.
 const personaLd = {
@@ -114,15 +92,17 @@ const personaLd = {
 
 <Base activo="inicio" jsonld={personaLd}>
   <section class="hero">
+    <div class="rayos" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="contenedor">
       <div class="hero__grid">
         <div class="hero__texto">
+          <p class="hero__prompt mono" aria-hidden="true"><b>{PERFIL.alias}@htb:~$</b> <span data-teclea>whoami</span></p>
           <h1 class="hero__nombre" data-lineas aria-label={PERFIL.nombre}>
             {PERFIL.nombre.split(' ').map((p, i) => <span class="linea" style={`--d:${i * 110}ms`} aria-hidden="true"><span>{p}</span></span>)}
           </h1>
           <p class="hero__desc" data-sube style="--d:350ms">
-            Seguridad ofensiva. En cada máquina explico el porqué de cada paso, no solo el comando, y cierro con la
-            mitigación que habría evitado el fallo.
+            <strong>Writeups de Hack The Box en español.</strong> Úsalos para aprender una técnica, repasar o salir de un
+            atasco, desde el primer escaneo hasta root.
           </p>
           <div class="hero__acciones" data-sube style="--d:450ms">
             <a class="boton boton--primario" href={`${base}/maquinas/`}>Ver máquinas <span class="flecha" aria-hidden="true">→</span></a>
@@ -132,24 +112,24 @@ const personaLd = {
             <a href={CONTACTO.htb} rel="noopener noreferrer" target="_blank">{PERFIL.alias} en Hack The Box</a>{' · '}<a href={CONTACTO.github} rel="noopener noreferrer" target="_blank">GitHub</a><br />Estudiante de ASIR
           </p>
         </div>
-        <div class="hero__escena"><EscenaHero writeups={total} /></div>
+        <div class="hero__escena"><EscenaHero /></div>
       </div>
-      <dl class="hero__datos">
-        <div><dt>Máquinas resueltas</dt><dd>{total}</dd></div>
-        {obtenida && <div><dt>Certificación</dt><dd>{siglaCert(obtenida.data.titulo)}</dd></div>}
-        {enPrep && <div><dt>En preparación</dt><dd>{siglaCert(enPrep.data.titulo)}</dd></div>}
-        <div><dt>Inglés</dt><dd>C1 Cambridge</dd></div>
-      </dl>
+      <div class="perfil" data-sube style="--d:650ms">
+        <p class="perfil__barra mono" aria-hidden="true"><i></i><i></i><i></i><span>perfil.sh</span></p>
+        <dl>
+          <div><dt>Máquinas resueltas</dt><dd data-contar={total}>{total}</dd></div>
+          {obtenida && <div><dt>Certificación</dt><dd><a href={`${base}/certificaciones/${obtenida.data.slug}/`}>{siglaCert(obtenida.data.titulo)}</a></dd></div>}
+          {enPrep && <div><dt>En preparación</dt><dd><a href={`${base}/preparacion/${enPrep.data.slug}/`}>{siglaCert(enPrep.data.titulo)}</a></dd></div>}
+          <div><dt>Inglés</dt><dd><a href={`${base}/certificaciones/c1-cambridge/`}>C1 Cambridge</a></dd></div>
+        </dl>
+      </div>
     </div>
   </section>
 
   <!-- MÉTODO -->
   <section class="metodo">
     <div class="contenedor">
-      <h2 class="gigante metodo__tit" data-lineas>
-        <span class="linea"><span>No solo el comando.</span></span>
-        <span class="linea" style="--d:120ms"><span>También el porqué.</span></span>
-      </h2>
+      <h2 class="sr-only">Las fases de cada writeup</h2>
       <ol class="fases" data-cascada>
         {fases.map((f) => (
           <li class={`fase fase--${f.id}`} data-sube>
@@ -161,7 +141,6 @@ const personaLd = {
               {f.id === 'mit' && <g><path opacity=".35" d="M110 8l42 14v24c0 22-18 36-42 44-24-8-42-22-42-44V22z"/><path class="a-check" pathLength="1" d="M90 48l14 15 28-30"/></g>}
             </svg>
             <h3>{f.t}</h3>
-            <p>{f.q}</p>
           </li>
         ))}
       </ol>
@@ -173,29 +152,30 @@ const personaLd = {
     <div class="contenedor">
       <div class="trabajo__cab">
         <h2 class="gigante" data-lineas>
-          <span class="linea"><span>Últimos</span></span>
-          <span class="linea" style="--d:120ms"><span>writeups</span></span>
+          <span class="linea"><span>Lo último</span></span>
         </h2>
         <a class="boton" data-sube href={`${base}/maquinas/`}>Las {total} máquinas <span class="flecha" aria-hidden="true">→</span></a>
       </div>
 
-      {proyectos.map(({ d, resumen, img }) => (
+      <div class="pila">
+      {proyectos.map(({ d, resumen, img, cita, min }) => (
         <article class="proy">
           <div class="proy__txt">
-            <p class="mono proy__meta" data-sube><span class={`dif dif--${d.dificultad}`}>{labelDif(d.dificultad)}</span> {labelSo(d.so)} <span class="tenue">{fechaLegible(d.fecha)}</span></p>
+            <p class="mono proy__meta" data-sube><span class={`dif dif--${d.dificultad}`}>{labelDif(d.dificultad)}</span> {labelSo(d.so)} <span class="tenue">{min} min de lectura</span></p>
             <h3 class="gigante" data-lineas><span class="linea"><span>{d.titulo}</span></span></h3>
             <p class="proy__res" data-sube>{resumen}</p>
-            <ul class="proy__tec" data-sube>{(d.tecnicas || []).slice(0, 4).map((t) => <li class="chip">{etiquetaTecnica(t)}</li>)}</ul>
+            {cita && <blockquote class="proy__cita" data-sube><span>Lo que me costó</span>{cita}</blockquote>}
             <a class="proy__ir" data-sube href={`${base}/maquinas/${d.slug}/`}>Leer el writeup <span aria-hidden="true">→</span><span class="sr-only"> de {d.titulo}</span></a>
           </div>
           {img && (
             <a class="ventana" data-sube href={`${base}/maquinas/${d.slug}/`} tabindex="-1" aria-hidden="true">
-              <span class="ventana__barra mono"><i></i><i></i><i></i>{d.slug}.htb</span>
-              <span class="ventana__img"><img src={img.src} alt="" loading="lazy" data-parallax="-46" /></span>
+              <span class="ventana__caja" data-inclina><span class="ventana__barra mono"><i></i><i></i><i></i>{d.slug}.htb</span>
+              <span class="ventana__img"><img src={img.src} alt="" loading="lazy" data-mini data-parallax="-46" /></span></span>
             </a>
           )}
         </article>
       ))}
+      </div>
 
       <div class="rejilla-maquinas" data-cascada>
         {siguientes.map((m) => <TarjetaMaquina m={m} />)}
@@ -204,121 +184,94 @@ const personaLd = {
   </section>
 
   <!-- CINTA -->
-  <div class="cinta" aria-hidden="true">
-    <div class="cinta__tira">{[0, 1].map(() => <span>{palabras.map((p) => <b>{p}</b>)}</span>)}</div>
-  </div>
+  <div class="cinta-caja"><div class="cinta" aria-hidden="true">
+    {[tecnicas.slice(0, 8), topHerr].map((l) => <div class="cinta__tira">{[0, 1, 2, 3].map(() => <span>{l.map((p) => <b>{p.label}</b>)}</span>)}</div>)}
+  </div></div>
 
-  <!-- MÉTRICAS -->
-  <section class="seccion numeros" id="metrics">
+  <!-- WRITE UPS: buscador y atajos para quien viene a aprender -->
+  <section class="seccion explora" id="writeups">
     <div class="contenedor">
-      <h2 class="gigante" data-lineas>
-        <span class="linea"><span>El trabajo,</span></span>
-        <span class="linea" style="--d:120ms"><span>en números</span></span>
-      </h2>
-
-      <div class="stats" id="stats" data-cascada>
-        {contadores.map((s) => (
-          <div class="stat panel reveal">
-            <span class="stat__num mono" data-contar={s.num}>{s.num}</span>
-            <span class="stat__label">{s.label}</span>
-          </div>
-        ))}
-      </div>
-
-      <div class="metrica-grid">
-        <article class="panel metrica reveal">
-          <h3 class="metrica__tit">Por dificultad</h3>
-          <Donut segmentos={segDif} centro={total} centroSub="MÁQUINAS" />
-        </article>
-
-        <article class="panel metrica reveal">
-          <h3 class="metrica__tit">Sistema operativo</h3>
-          <Donut segmentos={segSo} centro={total} centroSub="MÁQUINAS" />
-        </article>
-
-        <article class="panel metrica reveal metrica--ancha">
-          <h3 class="metrica__tit">Técnicas más usadas</h3>
-          <Barras items={topTec} color="var(--plata)" />
-        </article>
-
-        <article class="panel metrica reveal metrica--ancha">
-          <h3 class="metrica__tit">Herramientas más usadas</h3>
-          <Barras items={topHerr} color="var(--texto-tenue)" />
-        </article>
-
-        <article class="panel metrica reveal metrica--full">
-          <h3 class="metrica__tit">Dificultad × sistema operativo</h3>
-          <div class="matriz" style={`--cols:${sosMatriz.length}`}>
-            <span class="matriz__esq"></span>
-            {sosMatriz.map((s) => <span class="matriz__cabcol mono">{labelSo(s)}</span>)}
-            {matriz.map((fila) => (
-              <>
-                <span class={`matriz__cabfila dif dif--${fila.dificultad}`}>{labelDif(fila.dificultad)}</span>
-                {fila.celdas.map((v) => (
-                  <span
-                    class="matriz__celda mono"
-                    data-v={v}
-                    style={`--i:${v / maxCelda}`}
-                    title={`${v} máquina${v === 1 ? '' : 's'}`}
-                  >{v || ''}</span>
-                ))}
-              </>
-            ))}
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- CONTACTO -->
-  <section class="inv cierre">
-    <div class="contenedor">
-      <h2 class="gigante" data-lineas>
-        <span class="linea"><span>¿Buscas a alguien</span></span>
-        <span class="linea" style="--d:120ms"><span>que documente así?</span></span>
-      </h2>
-      <div class="cierre__acc" data-sube>
-        <a class="boton boton--primario" href={`mailto:${CONTACTO.email}`}>Escríbeme <span class="flecha" aria-hidden="true">→</span></a>
-        <a class="boton" href={CONTACTO.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+      <h2 class="gigante" data-lineas><span class="linea"><span>Write ups</span></span></h2>
+      <p class="explora__intro" data-sube>Busca la máquina que se te resiste o elige la técnica que quieras practicar.</p>
+      <form class="explora__busca" data-sube action={`${base}/maquinas/`} method="get" role="search">
+        <label class="sr-only" for="q">Buscar una máquina o una técnica</label>
+        <input id="q" name="q" type="search" placeholder="Máquina o técnica" autocomplete="off" required />
+        <button class="boton boton--primario" type="submit">Buscar</button>
+      </form>
+      <div class="explora__grupos">
+        <div data-sube>
+          <h3>Dificultad</h3>
+          <ul>{porDif.filter((x) => x.valor).map((x) => <li><a class={`dif--${x.dificultad}`} href={`${base}/maquinas/?dif=${x.dificultad}`}><i></i><span>{labelDif(x.dificultad)}</span></a></li>)}</ul>
+        </div>
+        <div data-sube>
+          <h3>Sistema</h3>
+          <ul>{sistemas.map(([s]) => <li><a href={`${base}/maquinas/?so=${s}`}>{labelSo(s)}</a></li>)}</ul>
+        </div>
+        <div class="explora__tec" data-sube>
+          <h3>Técnica</h3>
+          <ul>{tecnicas.slice(0, 18).map((t) => <li><a href={t.href}>{t.label}</a></li>)}</ul>
+        </div>
       </div>
     </div>
   </section>
 
   <style>
-    .hero { overflow-x: clip; }
-    .hero__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; min-height: min(calc(100svh - 190px), 760px); }
-    .hero__texto { position: relative; z-index: 2; padding-block: 28px; }
-    .hero__nombre { font-size: clamp(4.2rem, 8.4vw, 8.2rem); line-height: 0.93; margin: 0; }
-    .hero__desc { font-size: clamp(1.05rem, 1.45vw, 1.28rem); line-height: 1.5; color: var(--texto-tenue); max-width: 35ch; margin: 28px 0 0; }
-    .hero__acciones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
-    .hero__nota { margin: 30px 0 0; padding-left: 14px; border-left: 2px solid var(--borde-fuerte); font-size: 0.92rem; color: var(--texto-tenue); }
+    .hero { position: relative; overflow-x: clip; }
+    .hero__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; min-height: min(calc(100svh - 215px), 740px); }
+    .hero__texto { position: relative; z-index: 2; padding-block: 20px; }
+    .hero__nombre { font-size: clamp(4.2rem, min(8vw, 13.5svh), 8rem); line-height: 0.93; margin: 0; }
+    .hero__desc { font-size: clamp(1.05rem, 1.45vw, 1.28rem); line-height: 1.5; color: var(--texto-tenue); max-width: 35ch; margin: 22px 0 0; }
+    .hero__acciones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+    .hero__nota { margin: 22px 0 0; padding-left: 14px; border-left: 2px solid var(--borde-fuerte); font-size: 0.92rem; color: var(--texto-tenue); }
     .hero__nota a { color: inherit; text-decoration: underline; text-decoration-color: var(--borde-fuerte); text-underline-offset: 4px; }
     .hero__nota a:hover { color: var(--texto); text-decoration-color: currentColor; }
     /* La escena se sale de su columna: es lo primero que se ve */
-    .hero__escena { margin: -2% -5% -2% -11%; }
-    .hero__datos { display: flex; flex-wrap: wrap; gap: 14px 52px; margin: 0; padding: 18px 0 30px; border-top: 1px solid var(--borde-fuerte); position: relative; z-index: 2; }
-    .hero__datos dt { font-family: var(--mono); font-size: 0.78rem; color: var(--texto-tenue); }
-    .hero__datos dd { margin: 2px 0 0; font-weight: 600; font-size: 1.05rem; }
+    .hero__escena { margin: -1% -6% -1% -7%; }
+    .hero__prompt { margin: 0 0 14px; font-size: 0.98rem; color: var(--texto-tenue); }
+    .hero__prompt b { color: var(--verde); font-weight: 500; }
+    .hero__prompt span::after { content: ""; display: inline-block; width: 0.58em; height: 1.1em; margin-left: 3px; vertical-align: text-bottom; border-radius: 2px; background: var(--verde); animation: caret 1.05s steps(1) infinite; }
+    @keyframes caret { 50% { opacity: 0; } }
+    .hero__desc strong { color: var(--texto); }
+    /* Degradado que recorre el nombre, de la primera versión del sitio */
+    .hero__nombre .linea > span { background: linear-gradient(100deg, var(--texto) 30%, var(--plata) 46%, var(--violeta) 56%, var(--texto) 72%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: nombre 9s ease-in-out infinite; }
+    .hero__nombre .linea:nth-child(2) > span { animation-delay: 0.35s; } .hero__nombre .linea:nth-child(3) > span { animation-delay: 0.7s; }
+    @keyframes nombre { 0%, 25% { background-position: 100% 0; } 75%, 100% { background-position: 0 0; } }
+
+    .perfil { display: flex; align-items: stretch; margin-bottom: clamp(28px, 4vw, 48px); border: 1px solid var(--borde); border-radius: var(--radio); background: color-mix(in srgb, var(--panel) 82%, transparent); overflow: hidden; position: relative; z-index: 2; }
+    .perfil__barra { display: flex; align-items: center; gap: 8px; margin: 0; padding: 16px 24px; background: color-mix(in srgb, var(--plata) 10%, transparent); font-size: 0.84rem; color: var(--texto-tenue); }
+    .perfil__barra i, .ventana__barra i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; } .perfil__barra i:nth-of-type(2), .ventana__barra i:nth-of-type(2) { background: #febc2e; } .perfil__barra i:nth-of-type(3), .ventana__barra i:nth-of-type(3) { background: #28c840; margin-right: 8px; }
+    .perfil dl { display: flex; flex-wrap: wrap; justify-content: space-between; flex: 1; gap: 14px 40px; margin: 0; padding: 16px 32px; }
+    .perfil dt { font-size: 0.84rem; color: var(--texto-tenue); }
+    .perfil dd a { text-decoration: underline; text-decoration-color: var(--borde-fuerte); text-underline-offset: 5px; transition: color 0.25s, text-decoration-color 0.25s; }
+    .perfil dd a:hover { color: var(--plata); text-decoration-color: currentColor; }
+    .perfil dd { margin: 0; font-weight: 600; font-size: 1.12rem; font-variant-numeric: tabular-nums; }
+    @media (max-width: 760px) { .perfil { flex-direction: column; } .perfil dl { display: grid; grid-template-columns: 1fr 1fr; padding: 18px 24px 22px; } }
+
+    /* Pulsos de luz que corren por la rejilla del fondo */
+    .rayos { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .rayos i { position: absolute; border-radius: 2px; opacity: 0; }
+    .rayos i:nth-child(odd) { width: 1px; height: 140px; top: -140px; background: linear-gradient(transparent, var(--plata)); animation: cae 7s linear infinite; }
+    .rayos i:nth-child(even) { width: 160px; height: 1px; left: -160px; background: linear-gradient(90deg, transparent, var(--violeta)); animation: cruza 9s linear infinite; }
+    .rayos i:nth-child(1) { left: 480px; } .rayos i:nth-child(3) { left: 1120px; animation-delay: 2.6s; } .rayos i:nth-child(5) { left: 80px; animation-delay: 4.8s; }
+    .rayos i:nth-child(2) { top: 80px; animation-delay: 1.4s; } .rayos i:nth-child(4) { top: 560px; animation-delay: 5.2s; }
+    @keyframes cae { 0% { transform: none; opacity: 0; } 8%, 50% { opacity: 0.9; } 70%, 100% { transform: translateY(1100px); opacity: 0; } }
+    @keyframes cruza { 0% { transform: none; opacity: 0; } 8%, 50% { opacity: 0.9; } 75%, 100% { transform: translateX(110vw); opacity: 0; } }
     @media (max-width: 960px) {
       .hero__grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
       .hero__nombre { font-size: clamp(4.2rem, 21vw, 9rem); }
       .hero__escena { margin: -10px calc(var(--lado) * -1) 10px; }
     }
 
-    .metodo { padding-block: clamp(72px, 11vw, 160px); }
-    .metodo__tit { font-size: clamp(2.9rem, 9vw, 8.6rem); margin: 0 0 clamp(36px, 5vw, 72px); }
+    .metodo { padding-block: clamp(40px, 6vw, 88px); }
     .fases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-    .fase { padding: 18px; background: var(--panel); border: 1px solid var(--borde); }
+    .fase { padding: 22px; background-color: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); }
     .fase svg { display: block; width: 100%; height: auto; margin-bottom: 18px; }
-    .fase h3 { font-family: var(--sans); font-weight: 600; font-size: 1.08rem; margin: 0 0 4px; }
-    .fase p { font-family: var(--mono); font-size: 0.8rem; color: var(--texto-tenue); margin: 0; }
+    .fase h3 { font-family: var(--sans); font-weight: 600; font-size: 1.08rem; margin: 0; }
     @media (hover: hover) {
-      .mov .fase.dentro { transition: opacity 0.7s ease, transform 1s var(--salida), background 0.25s, color 0.25s; }
-      .fase:hover { background: var(--btn-primario-bg); color: var(--btn-primario-tx); }
-      .fase:hover p { color: inherit; }
+      .mov .fase.dentro { transition: opacity 0.7s ease, transform 1s var(--salida), translate 0.5s var(--rebote), border-color 0.25s; }
+      .fase:hover { border-color: var(--plata); translate: 0 -8px; }
     }
     .a-radar, .a-punto, .a-lupa, .a-flecha, .a-sube, .a-check { color: var(--plata); }
-    .fase:hover :is(.a-radar, .a-punto, .a-lupa, .a-flecha, .a-sube, .a-check) { color: inherit; }
     .a-radar { transform-origin: 110px 48px; animation: radar 3.4s linear infinite; }
     .a-punto { animation: parpadeo 3.4s 0.45s infinite; } .a-punto--2 { animation-delay: 2.1s; }
     .a-lupa { animation: lupa 4.2s var(--salida) infinite; }
@@ -335,60 +288,51 @@ const personaLd = {
 
     .trabajo { padding-block: clamp(64px, 9vw, 130px); }
     .trabajo__cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; flex-wrap: wrap; margin-bottom: clamp(36px, 5vw, 72px); }
-    .trabajo__cab h2, .numeros h2, .cierre h2 { font-size: clamp(3.4rem, 10.5vw, 10rem); margin: 0; }
-    .proy { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); gap: clamp(28px, 6vw, 96px); align-items: center; padding-block: clamp(28px, 3.4vw, 48px); border-top: 1px solid var(--borde-fuerte); }
+    .trabajo__cab h2, .explora h2 { font-size: clamp(3.4rem, 10.5vw, 10rem); margin: 0; }
+    /* Los tres últimos se apilan como cartas: cada uno tapa al anterior */
+    .pila { display: grid; gap: 28px; margin-bottom: clamp(28px, 4vw, 56px); }
+    .proy { display: grid; grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr); gap: clamp(28px, 4.5vw, 72px); align-items: center; padding: clamp(24px, 3.4vw, 52px); background: var(--panel); border: 1px solid var(--borde); border-radius: clamp(24px, 3vw, 40px); }
+    @media (min-width: 1000px) and (min-height: 760px) {
+      .proy { position: sticky; top: 104px; min-height: min(calc(100svh - 140px), 700px); transform-origin: 50% 0; box-shadow: 0 -18px 50px -30px rgba(20, 34, 90, 0.5); }
+    }
     .proy__meta { display: flex; gap: 14px; margin: 0 0 12px; font-size: 0.86rem; }
-    .proy h3 { font-size: clamp(3.1rem, 6.4vw, 6.2rem); margin: 0; overflow-wrap: anywhere; }
+    .proy h3 { font-size: clamp(3.1rem, 5.8vw, 5.6rem); margin: 0; overflow-wrap: anywhere; }
     .proy__res { margin: 20px 0 0; color: var(--texto-tenue); font-size: 1.05rem; line-height: 1.55; max-width: 48ch; overflow-wrap: anywhere; }
-    .proy__tec { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-    .proy__ir { display: inline-block; margin-top: 26px; font-weight: 600; font-size: 1.08rem; padding-block: 6px; background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size 0.45s var(--salida); }
+    .proy__cita { margin: 22px 0 0; padding: 16px 20px; border-radius: 18px; background: color-mix(in srgb, var(--plata) 9%, transparent); font-size: 1rem; line-height: 1.5; max-width: 52ch; overflow-wrap: anywhere; }
+    .proy__cita span { display: block; margin-bottom: 4px; font-weight: 600; font-size: 0.86rem; color: var(--plata); }
+    .proy__ir { display: inline-block; margin-top: 26px; font-weight: 600; font-size: 1.08rem; padding-block: 6px; color: var(--plata); background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size 0.45s var(--salida); }
     .proy__ir:hover { text-decoration: none; background-size: 100% 2px; }
-    .ventana { display: block; background: #121416; border: 1px solid #121416; }
-    .ventana__barra { display: flex; align-items: center; gap: 7px; height: 38px; padding-inline: 14px; color: #a4a9af; font-size: 0.78rem; }
-    .ventana__barra i { width: 8px; height: 8px; border-radius: 50%; background: #484d53; } .ventana__barra i:last-of-type { margin-right: 8px; }
+    .ventana { display: block; perspective: 1200px; }
+    .ventana__caja { display: block; overflow: hidden; border-radius: var(--radio); background: #10162b; border: 1px solid #242d4c; box-shadow: 0 34px 70px -34px rgba(20, 34, 90, 0.55); transform: rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg)); transition: transform 0.5s var(--salida); }
+    .ventana__barra { display: flex; align-items: center; gap: 7px; height: 44px; padding-inline: 20px; color: #a6aecc; font-size: 0.82rem; }
     .ventana__img { display: block; overflow: hidden; aspect-ratio: 16 / 9; }
-    .ventana__img img { display: block; width: 100%; height: 118%; margin-top: -4%; object-fit: cover; object-position: top; filter: grayscale(1) contrast(1.06); transition: filter 0.6s; }
-    .proy:hover .ventana__img img { filter: none; }
-    @media (hover: none) { .ventana__img img { filter: none; } }
+    .ventana__img img { display: block; width: 100%; height: 118%; margin-top: -4%; object-fit: cover; object-position: top; filter: saturate(0.85); transition: filter 0.6s, scale 1.2s var(--salida); }
+    .proy:hover .ventana__img img { filter: none; scale: 1.05; }
     @media (max-width: 860px) { .proy { grid-template-columns: minmax(0, 1fr); } }
-    .rejilla-maquinas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 12px; padding-top: clamp(28px, 3.4vw, 48px); border-top: 1px solid var(--borde-fuerte); }
+    .rejilla-maquinas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 12px; }
 
-    .cinta { overflow: hidden; background: var(--bg); border-bottom: 1px solid var(--borde); padding-block: 26px; }
+    .cinta-caja { overflow: hidden; margin-top: -30px; padding-top: 30px; padding-bottom: 20px; }
+    .cinta { overflow: hidden; display: grid; gap: 6px; padding-block: clamp(48px, 6vw, 84px) 0; transform: rotate(-1.5deg) scale(1.03); }
     .cinta__tira { display: flex; width: max-content; will-change: transform; }
     .cinta span { display: flex; }
     .cinta b { display: flex; align-items: center; font-family: var(--display); font-weight: 900; font-size: clamp(2rem, 4.6vw, 4.2rem); line-height: 1; text-transform: uppercase; white-space: nowrap; }
     .cinta b:nth-child(even) { color: transparent; -webkit-text-stroke: 1px var(--texto-tenue); }
-    .cinta b::after { content: ""; width: 12px; height: 12px; margin-inline: 30px; background: var(--plata); }
+    .cinta b::after { content: ""; width: 14px; height: 14px; margin-inline: 30px; border-radius: 50%; background: var(--grad); }
 
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: clamp(36px, 5vw, 72px) 0 12px; border-block: 1px solid var(--borde-fuerte); }
-    .stat { padding: 26px 22px 24px; background: none; border: 0; display: flex; flex-direction: column; gap: 8px; }
-    .stat + .stat { border-left: 1px solid var(--borde); }
-    .stat__num { font-family: var(--display); font-size: clamp(4.6rem, 13vw, 12rem); font-weight: 900; line-height: 0.8; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-    .stat__label { font-size: 1rem; color: var(--texto-tenue); }
-    @media (max-width: 680px) { .stats { grid-template-columns: 1fr; } .stat + .stat { border-left: 0; border-top: 1px solid var(--borde); } }
-
-    .metrica-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .metrica { padding: clamp(20px, 2.4vw, 34px); }
-    .metrica__tit { font-family: var(--sans); font-weight: 600; font-size: 1.08rem; margin: 0 0 24px; }
-    .metrica--full { grid-column: 1 / -1; }
-    @media (max-width: 860px) { .metrica-grid { grid-template-columns: 1fr; } .metrica--ancha, .metrica--full { grid-column: auto; } }
-
-    .matriz { display: grid; grid-template-columns: minmax(74px, auto) repeat(var(--cols), 1fr); gap: 8px; align-items: stretch; }
-    .matriz__esq { }
-    .matriz__cabcol { text-align: center; font-size: 0.82rem; color: var(--texto-tenue); padding-bottom: 2px; }
-    /* Etiqueta de fila con color de alto contraste (la dificultad la indica el
-       propio texto, no solo el color): evita el fallo de contraste AA del rosa
-       "Insane" sobre el panel oscuro. */
-    .matriz__cabfila { display: flex; align-items: center; font-size: 0.9rem; font-weight: 600; color: var(--texto); }
-    /* El número es grande y en negrita (texto grande AA) y el índigo se mezcla
-       sobre el panel sólido, no transparente, para mantener el contraste (E3). */
-    .matriz__celda { display: grid; place-items: center; min-height: 54px; font-size: 1.2rem; font-weight: 700; color: var(--texto); border: 1px solid var(--borde); background: color-mix(in srgb, var(--indigo) calc(var(--i) * 52%), var(--panel-solido)); transition: transform 0.15s ease; }
-    .matriz__celda:not([data-v="0"]):hover { transform: scale(1.06); }
-    .matriz__celda[data-v="0"] { color: var(--texto-debil); background: var(--panel-solido); }
-
-
-    .cierre { padding-block: clamp(72px, 11vw, 160px); }
-    .cierre__acc { display: flex; gap: 12px; flex-wrap: wrap; margin-top: clamp(32px, 4vw, 56px); }
+    .explora__intro { margin: 22px 0 0; max-width: 40ch; font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.5; color: var(--texto-tenue); }
+    .explora__busca { display: flex; gap: 8px; max-width: 760px; margin: clamp(28px, 3.5vw, 44px) 0 0; padding: 8px; border: 1px solid var(--borde-fuerte); border-radius: 999px; background: var(--panel); transition: border-color 0.3s, box-shadow 0.3s; }
+    .explora__busca:focus-within { border-color: var(--plata); box-shadow: 0 0 0 4px color-mix(in srgb, var(--plata) 22%, transparent); }
+    .explora__busca input { flex: 1; min-width: 0; padding: 12px 20px; border: 0; background: none; color: var(--texto); font: 400 1.1rem/1.4 var(--sans); outline: 0; }
+    .explora__busca input::placeholder { color: var(--texto-tenue); opacity: 1; }
+    .explora__grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 3.5vw, 44px); margin-top: clamp(36px, 4.5vw, 60px); }
+    .explora__tec { grid-column: 1 / -1; }
+    .explora h3 { margin: 0 0 14px; font-family: var(--sans); font-weight: 600; font-size: 1.08rem; }
+    .explora ul { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .explora li a { display: flex; align-items: center; gap: 9px; padding: 11px 20px; border: 1px solid var(--borde-fuerte); border-radius: 999px; background: color-mix(in srgb, var(--panel) 70%, transparent); color: var(--texto); font-weight: 500; transition: transform 0.45s var(--rebote), border-color 0.3s, background 0.3s; }
+    .explora li a:hover { text-decoration: none; transform: translateY(-4px); border-color: var(--plata); background: color-mix(in srgb, var(--plata) 16%, var(--panel)); }
+    .explora li i { width: 10px; height: 10px; border-radius: 50%; }
+    .explora .dif--facil i { background: var(--dif-facil); } .explora .dif--media i { background: var(--dif-media); } .explora .dif--dificil i { background: var(--dif-dificil); } .explora .dif--insane i { background: var(--dif-insane); }
+    @media (max-width: 760px) { .explora__grupos { grid-template-columns: minmax(0, 1fr); } .explora__busca input { padding-inline: 14px; font-size: 1rem; } }
   </style>
 
   <script is:inline src={`${base}/js/inicio.js`} defer></script>

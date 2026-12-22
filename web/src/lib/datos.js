@@ -95,8 +95,14 @@ export const TEC_LABEL = {
   // Temas de certificaciones, herramientas y preparación (evitan "Enumeracion", "Htb"...).
   "enumeracion": "Enumeración", "organizacion": "Organización", "htb": "HTB",
   "pentesting": "Pentesting", "redes": "Redes", "web": "Web",
-  "informe": "Informe", "bash": "Bash",
+  "ingles": "Inglés", "idiomas": "Idiomas", "informe": "Informe", "bash": "Bash",
 };
+
+// Minutos de lectura de un texto en Markdown (200 palabras por minuto).
+export function minutos(md) {
+  const n = String(md || '').replace(/```[\s\S]*?```/g, ' ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(n / 200));
+}
 
 export const DIFICULTADES = ['facil', 'media', 'dificil', 'insane'];
 export const DIF_LABEL = { facil: 'Fácil', media: 'Media', dificil: 'Difícil', insane: 'Insane' };

@@ -1,57 +1,38 @@
 // Pantalla del monitor de la escena 3D: una terminal dibujada en un canvas 2D.
-// Guion (26 s, en bucle): nmap a soccer.htb -> se abre Claude Code -> documenta
-// la máquina a partir de las notas -> writeup listo. Todo es función del tiempo,
-// así que pausar, saltar o repetir no deja estados raros.
+// Guion (26 s, en bucle) con los pasos reales del writeup de Soccer: nmap ->
+// feroxbuster -> reverse shell -> SSH -> root. A la derecha, el camino recorrido.
+// Todo es función del tiempo, así que pausar o repetir no deja estados raros.
 
 export const DURACION = 26;
 
 const W = 1600, H = 900;
 const F = 54, LH = 74, X0 = 58, Y0 = 118;
-const C = { fondo: '#0a0b0c', barra: '#17191c', linea: '#2c3035', texto: '#eef0f2', tenue: '#8d939a', plata: '#5e9bff', blanco: '#ffffff' };
-const PROMPT = 'ph4n3s@kali:~$ ';
-
-const NMAP = [
-  [2.7, 'PORT      STATE  SERVICE', C.tenue],
-  [3.2, '22/tcp    open   ssh', C.texto],
-  [3.6, '80/tcp    open   http', C.texto],
-  [4.0, '9091/tcp  open   xmltec-xmlmail?', C.blanco],
-  [4.8, '3 puertos abiertos', C.tenue],
-];
-const PASOS = [[13.6, 'leer notas'], [15.6, 'ordenar capturas'], [17.6, 'redactar mitigación'], [19.8, 'validar']];
-const FIN = 21.6;
-
+const C = { fondo: '#080c19', barra: '#121a33', linea: '#2b3763', texto: '#eef0f2', tenue: '#94a0c6', plata: '#6c9bff', verde: '#2fe6a0', blanco: '#ffffff' };
+const ROOT = 22.6;
 // Tramos en los que alguien teclea: [inicio, segundos por letra, texto]
 const TECLEOS = [
   [0.5, 0.075, 'nmap -sV soccer.htb'],
-  [7.4, 0.12, 'claude'],
-  [10.2, 0.066, 'documenta Soccer con mis notas'],
+  [6.3, 0.055, 'feroxbuster -u soccer.htb'],
+  [10.9, 0.08, 'nc -lvnp 4444'],
+  [13.6, 0.1, 'whoami'],
+  [15.9, 0.055, 'ssh player@soccer.htb'],
+  [18.6, 0.08, 'doas dstat --pwn'],
+  [21.3, 0.1, 'whoami'],
 ];
+// Cada pantalla empieza limpia: [inicio, líneas]. Una línea es [segundo, prompt, nº de tecleo] o [segundo, texto, color]
+const KALI = 'ph4n3s@kali:~$ ', PLAYER = 'player@soccer:~$ ';
+const ESCENAS = [
+  [0, [[0, KALI, 0], [2.6, 'PORT      STATE  SERVICE', 'tenue'], [3.0, '22/tcp    open   ssh', 'texto'], [3.4, '80/tcp    open   http', 'texto'], [3.8, '9091/tcp  open   xmltec-xmlmail?', 'blanco']]],
+  [5.8, [[5.8, KALI, 1], [8.2, '/tiny', 'blanco'], [8.7, '/tiny/uploads', 'blanco'], [9.3, 'Tiny File Manager', 'tenue']]],
+  [10.5, [[10.5, KALI, 2], [12.3, 'listening on [any] 4444 ...', 'tenue'], [12.9, 'connect from soccer.htb', 'texto'], [13.3, '$ ', 3], [14.5, 'www-data', 'verde']]],
+  [15.5, [[15.5, KALI, 4], [17.4, 'player@soccer.htb: conectado', 'tenue'], [18.2, PLAYER, 5], [20.4, 'Module dstat_pwn loaded', 'tenue'], [21, '# ', 6], [22.2, 'root', 'verde']]],
+];
+const CAMINO = [[9.2, 'Web'], [14.6, 'www-data'], [17.6, 'player'], [ROOT, 'root']];
 
 function escrito(i, t) {
   const [t0, dt, txt] = TECLEOS[i];
   return txt.slice(0, Math.max(0, Math.min(txt.length, Math.floor((t - t0) / dt))));
 }
-
-// Zorro con sudadera, dibujo propio. o pelo · d sombra · w crema · k negro · e ojos · b sudadera
-const ZORRO = [
-  '.oo..........oo.',
-  '.oko........oko.',
-  '.okko......okko.',
-  '.oooooooooooooo.',
-  'oooooooooooooooo',
-  'oooooooooooooooo',
-  'ooooeooooooeoooo',
-  'ooooeooooooeoooo',
-  'dwwwwoooooowwwwd',
-  '.wwwwwwkkwwwwww.',
-  '..wwwwwkkwwwww..',
-  '....dwwwwwwd....',
-  '...bbbbbbbbbb...',
-  '..bbbbbbbbbbbb..',
-  '..bbbbbbbbbbbb..',
-  '..bbbbbbbbbbbb..',
-];
-const COLOR = { o: '#f28b3e', d: '#cf6a24', w: '#fff0df', k: '#15171a', e: '#15171a', b: '#4d8dff' };
 
 export class Pantalla {
   constructor() {
@@ -74,14 +55,13 @@ export class Pantalla {
     const c = this.c;
     c.fillStyle = C.fondo; c.fillRect(0, 0, W, H);
     c.fillStyle = C.barra; c.fillRect(0, 0, W, 62);
-    ['#6a7077', '#9aa0a6', '#d5d8db'].forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.arc(40 + i * 34, 31, 9, 0, 7); c.fill(); });
+    ['#ff5f57', '#febc2e', '#28c840'].forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.arc(40 + i * 34, 31, 9, 0, 7); c.fill(); });
     c.textBaseline = 'middle';
-    this.txt(t < 8.9 ? 'ph4n3s@kali: ~' : 'claude: ~/hacking-journey', 160, 32, C.tenue, 28);
-
-    if (t < 7) this.nmap(t);
-    else if (t < 8.9) this.linea(0, PROMPT, escrito(1, t), t, true);
-    else this.claude(t);
-    if (t >= 8.9) this.zorro(t);
+    this.txt('ph4n3s@kali: ~', 160, 32, C.tenue, 28);
+    const [, lineas] = ESCENAS.filter(([t0]) => t >= t0).pop();
+    const visibles = lineas.filter(([t0]) => t >= t0), ultima = visibles.filter((l) => typeof l[2] === 'number').pop();
+    visibles.forEach((l, i) => (typeof l[2] === 'number' ? this.linea(i, l[1], escrito(l[2], t), t, l === ultima) : this.txt(l[1], X0, Y0 + i * LH, C[l[2]], F, l[2] === 'verde' ? 500 : 400)));
+    this.camino(t);
   }
 
   txt(s, x, y, color, px = F, peso = 400) {
@@ -93,76 +73,23 @@ export class Pantalla {
 
   linea(fila, pre, s, t, cursor) {
     const y = Y0 + fila * LH;
-    let x = X0 + this.txt(pre, X0, y, C.plata);
+    let x = X0 + this.txt(pre, X0, y, pre === '# ' ? '#ff7b93' : C.verde);
     x += this.txt(s, x, y, C.blanco, F, 500);
     if (cursor && t % 1 < 0.6) { this.c.fillStyle = C.plata; this.c.fillRect(x + 6, y - 27, 25, 52); }
   }
 
-  nmap(t) {
-    this.linea(0, PROMPT, escrito(0, t), t, t < 2.3);
-    NMAP.forEach(([t0, s, col], i) => { if (t > t0) this.txt(s, X0, Y0 + (i + 1.4) * LH, col); });
-    if (t > 5.4) this.linea(7, PROMPT, '', t, true);
-  }
-
-  claude(t) {
-    const c = this.c;
-    c.strokeStyle = C.linea; c.lineWidth = 3;
-    c.strokeRect(X0 - 8, 96, W - 2 * X0 + 16, 132);
-    this.txt('Claude Code', X0 + 24, 142, C.blanco, 46, 500);
-    this.txt('sesión iniciada en ~/hacking-journey', X0 + 24, 192, C.tenue, 32);
-
-    const y = 292;
-    let x = X0 + this.txt('> ', X0, y, C.plata);
-    x += this.txt(escrito(2, t), x, y, C.blanco, F, 500);
-    if (t < 12.6 && t % 1 < 0.6) { c.fillStyle = C.plata; c.fillRect(x + 6, y - 27, 25, 52); }
-
-    PASOS.forEach(([t0, s], i) => {
-      if (t < t0) return;
-      const fin = i < PASOS.length - 1 ? PASOS[i + 1][0] : FIN;
-      const hecho = t >= fin, yy = 392 + i * 78;
-      if (hecho) {
-        c.strokeStyle = C.blanco; c.lineWidth = 6; c.beginPath();
-        c.moveTo(X0 + 4, yy); c.lineTo(X0 + 15, yy + 12); c.lineTo(X0 + 36, yy - 15); c.stroke();
-      } else {
-        c.strokeStyle = C.plata; c.lineWidth = 6; c.beginPath();
-        c.arc(X0 + 19, yy, 15, t * 7, t * 7 + 4.2); c.stroke();
-      }
-      this.txt(s, X0 + 66, yy, hecho ? C.tenue : C.texto);
-      if (!hecho) {
-        const p = Math.min(1, (t - t0) / (fin - t0));
-        c.fillStyle = C.linea; c.fillRect(X0 + 66, yy + 35, 560, 5);
-        c.fillStyle = C.plata; c.fillRect(X0 + 66, yy + 35, 560 * p, 5);
-      }
+  // Camino hasta root: cada acceso enciende el siguiente punto
+  camino(t) {
+    const c = this.c, x = 1200, y0 = 330, paso = 150;
+    c.lineWidth = 8; c.lineCap = 'round';
+    CAMINO.forEach(([t0, nombre], i) => {
+      const y = y0 + i * paso, k = Math.min(1, Math.max(0, (t - t0) / 0.5)), pop = k > 0 && k < 1 ? 1 + Math.sin(k * Math.PI) * 0.45 : 1;
+      if (i) { const s0 = CAMINO[i - 1][0], p = Math.min(1, Math.max(0, (t - s0) / (t0 - s0))); c.strokeStyle = C.linea; c.beginPath(); c.moveTo(x, y - paso + 40); c.lineTo(x, y - 40); c.stroke(); if (p > 0) { c.strokeStyle = C.verde; c.beginPath(); c.moveTo(x, y - paso + 40); c.lineTo(x, y - paso + 40 + (paso - 80) * p); c.stroke(); } }
+      c.fillStyle = k > 0 ? C.verde : C.fondo; c.strokeStyle = k > 0 ? C.verde : C.linea; c.lineWidth = 7; c.beginPath(); c.arc(x, y, 25 * pop, 0, 7); c.fill(); c.stroke();
+      if (k > 0) { c.strokeStyle = C.fondo; c.lineWidth = 7; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x - 11, y + 1); c.lineTo(x - 3, y + 10); c.lineTo(x + 12, y - 9); c.stroke(); }
+      else if (i === CAMINO.filter(([q]) => t >= q).length) { c.fillStyle = C.plata; c.beginPath(); c.arc(x, y, 9 + Math.sin(t * 6) * 3, 0, 7); c.fill(); }
+      this.txt(nombre, x + 62, y + 2, k > 0 ? C.blanco : C.tenue, i === 3 && k > 0 ? 62 : 46, 500);
     });
-    if (t >= FIN) {
-      const k = Math.min(1, (t - FIN) / 0.35);
-      c.fillStyle = C.plata; c.fillRect(X0 - 8, 730, (560) * k, 92);
-      if (k === 1) this.txt('writeup listo', X0 + 24, 778, '#05080f', 54, 500);
-    }
-  }
-
-  zorro(t) {
-    const c = this.c, px = 19, ox = 1165, base = 440;
-    const trabaja = t > PASOS[0][0] && t < FIN;
-    const salto = t >= FIN && t < FIN + 2.1 ? Math.abs(Math.sin((t - FIN) * 6)) * 58 : 0;
-    const oy = base + Math.round(Math.sin(t * 2.4) * 4) - salto;
-    const pon = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(ox + x * px, oy + y * px, w * px + 1, h * px + 1); };
-    // Cola que se menea por detrás
-    [0, 1, 2, 3, 4].forEach((i) => {
-      const m = Math.round(Math.sin(t * 4 + i * 0.5) * i * 0.35 * 2) / 2;
-      pon(i > 3 ? COLOR.w : i > 2 ? COLOR.d : COLOR.o, 13.5 + i * 0.55 + m, 14 - i * 1.6, i === 4 ? 2 : 3, 2);
-    });
-    const parpadea = t % 3.1 < 0.15, feliz = t >= FIN;
-    ZORRO.forEach((fila, r) => [...fila].forEach((ch, k) => {
-      if (ch === '.') return;
-      pon(ch === 'e' && (parpadea || feliz) && r === 6 ? COLOR.o : COLOR[ch], k, r, 1, 1);
-    }));
-    if (feliz) { pon(COLOR.k, 3, 7, 3, 1); pon(COLOR.k, 10, 7, 3, 1); }
-    pon('#ffffff', 6, 12, 0.5, 2); pon('#ffffff', 9.5, 12, 0.5, 2); // cordones
-    if (trabaja) {
-      const g = Math.floor(t * 9) % 2;
-      pon(COLOR.w, 2.5, 13.2 - g * 0.6, 2, 1); pon(COLOR.w, 11.5, 12.6 + g * 0.6, 2, 1);
-      pon('#3a4048', 2.5, 14, 11, 4.4); pon('#5a626c', 2.5, 14, 11, 0.4); pon('#5e9bff', 7.5, 15.8, 1, 1);
-    }
+    if (t >= ROOT) { const e = (t - ROOT) % 1.1 / 1.1; c.strokeStyle = `rgba(47,230,160,${1 - e})`; c.lineWidth = 6; c.beginPath(); c.arc(x, y0 + 3 * paso, 28 + e * 60, 0, 7); c.stroke(); }
   }
 }

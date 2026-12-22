@@ -38,7 +38,7 @@ penetración. Es un punto de partida ideal para entrar en la seguridad ofensiva.
 
 - Enumeración a fondo como base de todo.
 - Mucha práctica con máquinas para interiorizar la metodología.
-- Repaso ordenado de los temas de la hoja de abajo.
+- Repaso ordenado de los temas de la hoja.
 
 ## Recursos
 

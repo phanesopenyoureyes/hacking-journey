@@ -25,8 +25,7 @@ maquinas.forEach((m) => (m.data.tecnicas || []).forEach((t) => { tecLabels[t] = 
 <Base activo="maquinas" titulo="Máquinas" descripcion="Writeups de máquinas retiradas de Hack The Box resueltas por Francisco Gutiérrez, filtrables por dificultad, sistema operativo y técnica.">
   <section class="cab">
     <div class="contenedor">
-      <p class="eyebrow">// maquinas</p>
-      <h1>Máquinas</h1>
+      <h1 data-lineas><span class="linea"><span>Máquinas</span></span></h1>
       <p class="tenue cab__desc"><b id="conteo" class="mono">{nPublicadas}</b> writeups publicados{nOtras > 0 && <> · <span class="mono">{nOtras}</span> en curso o pendientes de retirada</>}. Filtra por dificultad, sistema o busca por nombre.</p>
 
       <div class="filtros" id="filtros">
@@ -58,16 +57,16 @@ maquinas.forEach((m) => (m.data.tecnicas || []).forEach((t) => { tecLabels[t] = 
 
   <style>
     .cab { padding-block: clamp(40px, 7vw, 72px) 10px; }
-    .cab h1 { font-size: clamp(3.4rem, 9vw, 7.5rem); margin: 10px 0 6px; }
+    .cab h1 { font-size: clamp(3.4rem, 12vw, 12rem); margin: 0 0 14px; }
     .cab__desc { margin: 0 0 28px; }
     .cab__desc b { color: var(--indigo); }
 
     .filtros { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-    .filtros__buscar { display: flex; align-items: center; gap: 9px; padding: 0 14px; background: var(--panel); border: 1px solid var(--borde); color: var(--texto-tenue); flex: 1 1 260px; min-width: 220px; }
+    .filtros__buscar { border-radius: 999px; display: flex; align-items: center; gap: 9px; padding: 0 14px; background: var(--panel); border: 1px solid var(--borde); color: var(--texto-tenue); flex: 1 1 260px; min-width: 220px; }
     .filtros__buscar:focus-within { border-color: var(--indigo); }
     .filtros__buscar input { border: 0; background: transparent; color: var(--texto); font-family: var(--sans); font-size: 0.92rem; padding: 11px 0; width: 100%; outline: none; }
-    .filtros__grupo { display: flex; flex-wrap: wrap; gap: 6px; background: var(--panel); border: 1px solid var(--borde); padding: 4px; }
-    .pildora { font-family: var(--sans); font-size: 0.86rem; font-weight: 500; color: var(--texto-tenue); background: transparent; border: 0; padding: 7px 14px; cursor: pointer; transition: color 0.15s, background 0.15s; }
+    .filtros__grupo { border-radius: 26px; display: flex; flex-wrap: wrap; gap: 6px; background: var(--panel); border: 1px solid var(--borde); padding: 4px; }
+    .pildora { border-radius: 999px; font-family: var(--sans); font-size: 0.86rem; font-weight: 500; color: var(--texto-tenue); background: transparent; border: 0; padding: 7px 14px; cursor: pointer; transition: color 0.15s, background 0.15s; }
     .pildora:hover { color: var(--texto); }
     .pildora.activa { background: var(--btn-primario-bg); color: var(--btn-primario-tx); }
 

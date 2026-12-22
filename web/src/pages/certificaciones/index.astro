@@ -1,47 +1,33 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import TarjetaFicha from '../../components/TarjetaFicha.astro';
+import TarjetaCert from '../../components/TarjetaCert.astro';
+import { fechaLegible } from '../../lib/datos.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const arte = { ejpt: 'ejpt', 'c1-cambridge': 'cambridge' };
 
 const certs = (await getCollection('certificaciones')).sort((a, b) => String(b.data.fecha).localeCompare(String(a.data.fecha)));
 const prep = (await getCollection('preparacion')).sort((a, b) => String(b.data.fecha).localeCompare(String(a.data.fecha)));
 // "En preparación": preparaciones cuya certificación aún no está obtenida.
 const enPrep = prep.filter((p) => !certs.some((c) => c.data.slug === p.data.slug));
-const badge = (c) => (c.data.situacion === 'obtenida' ? { texto: 'Obtenida', tipo: 'obtenida' } : null);
 ---
 <Base activo="certificaciones" titulo="Certificaciones" descripcion="Certificaciones de ciberseguridad obtenidas y en preparación por Francisco Gutiérrez García.">
   <section class="cab"><div class="contenedor">
-    <p class="eyebrow">// certificaciones</p>
-    <h1>Certificaciones</h1>
-    <p class="tenue">Credenciales obtenidas y lo que estoy preparando ahora.</p>
+    <h1 data-lineas><span class="linea"><span>Certificaciones</span></span></h1>
+    <p class="tenue" data-sube>Los títulos que tengo y el que estoy preparando. Ábrelos: cada uno esconde algo que tocar.</p>
   </div></section>
 
   <section class="contenedor listado">
-    {certs.length === 0 && enPrep.length === 0 && <p class="tenue">Todavía no hay certificaciones publicadas.</p>}
-
-    {certs.length > 0 && (
-      <>
-        <h2 class="grupo-tit">Obtenidas</h2>
-        <div class="rejilla">{certs.map((f) => <TarjetaFicha f={f} rutaBase="certificaciones" badge={badge(f)} />)}</div>
-      </>
-    )}
-
-    {enPrep.length > 0 && (
-      <>
-        <h2 class="grupo-tit grupo-tit--sep">En preparación</h2>
-        <div class="rejilla">{enPrep.map((f) => <TarjetaFicha f={f} rutaBase="preparacion" badge={{ texto: 'En preparación', tipo: 'preparacion' }} />)}</div>
-      </>
-    )}
+    {certs.map(({ data: d }) => <TarjetaCert d={d} href={`${base}/certificaciones/${d.slug}/`} arte={arte[d.slug]} ir="Ver el título"><span class="ok">Obtenida</span> {fechaLegible(String(d.fecha).slice(0, 7))}</TarjetaCert>)}
+    {enPrep.map(({ data: d }) => <TarjetaCert d={d} href={`${base}/preparacion/${d.slug}/`} arte={`hoja-${d.slug}`} ir="Ver cómo lo preparo" prep>En preparación</TarjetaCert>)}
   </section>
 
   <style>
-    .cab { padding-block: clamp(40px, 7vw, 72px) 6px; }
-    .cab h1 { font-size: clamp(3.4rem, 9vw, 7.5rem); margin: 10px 0 6px; }
-    .listado { padding-block: 28px 60px; }
-    .grupo-tit { font-size: 1.1rem; color: var(--texto-tenue); margin: 0 0 16px; font-family: var(--mono); font-weight: 500; letter-spacing: 0.04em; }
-    .grupo-tit--sep { margin-top: 40px; }
-    .rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    @media (max-width: 920px) { .rejilla { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 580px) { .rejilla { grid-template-columns: 1fr; } }
+    .cab { padding-block: clamp(40px, 7vw, 84px) 10px; }
+    .cab h1 { font-size: clamp(3.1rem, 11vw, 11rem); margin: 0 0 14px; }
+    .cab p { font-size: 1.12rem; max-width: 46ch; }
+    .ok { color: var(--verde); font-weight: 600; margin-right: 8px; }
+    .listado { padding-block: 32px 80px; display: grid; gap: 22px; }
   </style>
 </Base>
