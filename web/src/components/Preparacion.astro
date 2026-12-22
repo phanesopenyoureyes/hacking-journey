@@ -4,7 +4,10 @@
 import { getCollection } from 'astro:content';
 const { sigla, datos, labs, enlace } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const wu = Object.fromEntries((await getCollection('maquinas')).filter((m) => (m.data.estado || 'publicado') === 'publicado').map((m) => [m.data.titulo.toLowerCase(), m.data.slug]));
+// Normaliza para casar nombres ignorando mayúsculas, tildes, espacios y signos
+// ("SolidState" de la hoja == "Solid State" del writeup).
+const norm = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const wu = Object.fromEntries((await getCollection('maquinas')).filter((m) => (m.data.estado || 'publicado') === 'publicado').map((m) => [norm(m.data.titulo), m.data.slug]));
 const clase = (d) => `dif--${d.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()}`;
 ---
 <a class="hoja tarjeta-luz" href={enlace} target="_blank" rel="noopener noreferrer" data-sube>
@@ -23,7 +26,7 @@ const clase = (d) => `dif--${d.normalize('NFD').replace(/[\u0300-\u036f]/g, '').
       <details name="temas" open={i === 0}>
         <summary><span class="num">{i + 1}</span><span class="tit">{b.n}</span><span class="tenue">{b.m.length} {b.m.length === 1 ? 'máquina' : 'máquinas'}</span></summary>
         <ol>{b.m.map((m) => {
-          const s = wu[m.n.toLowerCase()];
+          const s = wu[norm(m.n)];
           return <li>{s ? <a href={`${base}/maquinas/${s}/`}>{m.n}</a> : <b>{m.n}</b>}<span class={`d ${clase(m.d)}`}>{m.d}</span><span class="tenue t">{m.t}</span></li>;
         })}</ol>
       </details>
