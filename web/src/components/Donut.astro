@@ -25,8 +25,8 @@ const arcos = segmentos.map((s) => {
         class="donut__arco"
       />
     ))}
-    <text x="80" y="76" text-anchor="middle" class="donut__num">{centro ?? total}</text>
-    {centroSub && <text x="80" y="96" text-anchor="middle" class="donut__sub">{centroSub}</text>}
+    <text x="80" y="86" text-anchor="middle" class="donut__num">{centro ?? total}</text>
+    {centroSub && <text x="80" y="104" text-anchor="middle" class="donut__sub">{centroSub}</text>}
   </svg>
   <ul class="donut__leyenda">
     {arcos.map((a) => (
@@ -36,13 +36,13 @@ const arcos = segmentos.map((s) => {
 </div>
 <style>
   .donut { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
-  .donut svg { width: 150px; height: 150px; flex-shrink: 0; }
+  .donut svg { width: 190px; height: 190px; flex-shrink: 0; }
   .donut__arco { transition: stroke-dasharray 1s cubic-bezier(.2,.8,.2,1); }
-  .donut__num { font-family: var(--display); font-size: 34px; font-weight: 700; fill: var(--texto); }
+  .donut__num { font-family: var(--display); font-size: 44px; font-weight: 900; fill: var(--texto); }
   .donut__sub { font-family: var(--mono); font-size: 10px; fill: var(--texto-tenue); letter-spacing: 0.1em; }
   .donut__leyenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; font-size: 0.9rem; }
   .donut__leyenda li { display: flex; align-items: center; gap: 9px; }
   .donut__leyenda b { font-family: var(--mono); }
   .donut__leyenda .tenue { font-size: 0.8rem; }
-  .donut__punto { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
+  .donut__punto { width: 11px; height: 11px; flex-shrink: 0; }
 </style>

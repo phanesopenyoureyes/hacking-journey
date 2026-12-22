@@ -61,16 +61,4 @@
   ajustarTecnicas();
   window.addEventListener('load', ajustarTecnicas);
   window.addEventListener('resize', reajustar);
-
-  // Revelado al hacer scroll (con red de seguridad: si algo falla, se ve todo).
-  var reveals = document.querySelectorAll('.reveal');
-  if (!('IntersectionObserver' in window)) {
-    reveals.forEach(function (el) { el.classList.add('visible'); });
-  } else {
-    var io = new IntersectionObserver(function (entradas) {
-      entradas.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
-    reveals.forEach(function (el) { io.observe(el); });
-    setTimeout(function () { reveals.forEach(function (el) { el.classList.add('visible'); }); }, 1500);
-  }
 })();
