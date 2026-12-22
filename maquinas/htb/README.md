@@ -24,17 +24,12 @@ La tabla se genera sola con `python scripts/generar-indice.py`. No la edites a m
 | [Devvortex](facil/devvortex/) | Linux | 2026-12-14 | `enumeracion-web`, `fuzzing-vhost`, `joomla`, `cve`, `webshell`, `credenciales-en-bd`, `crackeo-de-hash`, `sudo-misconfig`, `apport` |
 | [Secret](facil/secret/) | Linux | 2026-12-11 | `enumeracion-web`, `exposicion-git`, `falsificacion-jwt`, `inyeccion-de-comandos`, `pwnkit` |
 | [Haystack](facil/haystack/) | Linux | 2026-12-09 | `elasticsearch`, `fuga-de-informacion`, `reutilizacion-de-credenciales`, `pwnkit` |
-| [Spindle](facil/spindle/) | Linux | 2026-12-06 | 🔒 _Máquina activa — write-up al retirarse_ |
 | [Bounty](facil/bounty/) | Windows | 2026-11-30 | `enumeracion-web`, `carga-de-archivos`, `web-config`, `rce`, `seimpersonate`, `juicypotato` |
 | [Networked](facil/networked/) | Linux | 2026-11-25 | `enumeracion-web`, `fuzzing`, `carga-de-archivos`, `webshell`, `inyeccion-de-comandos`, `cron-abuse`, `sudo-misconfig` |
-| [Cohort](facil/cohort/) | Linux | 2026-11-21 | 🔒 _Máquina activa — write-up al retirarse_ |
-| [Enigma](facil/enigma/) | Linux | 2026-11-20 | 🔒 _Máquina activa — write-up al retirarse_ |
-| [Management](facil/management/) | Linux | 2026-11-20 | 🔒 _Máquina activa — write-up al retirarse_ |
 | [Connected](facil/connected/) | Linux | 2026-11-19 | `enumeracion-web`, `freepbx`, `cve`, `inyeccion-sql`, `rce`, `incron`, `suid` |
 | [Mirai](facil/mirai/) | Linux | 2026-11-18 | `credenciales-por-defecto`, `fuzzing`, `pi-hole`, `sudo-misconfig`, `recuperacion-de-datos` |
 | [Active](facil/active/) | Windows | 2026-11-17 | `enumeracion-smb`, `gpp-passwords`, `kerberoasting`, `crackeo-de-hash`, `active-directory` |
 | [Return](facil/return/) | Windows | 2026-11-15 | `ldap-passback`, `captura-de-credenciales`, `winrm`, `server-operators`, `abuso-de-servicio` |
-| [Paperwork](facil/paperwork/) | Linux | 2026-11-14 | 🔒 _Máquina activa — write-up al retirarse_ |
 | [Horizontall](facil/horizontall/) | Linux | 2026-11-11 | `enumeracion-web`, `vhosts`, `strapi`, `cve`, `rce`, `pwnkit` |
 | [Postman](facil/postman/) | Linux | 2026-11-08 | `redis`, `inyeccion-clave-ssh`, `crackeo-de-hash`, `webmin`, `cve` |
 | [Keeper](facil/keeper/) | Linux | 2026-11-07 | `request-tracker`, `credenciales-por-defecto`, `keepass`, `cve`, `clave-ssh` |
