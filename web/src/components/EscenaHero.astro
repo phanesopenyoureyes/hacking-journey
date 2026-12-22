@@ -6,7 +6,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <figure class="escena" id="escena" data-oscuro={`${base}/img/escena-oscuro.webp`} data-claro={`${base}/img/escena-claro.webp`}>
   <canvas aria-hidden="true"></canvas>
-  <img alt="" hidden width="1400" height="1050" />
+  <img alt="" hidden width="1400" height="1050" src={`${base}/img/escena-oscuro.webp`} />
   <figcaption class="sr-only">Ilustración 3D de un ordenador: en el monitor se resuelve la máquina Soccer de Hack The Box, desde el nmap hasta root.</figcaption>
   <i class="mira" aria-hidden="true"></i>
 </figure>

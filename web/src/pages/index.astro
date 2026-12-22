@@ -232,10 +232,8 @@ const personaLd = {
     .hero__prompt span::after { content: ""; display: inline-block; width: 0.58em; height: 1.1em; margin-left: 3px; vertical-align: text-bottom; border-radius: 2px; background: var(--verde); animation: caret 1.05s steps(1) infinite; }
     @keyframes caret { 50% { opacity: 0; } }
     .hero__desc strong { color: var(--texto); }
-    /* Degradado que recorre el nombre, de la primera versión del sitio */
-    .hero__nombre .linea > span { background: linear-gradient(100deg, var(--texto) 30%, var(--plata) 46%, var(--violeta) 56%, var(--texto) 72%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: nombre 9s ease-in-out infinite; }
-    .hero__nombre .linea:nth-child(2) > span { animation-delay: 0.35s; } .hero__nombre .linea:nth-child(3) > span { animation-delay: 0.7s; }
-    @keyframes nombre { 0%, 25% { background-position: 100% 0; } 75%, 100% { background-position: 0 0; } }
+    /* Nombre en color sólido: más legible y sin el degradado decorativo. */
+    .hero__nombre .linea > span { color: var(--texto); }
 
     .perfil { display: flex; align-items: stretch; margin-bottom: clamp(28px, 4vw, 48px); border: 1px solid var(--borde); border-radius: var(--radio); background: color-mix(in srgb, var(--panel) 82%, transparent); overflow: hidden; position: relative; z-index: 2; }
     .perfil__barra { display: flex; align-items: center; gap: 8px; margin: 0; padding: 16px 24px; background: color-mix(in srgb, var(--plata) 10%, transparent); font-size: 0.84rem; color: var(--texto-tenue); }
