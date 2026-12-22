@@ -75,7 +75,7 @@ El fichero `todo.txt` filtra un nombre de usuario, **fergus**:
 Bludit **3.9.2** arrastra varios CVE. El primero, **CVE-2019-17240**, permite **saltarse la protección
 anti–fuerza bruta** del login falsificando la cabecera `X-Forwarded-For`:
 
-![CVE-2019-17240 y demás fallos de Bludit 3.9.2](capturas/blunder-09-cve-17240.png)
+> Detalle oficial del fallo en el NVD: [CVE-2019-17240](https://nvd.nist.gov/vuln/detail/CVE-2019-17240).
 
 Por ese *bypass*, la fuerza bruta **no funciona con hydra ni medusa**; se usa un PoC específico de
 CVE-2019-17240 que sí respeta el truco de la cabecera. Con el usuario `fergus` y un diccionario, la

@@ -123,8 +123,6 @@ El parámetro `id` de `product.php` se concatena **directamente** en la consulta
 
 ![El parámetro id es el campo inyectable](capturas/zipping-27-sqli-id2.png)
 
-![El parámetro id es el campo inyectable](capturas/zipping-28-sqli-id3.png)
-
 Antes de concatenar, un `preg_match` bloquea la petición si el `id` contiene caracteres que no sean dígitos:
 
 ![La petición en Burp](capturas/zipping-29-peticion-burp.png)

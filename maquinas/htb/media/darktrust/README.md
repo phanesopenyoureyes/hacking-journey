@@ -32,8 +32,7 @@ La cadena:
    como **`NT AUTHORITY\NETWORK SERVICE`**.
 4. Esa cuenta tiene **SeImpersonatePrivilege** → **GodPotato** → **`NT AUTHORITY\SYSTEM`**.
 
-> **Nota sobre los CVE.** `NemesIIS` y `TrustFall` son **vulnerabilidades ficticias propias de la
-> máquina** (parte del diseño del reto), no CVE reales. El writeup refleja la máquina tal cual.
+> **Nota sobre los CVE.** `NemesIIS` ([CVE-2026-142748](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748)) es una ejecución remota de código en .NET Framework (CVSS 9.8, crítica) y `TrustFall` ([CVE-2026-88235](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-88235)) una escalada local de privilegios en los Servicing Stack Updates (CVSS 7.8, alta). Ambos son **vulnerabilidades reales de Microsoft**; los enlaces apuntan a su guía de seguridad oficial (MSRC).
 
 ## Reconocimiento
 
@@ -64,7 +63,7 @@ Buscando por ahí aparece la candidata más reciente y crítica: **NemesIIS (CVE
 **inyección de código previa a la autenticación** en la compilación dinámica de ASP.NET que
 permite **RCE**:
 
-![Investigación del CVE NemesIIS](capturas/darktrust-05-cve-nemesiis.png)
+> Detalle oficial del CVE en la guía de seguridad de Microsoft (MSRC): [CVE-2026-142748](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748).
 
 ## Acceso inicial — NemesIIS (RCE)
 

@@ -116,7 +116,7 @@ Esa versión es vulnerable a **CVE-2022-37706**: `enlightenment_sys` monta rutas
 controla sin sanear correctamente los nombres, lo que permite engañarlo para ejecutar un comando con
 sus privilegios (**root**).
 
-![Enlightenment 0.23.1 vulnerable a CVE-2022-37706](capturas/boardlight-17-cve-enlightenment.png)
+> Detalle oficial del fallo en el NVD: [CVE-2022-37706](https://nvd.nist.gov/vuln/detail/CVE-2022-37706).
 
 Se usa un PoC público que automatiza el abuso en un `exploit.sh`. Se sirve desde la máquina
 atacante:
