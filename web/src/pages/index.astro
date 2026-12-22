@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Donut from '../components/Donut.astro';
 import Barras from '../components/Barras.astro';
 import TarjetaMaquina from '../components/TarjetaMaquina.astro';
+import EscenaHero from '../components/EscenaHero.astro';
 import { DIFICULTADES, labelDif, labelSo, etiquetaTecnica, PERFIL, CONTACTO, siglaCert, fechaLegible } from '../lib/datos.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -109,36 +110,7 @@ const personaLd = {
         </div>
       </div>
 
-      <aside class="hero__panel" aria-label="Resumen del perfil">
-        <div class="hero__termbar">
-          <span class="hero__dots" aria-hidden="true"></span>
-          <span class="hero__termtit mono">perfil.sh</span>
-        </div>
-        <p class="hero__termcmd mono">{PERFIL.alias}@htb:~$ ./perfil.sh</p>
-        <dl class="cred">
-          <div class="cred__tile">
-            <dt class="cred__lbl">máquinas resueltas</dt>
-            <dd class="cred__num mono" data-contar={total}>{total}</dd>
-          </div>
-          {obtenida && (
-            <div class="cred__tile">
-              <dt class="cred__lbl">certificación obtenida{obtenida.data.fecha ? ` · ${fechaLegible(obtenida.data.fecha).replace(/^\d+ /, '')}` : ''}</dt>
-              <dd class="cred__num cred__num--txt">{siglaCert(obtenida.data.titulo)}</dd>
-            </div>
-          )}
-          {enPrep && (
-            <div class="cred__tile">
-              <dt class="cred__lbl">certificación en preparación</dt>
-              <dd class="cred__num cred__num--txt">{siglaCert(enPrep.data.titulo)}</dd>
-            </div>
-          )}
-        </dl>
-        <ul class="cred__chips">
-          <li class="chip">{linux} Linux</li>
-          <li class="chip">{windows} Windows</li>
-          <li class="chip">{PERFIL.idioma}</li>
-        </ul>
-      </aside>
+      <EscenaHero writeups={total} />
     </div>
   </section>
 
