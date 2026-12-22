@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  var EMAIL = "fgg170708@proton.me";
+  var EMAIL = "francisco.gutierrez.garcia@protonmail.com";
 
   // --- almacenamiento / cookies del widget de Google ---
   function setCookie(n, v) {

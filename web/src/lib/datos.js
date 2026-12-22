@@ -16,7 +16,7 @@ export const CONTACTO = {
   linkedin: 'https://www.linkedin.com/in/francisco-gutierrez-garcia',
   github: 'https://github.com/phanesopenyoureyes',
   htb: 'https://app.hackthebox.com/users/4011018',
-  email: 'fgg170708@proton.me',
+  email: 'francisco.gutierrez.garcia@protonmail.com',
   repo: 'https://github.com/phanesopenyoureyes/hacking-journey',
 };
 
