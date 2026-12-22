@@ -80,6 +80,9 @@ y documento.
 
 | Máquina | SO | Fecha | Técnicas |
 | --- | --- | --- | --- |
+| [Soccer](maquinas/htb/facil/soccer/) | Linux | 2026-12-21 | `enumeracion-web`, `fuzzing`, `credenciales-por-defecto`, `carga-de-archivos`, `webshell`, `rce`, `fuzzing-vhost`, `inyeccion-sql`, `reutilizacion-de-credenciales`, `gtfobins` |
+| [GoodGames](maquinas/htb/facil/goodgames/) | Linux | 2026-12-18 | `enumeracion-web`, `fuzzing`, `inyeccion-sql`, `crackeo-de-hash`, `reutilizacion-de-credenciales`, `ssti`, `rce`, `escape-de-contenedor` |
+| [Blunder](maquinas/htb/facil/blunder/) | Linux | 2026-12-17 | `enumeracion-web`, `fuzzing`, `bludit`, `cve`, `fuerza-bruta-bypass`, `rce`, `credenciales-en-fichero`, `crackeo-de-hash`, `sudo-misconfig` |
 | [BoardLight](maquinas/htb/facil/boardlight/) | Linux | 2026-12-16 | `enumeracion-web`, `fuzzing-vhost`, `dolibarr`, `cve`, `rce`, `credenciales-en-config`, `reutilizacion-de-credenciales`, `suid`, `enlightenment` |
 | [Analytics](maquinas/htb/facil/analytics/) | Linux | 2026-12-15 | `enumeracion-web`, `metabase`, `cve`, `rce`, `credenciales-en-entorno`, `kernel-exploit`, `gameoverlay` |
 | [Devvortex](maquinas/htb/facil/devvortex/) | Linux | 2026-12-14 | `enumeracion-web`, `fuzzing-vhost`, `joomla`, `cve`, `webshell`, `credenciales-en-bd`, `crackeo-de-hash`, `sudo-misconfig`, `apport` |
@@ -87,7 +90,7 @@ y documento.
 | [Haystack](maquinas/htb/facil/haystack/) | Linux | 2026-12-09 | `elasticsearch`, `fuga-de-informacion`, `reutilizacion-de-credenciales`, `pwnkit` |
 | [Spindle](maquinas/htb/facil/spindle/) | Linux | 2026-12-06 | 🔒 _Máquina activa — write-up al retirarse_ |
 | [Bounty](maquinas/htb/facil/bounty/) | Windows | 2026-11-30 | `enumeracion-web`, `carga-de-archivos`, `web-config`, `rce`, `seimpersonate`, `juicypotato` |
-| [Networked](maquinas/htb/facil/networked/) | Linux | 2026-11-25 | `enumeracion-web`, `fuzzing`, `carga-de-archivos`, `webshell`, `command-injection`, `cron-abuse`, `sudo-misconfig` |
+| [Networked](maquinas/htb/facil/networked/) | Linux | 2026-11-25 | `enumeracion-web`, `fuzzing`, `carga-de-archivos`, `webshell`, `inyeccion-de-comandos`, `cron-abuse`, `sudo-misconfig` |
 | [Cohort](maquinas/htb/facil/cohort/) | Linux | 2026-11-21 | 🔒 _Máquina activa — write-up al retirarse_ |
 | [Enigma](maquinas/htb/facil/enigma/) | Linux | 2026-11-20 | 🔒 _Máquina activa — write-up al retirarse_ |
 | [Management](maquinas/htb/facil/management/) | Linux | 2026-11-20 | 🔒 _Máquina activa — write-up al retirarse_ |
@@ -106,8 +109,8 @@ y documento.
 | [Bank](maquinas/htb/facil/bank/) | Linux | 2026-11-01 | `dns`, `vhosts`, `enumeracion-web`, `carga-de-archivos`, `suid` |
 | [Antique](maquinas/htb/facil/antique/) | Linux | 2026-10-31 | `snmp`, `telnet`, `cups`, `lectura-de-ficheros`, `cve` |
 | [Irked](maquinas/htb/facil/irked/) | Linux | 2026-10-30 | `enumeracion-web`, `unrealircd-backdoor`, `esteganografia`, `suid`, `path-hijacking` |
-| [Buff](maquinas/htb/facil/buff/) | Windows | 2026-10-28 | `enumeracion-web`, `file-upload`, `rce`, `pivoting`, `chisel`, `buffer-overflow` |
-| [ServMon](maquinas/htb/facil/servmon/) | Windows | 2026-10-27 | `ftp-anonimo`, `directory-traversal`, `nvms-1000`, `reutilizacion-de-credenciales`, `nsclient-abuse` |
+| [Buff](maquinas/htb/facil/buff/) | Windows | 2026-10-28 | `enumeracion-web`, `carga-de-archivos`, `rce`, `pivoting`, `chisel`, `buffer-overflow` |
+| [ServMon](maquinas/htb/facil/servmon/) | Windows | 2026-10-27 | `ftp-anonimo`, `path-traversal`, `nvms-1000`, `reutilizacion-de-credenciales`, `nsclient-abuse` |
 | [Cap](maquinas/htb/facil/cap/) | Linux | 2026-10-26 | `idor`, `analisis-de-pcap`, `reutilizacion-de-credenciales`, `linux-capabilities` |
 | [Traverxec](maquinas/htb/facil/traverxec/) | Linux | 2026-10-25 | `enumeracion-web`, `rce`, `crackeo-de-hash`, `sudo-misconfig`, `gtfobins` |
 | [Optimum](maquinas/htb/facil/optimum/) | Windows | 2026-10-24 | `http-file-server`, `rce`, `kernel-exploit` |
@@ -126,6 +129,7 @@ y documento.
 
 | Máquina | SO | Fecha | Técnicas |
 | --- | --- | --- | --- |
+| [Union](maquinas/htb/media/union/) | Linux | 2026-12-19 | `enumeracion-web`, `inyeccion-sql`, `lectura-de-ficheros`, `credenciales-en-fichero`, `reutilizacion-de-credenciales`, `cve`, `pkexec` |
 | [DarkTrust](maquinas/htb/media/darktrust/) | Windows | 2026-12-12 | `iis`, `cve`, `credenciales-winscp`, `dll-hijacking`, `seimpersonate`, `godpotato` |
 | [Certified](maquinas/htb/media/certified/) | Windows | 2026-12-08 | `active-directory`, `bloodhound`, `writeowner`, `genericwrite`, `kerberoasting`, `shadow-credentials`, `adcs-esc9` |
 | [Administrator](maquinas/htb/media/administrator/) | Windows | 2026-12-07 | `active-directory`, `bloodhound`, `genericall`, `forcechangepassword`, `password-safe`, `kerberoasting`, `dcsync` |
@@ -136,7 +140,7 @@ y documento.
 | [Bedside](maquinas/htb/media/bedside/) | Linux | 2026-11-22 | `enumeracion-web`, `fuzzing`, `pdfminer`, `cve`, `deserializacion-pickle`, `rce`, `docker`, `path-traversal`, `clave-ssh`, `sudo-misconfig` |
 | [Solid State](maquinas/htb/media/solid-state/) | Linux | 2026-11-10 | `apache-james`, `credenciales-por-defecto`, `cve`, `rce`, `pop3`, `cron-abuse` |
 | [Querier](maquinas/htb/media/querier/) | Windows | 2026-11-09 | `enumeracion-smb`, `mssql`, `fuga-de-informacion`, `crackeo-de-hash`, `evasion-av`, `gpp-passwords` |
-| [Cronos](maquinas/htb/media/cronos/) | Linux | 2026-11-02 | `dns`, `vhosts`, `inyeccion-sql`, `bypass-autenticacion`, `command-injection`, `cron-abuse` |
+| [Cronos](maquinas/htb/media/cronos/) | Linux | 2026-11-02 | `dns`, `vhosts`, `inyeccion-sql`, `bypass-autenticacion`, `inyeccion-de-comandos`, `cron-abuse` |
 
 ### Insane
 
