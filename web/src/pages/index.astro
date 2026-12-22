@@ -1,8 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Donut from '../components/Donut.astro';
-import Barras from '../components/Barras.astro';
 import TarjetaMaquina from '../components/TarjetaMaquina.astro';
 import EscenaHero from '../components/EscenaHero.astro';
 import { DIFICULTADES, labelDif, labelSo, etiquetaTecnica, PERFIL, CONTACTO, siglaCert, fechaLegible, minutos } from '../lib/datos.js';
@@ -25,35 +23,21 @@ const porDif = DIFICULTADES.map((d) => ({
   dificultad: d,
   valor: maquinas.filter((m) => m.data.dificultad === d).length,
 }));
-const colorDif = { facil: 'var(--dif-facil)', media: 'var(--dif-media)', dificil: 'var(--dif-dificil)', insane: 'var(--dif-insane)' };
-const segDif = porDif.filter((x) => x.valor > 0).map((x) => ({ label: labelDif(x.dificultad), valor: x.valor, color: colorDif[x.dificultad] }));
+
 
 const soCont = {};
 maquinas.forEach((m) => { const s = m.data.so || 'otro'; soCont[s] = (soCont[s] || 0) + 1; });
-// Linux y Windows en dos grises claramente distintos (escala de plata).
-const segSo = Object.entries(soCont).sort((a, b) => b[1] - a[1]).map(([s, v], i) => ({
-  label: labelSo(s), valor: v, color: s === 'linux' ? 'var(--plata)' : s === 'windows' ? 'var(--texto-debil)' : 'var(--borde-fuerte)',
-}));
 
 const tecCont = {};
 maquinas.forEach((m) => (m.data.tecnicas || []).forEach((t) => { tecCont[t] = (tecCont[t] || 0) + 1; }));
-const totalTecnicas = Object.keys(tecCont).length;
-const topTec = Object.entries(tecCont).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t, v]) => ({
+const tecnicas = Object.entries(tecCont).sort((a, b) => b[1] - a[1]).map(([t, v]) => ({
   label: etiquetaTecnica(t), valor: v, href: `${base}/maquinas/?tec=${t}`,
 }));
+const sistemas = Object.entries(soCont).sort((a, b) => b[1] - a[1]);
 
 const herrCont = {};
 maquinas.forEach((m) => (m.data.herramientas || []).forEach((h) => { herrCont[h] = (herrCont[h] || 0) + 1; }));
 const topHerr = Object.entries(herrCont).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([h, v]) => ({ label: h, valor: v }));
-
-// Matriz dificultad × SO (heatmap)
-const sosMatriz = Object.keys(soCont).sort((a, b) => soCont[b] - soCont[a]);
-const difsMatriz = DIFICULTADES.filter((d) => porDif.find((x) => x.dificultad === d)?.valor);
-const matriz = difsMatriz.map((d) => ({
-  dificultad: d,
-  celdas: sosMatriz.map((s) => maquinas.filter((m) => m.data.dificultad === d && (m.data.so || 'otro') === s).length),
-}));
-const maxCelda = Math.max(1, ...matriz.flatMap((f) => f.celdas));
 
 // Portada: las 3 últimas a lo grande y las 4 siguientes en tarjeta.
 // El resumen y la captura salen del propio writeup.
@@ -76,26 +60,17 @@ const siguientes = maquinas.slice(3, 7);
 
 // Fases que sigue cada writeup
 const fases = [
-  { t: 'Reconocimiento', q: '¿Qué hay abierto?', id: 'rec' },
-  { t: 'Enumeración', q: '¿Qué esconde?', id: 'enu' },
-  { t: 'Explotación', q: '¿Por dónde se entra?', id: 'exp' },
-  { t: 'Escalada', q: '¿Cómo se llega a root?', id: 'esc' },
-  { t: 'Mitigación', q: '¿Cómo se habría evitado?', id: 'mit' },
+  { t: 'Reconocimiento', id: 'rec' },
+  { t: 'Enumeración', id: 'enu' },
+  { t: 'Explotación', id: 'exp' },
+  { t: 'Escalada', id: 'esc' },
+  { t: 'Mitigación', id: 'mit' },
 ];
 
 // Credenciales (A1): salen del contenido, nunca hardcodeadas.
-const linux = soCont.linux || 0;
-const windows = soCont.windows || 0;
 // Certificación obtenida (situacion) y en preparación (preparacion sin cert obtenida).
 const obtenida = certs.find((c) => c.data.situacion === 'obtenida' && !(c.data.temas || []).includes('idiomas'));
 const enPrep = preparacion.find((p) => !certs.some((c) => c.data.slug === p.data.slug));
-
-// Contadores animados (A2): bajan a la sección de métricas, sin "fichas de apoyo".
-const contadores = [
-  { num: total, label: 'Máquinas resueltas' },
-  { num: totalTecnicas, label: 'Técnicas distintas' },
-  { num: Object.keys(herrCont).length, label: 'Herramientas usadas' },
-];
 
 // JSON-LD Person (B6): que los buscadores con IA sepan quién soy.
 const personaLd = {
@@ -126,8 +101,8 @@ const personaLd = {
             {PERFIL.nombre.split(' ').map((p, i) => <span class="linea" style={`--d:${i * 110}ms`} aria-hidden="true"><span>{p}</span></span>)}
           </h1>
           <p class="hero__desc" data-sube style="--d:350ms">
-            <strong>Seguridad ofensiva.</strong> En cada máquina explico el porqué de cada paso, no solo el comando, y cierro con la
-            mitigación que habría evitado el fallo.
+            <strong>Writeups de Hack The Box en español.</strong> Úsalos para aprender una técnica, repasar o salir de un
+            atasco, desde el primer escaneo hasta root.
           </p>
           <div class="hero__acciones" data-sube style="--d:450ms">
             <a class="boton boton--primario" href={`${base}/maquinas/`}>Ver máquinas <span class="flecha" aria-hidden="true">→</span></a>
@@ -151,20 +126,10 @@ const personaLd = {
     </div>
   </section>
 
-  <!-- MANIFIESTO: se ilumina palabra a palabra con el scroll -->
-  <section class="manifiesto">
-    <div class="contenedor">
-      <p data-leer>Resuelvo la máquina y explico el <em>porqué</em> de cada paso, dónde me atasqué de verdad y qué habría <em>evitado el fallo</em>. Criterio y método, no solo el resultado.</p>
-    </div>
-  </section>
-
   <!-- MÉTODO -->
   <section class="metodo">
     <div class="contenedor">
-      <h2 class="gigante metodo__tit" data-lineas>
-        <span class="linea"><span>No solo el comando.</span></span>
-        <span class="linea" style="--d:120ms"><span>También el porqué.</span></span>
-      </h2>
+      <h2 class="sr-only">Las fases de cada writeup</h2>
       <ol class="fases" data-cascada>
         {fases.map((f) => (
           <li class={`fase fase--${f.id}`} data-sube>
@@ -176,7 +141,6 @@ const personaLd = {
               {f.id === 'mit' && <g><path opacity=".35" d="M110 8l42 14v24c0 22-18 36-42 44-24-8-42-22-42-44V22z"/><path class="a-check" pathLength="1" d="M90 48l14 15 28-30"/></g>}
             </svg>
             <h3>{f.t}</h3>
-            <p>{f.q}</p>
           </li>
         ))}
       </ol>
@@ -188,8 +152,7 @@ const personaLd = {
     <div class="contenedor">
       <div class="trabajo__cab">
         <h2 class="gigante" data-lineas>
-          <span class="linea"><span>Últimos</span></span>
-          <span class="linea" style="--d:120ms"><span>writeups</span></span>
+          <span class="linea"><span>Lo último</span></span>
         </h2>
         <a class="boton" data-sube href={`${base}/maquinas/`}>Las {total} máquinas <span class="flecha" aria-hidden="true">→</span></a>
       </div>
@@ -222,67 +185,32 @@ const personaLd = {
 
   <!-- CINTA -->
   <div class="cinta-caja"><div class="cinta" aria-hidden="true">
-    {[topTec, topHerr].map((l) => <div class="cinta__tira">{[0, 1, 2, 3].map(() => <span>{l.map((p) => <b>{p.label}</b>)}</span>)}</div>)}
+    {[tecnicas.slice(0, 8), topHerr].map((l) => <div class="cinta__tira">{[0, 1, 2, 3].map(() => <span>{l.map((p) => <b>{p.label}</b>)}</span>)}</div>)}
   </div></div>
 
-  <!-- MÉTRICAS -->
-  <section class="seccion numeros" id="metrics">
+  <!-- WRITE UPS: buscador y atajos para quien viene a aprender -->
+  <section class="seccion explora" id="writeups">
     <div class="contenedor">
-      <h2 class="gigante" data-lineas>
-        <span class="linea"><span>El trabajo,</span></span>
-        <span class="linea" style="--d:120ms"><span>en números</span></span>
-      </h2>
-
-      <div class="stats" id="stats" data-cascada>
-        {contadores.map((s) => (
-          <div class="stat panel reveal">
-            <span class="stat__num mono" data-contar={s.num}>{s.num}</span>
-            <span class="stat__label">{s.label}</span>
-          </div>
-        ))}
-      </div>
-
-      <div class="metrica-grid">
-        <article class="panel metrica reveal">
-          <h3 class="metrica__tit">Por dificultad</h3>
-          <Donut segmentos={segDif} centro={total} centroSub="MÁQUINAS" />
-        </article>
-
-        <article class="panel metrica reveal">
-          <h3 class="metrica__tit">Sistema operativo</h3>
-          <Donut segmentos={segSo} centro={total} centroSub="MÁQUINAS" />
-        </article>
-
-        <article class="panel metrica reveal metrica--ancha">
-          <h3 class="metrica__tit">Técnicas más usadas</h3>
-          <Barras items={topTec} color="var(--plata)" />
-        </article>
-
-        <article class="panel metrica reveal metrica--ancha">
-          <h3 class="metrica__tit">Herramientas más usadas</h3>
-          <Barras items={topHerr} color="var(--texto-tenue)" />
-        </article>
-
-        <article class="panel metrica reveal metrica--full">
-          <h3 class="metrica__tit">Dificultad × sistema operativo</h3>
-          <div class="matriz" style={`--cols:${sosMatriz.length}`}>
-            <span class="matriz__esq"></span>
-            {sosMatriz.map((s) => <span class="matriz__cabcol mono">{labelSo(s)}</span>)}
-            {matriz.map((fila) => (
-              <>
-                <span class={`matriz__cabfila dif dif--${fila.dificultad}`}>{labelDif(fila.dificultad)}</span>
-                {fila.celdas.map((v) => (
-                  <span
-                    class="matriz__celda mono"
-                    data-v={v}
-                    style={`--i:${v / maxCelda}`}
-                    title={`${v} máquina${v === 1 ? '' : 's'}`}
-                  >{v || ''}</span>
-                ))}
-              </>
-            ))}
-          </div>
-        </article>
+      <h2 class="gigante" data-lineas><span class="linea"><span>Write ups</span></span></h2>
+      <p class="explora__intro" data-sube>Busca la máquina que se te resiste o elige la técnica que quieras practicar.</p>
+      <form class="explora__busca" data-sube action={`${base}/maquinas/`} method="get" role="search">
+        <label class="sr-only" for="q">Buscar una máquina o una técnica</label>
+        <input id="q" name="q" type="search" placeholder="Máquina o técnica" autocomplete="off" required />
+        <button class="boton boton--primario" type="submit">Buscar</button>
+      </form>
+      <div class="explora__grupos">
+        <div data-sube>
+          <h3>Dificultad</h3>
+          <ul>{porDif.filter((x) => x.valor).map((x) => <li><a class={`dif--${x.dificultad}`} href={`${base}/maquinas/?dif=${x.dificultad}`}><i></i><span>{labelDif(x.dificultad)}</span></a></li>)}</ul>
+        </div>
+        <div data-sube>
+          <h3>Sistema</h3>
+          <ul>{sistemas.map(([s]) => <li><a href={`${base}/maquinas/?so=${s}`}>{labelSo(s)}</a></li>)}</ul>
+        </div>
+        <div class="explora__tec" data-sube>
+          <h3>Técnica</h3>
+          <ul>{tecnicas.slice(0, 18).map((t) => <li><a href={t.href}>{t.label}</a></li>)}</ul>
+        </div>
       </div>
     </div>
   </section>
@@ -334,22 +262,11 @@ const personaLd = {
       .hero__escena { margin: -10px calc(var(--lado) * -1) 10px; }
     }
 
-    .manifiesto { height: 210vh; }
-    .manifiesto .contenedor { position: sticky; top: 80px; height: calc(100svh - 80px); display: flex; align-items: center; }
-    .manifiesto p { margin: 0; max-width: 21ch; font-family: var(--display); font-weight: 800; font-size: clamp(2.6rem, min(6.6vw, 11.5svh), 6.6rem); line-height: 1.02; letter-spacing: -0.01em; text-wrap: pretty; }
-    .manifiesto em { font-style: normal; color: var(--plata); }
-    .manifiesto :global(.pal) { opacity: calc(0.16 + var(--k, 0) * 0.84); display: inline-block; transform: translateY(calc((1 - var(--k, 0)) * 0.14em)); }
-    :global(.quieto) .manifiesto { height: auto; } :global(.quieto) .manifiesto .contenedor { position: static; }
-    :global(.quieto) .manifiesto :global(.pal) { opacity: 1; transform: none; }
-    :global(html:not(.mov)) .manifiesto { height: auto; }
-
-    .metodo { padding-block: clamp(72px, 11vw, 160px); }
-    .metodo__tit { font-size: clamp(2.9rem, 9vw, 8.6rem); margin: 0 0 clamp(36px, 5vw, 72px); }
+    .metodo { padding-block: clamp(40px, 6vw, 88px); }
     .fases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
     .fase { padding: 22px; background-color: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); }
     .fase svg { display: block; width: 100%; height: auto; margin-bottom: 18px; }
-    .fase h3 { font-family: var(--sans); font-weight: 600; font-size: 1.08rem; margin: 0 0 4px; }
-    .fase p { font-family: var(--mono); font-size: 0.8rem; color: var(--texto-tenue); margin: 0; }
+    .fase h3 { font-family: var(--sans); font-weight: 600; font-size: 1.08rem; margin: 0; }
     @media (hover: hover) {
       .mov .fase.dentro { transition: opacity 0.7s ease, transform 1s var(--salida), translate 0.5s var(--rebote), border-color 0.25s; }
       .fase:hover { border-color: var(--plata); translate: 0 -8px; }
@@ -371,7 +288,7 @@ const personaLd = {
 
     .trabajo { padding-block: clamp(64px, 9vw, 130px); }
     .trabajo__cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; flex-wrap: wrap; margin-bottom: clamp(36px, 5vw, 72px); }
-    .trabajo__cab h2, .numeros h2 { font-size: clamp(3.4rem, 10.5vw, 10rem); margin: 0; }
+    .trabajo__cab h2, .explora h2 { font-size: clamp(3.4rem, 10.5vw, 10rem); margin: 0; }
     /* Los tres últimos se apilan como cartas: cada uno tapa al anterior */
     .pila { display: grid; gap: 28px; margin-bottom: clamp(28px, 4vw, 56px); }
     .proy { display: grid; grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr); gap: clamp(28px, 4.5vw, 72px); align-items: center; padding: clamp(24px, 3.4vw, 52px); background: var(--panel); border: 1px solid var(--borde); border-radius: clamp(24px, 3vw, 40px); }
@@ -402,33 +319,20 @@ const personaLd = {
     .cinta b:nth-child(even) { color: transparent; -webkit-text-stroke: 1px var(--texto-tenue); }
     .cinta b::after { content: ""; width: 14px; height: 14px; margin-inline: 30px; border-radius: 50%; background: var(--grad); }
 
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: clamp(36px, 5vw, 72px) 0 12px; border: 1px solid var(--borde); border-radius: var(--radio); background-color: color-mix(in srgb, var(--panel) 70%, transparent); overflow: hidden; }
-    .stat { border-radius: 0; padding: 34px 32px 28px; background: none; border: 0; display: flex; flex-direction: column; gap: 8px; }
-    .stat + .stat { border-left: 1px solid var(--borde); }
-    .stat__num { align-self: flex-start; padding: 0.06em 0.04em 0.02em 0; background: linear-gradient(160deg, var(--texto) 35%, var(--plata)); -webkit-background-clip: text; background-clip: text; color: transparent; font-family: var(--display); font-size: clamp(4.6rem, 13vw, 12rem); font-weight: 900; line-height: 0.8; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-    .stat__label { font-size: 1rem; color: var(--texto-tenue); }
-    @media (max-width: 680px) { .stats { grid-template-columns: 1fr; } .stat + .stat { border-left: 0; border-top: 1px solid var(--borde); } }
-
-    .metrica-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .metrica { padding: clamp(20px, 2.4vw, 34px); }
-    .metrica__tit { font-family: var(--sans); font-weight: 600; font-size: 1.08rem; margin: 0 0 24px; }
-    .metrica--full { grid-column: 1 / -1; }
-    @media (max-width: 860px) { .metrica-grid { grid-template-columns: 1fr; } .metrica--ancha, .metrica--full { grid-column: auto; } }
-
-    .matriz { display: grid; grid-template-columns: minmax(74px, auto) repeat(var(--cols), 1fr); gap: 8px; align-items: stretch; }
-    .matriz__esq { }
-    .matriz__cabcol { text-align: center; font-size: 0.82rem; color: var(--texto-tenue); padding-bottom: 2px; }
-    /* Etiqueta de fila con color de alto contraste (la dificultad la indica el
-       propio texto, no solo el color): evita el fallo de contraste AA del rosa
-       "Insane" sobre el panel oscuro. */
-    .matriz__cabfila { display: flex; align-items: center; font-size: 0.9rem; font-weight: 600; color: var(--texto); }
-    /* El número es grande y en negrita (texto grande AA) y el índigo se mezcla
-       sobre el panel sólido, no transparente, para mantener el contraste (E3). */
-    .matriz__celda { display: grid; place-items: center; min-height: 54px; border-radius: var(--radio-sm); font-size: 1.2rem; font-weight: 700; color: var(--texto); border: 1px solid var(--borde); background: color-mix(in srgb, var(--indigo) calc(var(--i) * 52%), var(--panel-solido)); transition: transform 0.15s ease; }
-    .matriz__celda:not([data-v="0"]):hover { transform: scale(1.06); }
-    .matriz__celda[data-v="0"] { color: var(--texto-debil); background: var(--panel-solido); }
-
-
+    .explora__intro { margin: 22px 0 0; max-width: 40ch; font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.5; color: var(--texto-tenue); }
+    .explora__busca { display: flex; gap: 8px; max-width: 760px; margin: clamp(28px, 3.5vw, 44px) 0 0; padding: 8px; border: 1px solid var(--borde-fuerte); border-radius: 999px; background: var(--panel); transition: border-color 0.3s, box-shadow 0.3s; }
+    .explora__busca:focus-within { border-color: var(--plata); box-shadow: 0 0 0 4px color-mix(in srgb, var(--plata) 22%, transparent); }
+    .explora__busca input { flex: 1; min-width: 0; padding: 12px 20px; border: 0; background: none; color: var(--texto); font: 400 1.1rem/1.4 var(--sans); outline: 0; }
+    .explora__busca input::placeholder { color: var(--texto-tenue); opacity: 1; }
+    .explora__grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 3.5vw, 44px); margin-top: clamp(36px, 4.5vw, 60px); }
+    .explora__tec { grid-column: 1 / -1; }
+    .explora h3 { margin: 0 0 14px; font-family: var(--sans); font-weight: 600; font-size: 1.08rem; }
+    .explora ul { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .explora li a { display: flex; align-items: center; gap: 9px; padding: 11px 20px; border: 1px solid var(--borde-fuerte); border-radius: 999px; background: color-mix(in srgb, var(--panel) 70%, transparent); color: var(--texto); font-weight: 500; transition: transform 0.45s var(--rebote), border-color 0.3s, background 0.3s; }
+    .explora li a:hover { text-decoration: none; transform: translateY(-4px); border-color: var(--plata); background: color-mix(in srgb, var(--plata) 16%, var(--panel)); }
+    .explora li i { width: 10px; height: 10px; border-radius: 50%; }
+    .explora .dif--facil i { background: var(--dif-facil); } .explora .dif--media i { background: var(--dif-media); } .explora .dif--dificil i { background: var(--dif-dificil); } .explora .dif--insane i { background: var(--dif-insane); }
+    @media (max-width: 760px) { .explora__grupos { grid-template-columns: minmax(0, 1fr); } .explora__busca input { padding-inline: 14px; font-size: 1rem; } }
   </style>
 
   <script is:inline src={`${base}/js/inicio.js`} defer></script>

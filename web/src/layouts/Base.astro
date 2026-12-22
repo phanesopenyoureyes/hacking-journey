@@ -155,7 +155,7 @@ const csp = [
           </div>
         </div>
         <p class="pie__alias" aria-hidden="true">{[...PERFIL.alias].map((l, i) => <span style={`--i:${i}`}>{l}</span>)}</p>
-        <p class="pie__legal mono"><span>{PERFIL.nombre}</span><button class="pie__mov" type="button" data-mov>Pausar animaciones</button><span>Textos CC BY 4.0 · Código Apache 2.0</span></p>
+        <p class="pie__legal mono"><span>{PERFIL.nombre}</span><span>Textos CC BY 4.0 · Código Apache 2.0</span></p>
       </div>
     </footer>
     <div class="progreso" aria-hidden="true"><i></i></div>
@@ -227,8 +227,6 @@ const csp = [
       .pie__alias span { background: linear-gradient(180deg, color-mix(in srgb, var(--plata) 62%, var(--bg)), color-mix(in srgb, var(--violeta) 12%, var(--bg)) 92%); -webkit-background-clip: text; background-clip: text; color: transparent; animation: ola 4.5s calc(var(--i) * 0.16s) ease-in-out infinite; transition: scale 0.5s var(--rebote); transform-origin: bottom; }
       .pie__alias span:hover { scale: 1 1.08; }
       @keyframes ola { 0%, 100% { transform: none; } 50% { transform: translateY(-4%); } }
-      .pie__mov { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-      .pie__mov:hover { color: var(--texto); }
       .pie__legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px; margin: 0; padding-block: 18px 24px; border-top: 1px solid var(--borde); font-size: 0.78rem; color: var(--texto-tenue); }
 
       /* Barra de progreso de lectura, pegada al borde derecho */

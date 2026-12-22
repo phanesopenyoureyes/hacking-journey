@@ -1,10 +1,8 @@
 // Contadores animados de la portada (D5: externalizado, sin script inline).
 (function () {
   var nums = document.querySelectorAll('[data-contar]');
-  var reduce = document.documentElement.classList.contains('quieto');
   function animar(el) {
     var fin = parseInt(el.getAttribute('data-contar'), 10) || 0;
-    if (reduce) { el.textContent = fin; return; }
     var ini = null, dur = 1100;
     function paso(t) {
       if (!ini) ini = t;

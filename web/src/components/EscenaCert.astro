@@ -1,6 +1,6 @@
 ---
 // Escena 3D interactiva de una certificación. Sin WebGL queda una imagen fija y
-// los mandos se ocultan. El botón de pausa para todas las animaciones del sitio.
+// los mandos se ocultan.
 const { tipo } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const destrezas = [['reading', 'Reading'], ['writing', 'Writing'], ['listening', 'Listening'], ['speaking', 'Speaking']];
@@ -14,9 +14,6 @@ const texto = tipo === 'cambridge'
     <canvas aria-hidden="true"></canvas>
     <img alt="" hidden width="1300" height="1000" />
     {tipo === 'ejpt' && nodos.map(([id, n]) => <button class="nodo" type="button" data-nodo={id}>{n}</button>)}
-    <button class="ecert__pausa pausa" type="button" data-mov aria-label="Pausar animaciones">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path class="i-pausa" d="M6 5h4v14H6zM14 5h4v14h-4z"/><path class="i-play" d="M7 4l13 8-13 8z"/></svg>
-    </button>
   </div>
   <figcaption class="sr-only">{texto}</figcaption>
   <div class="mandos">
@@ -38,16 +35,13 @@ const texto = tipo === 'cambridge'
   .nodo.mia { color: var(--verde); border-color: var(--verde); } .nodo.mia::before { background: var(--verde); animation: none; }
   .nodo:hover { background: var(--panel); color: var(--texto); }
   @keyframes late { 50% { scale: 1.6; opacity: 0.5; } }
-  .ecert__pausa { position: absolute; right: 2%; bottom: 2%; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--borde); border-radius: 50%; background: var(--bg); color: var(--texto-tenue); cursor: pointer; }
-  .ecert__pausa:hover { color: var(--texto); border-color: var(--plata); }
-  .i-play, :global(.quieto) .i-pausa { display: none; } :global(.quieto) .i-play { display: block; }
   .mandos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 18px; min-height: 48px; }
   .destrezas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .destrezas button, .otra { padding: 11px 20px; border: 1px solid var(--borde-fuerte); border-radius: 999px; background: color-mix(in srgb, var(--panel) 70%, transparent); color: var(--texto); font: 600 0.95rem/1.2 var(--sans); cursor: pointer; transition: transform 0.45s var(--rebote), background 0.3s, border-color 0.3s, color 0.3s; }
   .destrezas button:hover, .otra:hover { transform: translateY(-3px); border-color: var(--plata); }
   .destrezas button.activa { background: var(--plata); border-color: var(--plata); color: var(--btn-primario-tx); }
   .estado-red { margin: 0; font-weight: 500; text-align: center; } .estado-red.mal { color: var(--dif-dificil); }
-  .fija .mandos, .fija .nodo, .fija .ecert__pausa { display: none; }
+  .fija .mandos, .fija .nodo { display: none; }
   @media (max-width: 600px) { .nodo { font-size: 0.7rem; padding: 5px 9px; } .nodo::before { width: 6px; height: 6px; margin-right: 5px; } }
 </style>
 
@@ -71,10 +65,8 @@ const texto = tipo === 'cambridge'
     pintarNodos(null);
     const nueva = () => crear(lienzo, { tema: tema(), nodos, alCambiar, ligera: matchMedia('(pointer: coarse), (max-width: 760px)').matches });
     let escena = nueva(), visible = true;
-    const quieto = () => document.documentElement.classList.contains('quieto');
-    if (quieto()) escena.fotograma(2.9);
-    const poner = () => escena.mover(!quieto() && visible && !document.hidden);
-    document.addEventListener('mov', poner); document.addEventListener('visibilitychange', poner);
+    const poner = () => escena.mover(visible && !document.hidden);
+    document.addEventListener('visibilitychange', poner);
     new IntersectionObserver((e) => { visible = e[0].isIntersecting; poner(); }).observe(fig);
     fig.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-accion], [data-nodo]'); if (b) escena.accion(b.dataset.accion || b.dataset.nodo); });
     alCambiarTema(() => { escena.destruir(); escena = nueva(); pintarNodos(null); escena.fotograma(2.6); poner(); });

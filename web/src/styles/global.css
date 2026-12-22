@@ -48,10 +48,8 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-/* Todo se anima al entrar. El botón "Pausar animaciones" (escena y pie) pone
-   .quieto en el <html> y para el sitio entero durante la visita. */
+/* Todo se anima al entrar, siempre. */
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-.quieto *, .quieto *::before, .quieto *::after { animation: none !important; transition: none !important; }
 
 body {
   margin: 0;
