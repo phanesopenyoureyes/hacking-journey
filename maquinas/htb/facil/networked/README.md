@@ -5,7 +5,7 @@ plataforma: htb
 so: linux
 dificultad: Fácil
 estado: publicado
-tecnicas: [enumeracion-web, fuzzing, carga-de-archivos, webshell, command-injection, cron-abuse, sudo-misconfig]
+tecnicas: [enumeracion-web, fuzzing, carga-de-archivos, webshell, inyeccion-de-comandos, cron-abuse, sudo-misconfig]
 herramientas: [nmap, ffuf, curl, burpsuite, nc]
 htb: "https://app.hackthebox.com/machines/Networked"
 ---

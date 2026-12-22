@@ -56,3 +56,10 @@ jobs:
       - name: Comprobar que el sitio construye (sincroniza writeups + Astro)
         working-directory: web
         run: npm run build
+
+      - name: Instalar Chromium para la prueba de maquetación
+        working-directory: web
+        run: npx playwright install --with-deps chromium
+      - name: Comprobar que ninguna página se corta (375/768/1366 px)
+        working-directory: web
+        run: npm run test:overflow

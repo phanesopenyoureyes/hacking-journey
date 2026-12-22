@@ -5,7 +5,7 @@ plataforma: htb
 so: windows
 dificultad: Fácil
 estado: publicado
-tecnicas: [enumeracion-web, file-upload, rce, pivoting, chisel, buffer-overflow]
+tecnicas: [enumeracion-web, carga-de-archivos, rce, pivoting, chisel, buffer-overflow]
 herramientas: [nmap, metasploit, msfvenom, chisel, nc]
 htb: "https://app.hackthebox.com/machines/Buff"
 ---

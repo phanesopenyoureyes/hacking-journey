@@ -280,7 +280,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.1
 /* ============================================================
    Prosa (markdown renderizado de los writeups)
    ============================================================ */
-.prosa { max-width: 72ch; font-size: 1rem; }
+.prosa { max-width: 72ch; font-size: 1rem; overflow-wrap: anywhere; }
 .prosa > :first-child { margin-top: 0; }
 .prosa h2 { font-size: 1.5rem; margin: 2.2em 0 0.7em; padding-top: 0.4em; scroll-margin-top: 86px; }
 .prosa h3 { font-size: 1.18rem; margin: 1.8em 0 0.6em; scroll-margin-top: 86px; }
@@ -332,9 +332,14 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 650; line-height: 1.1
 
 .prosa hr { border: 0; border-top: 1px solid var(--borde); margin: 2em 0; }
 
+/* Botones dentro de prosa: su color propio gana al color de enlace (.prosa a) */
+.prosa .boton,
 .prosa .boton-md {
-  display: inline-flex; margin: 0 8px 1em 0; text-decoration: none;
+  display: inline-flex; margin: 0 8px 1em 0; text-decoration: none; color: var(--texto);
 }
+.prosa .boton--primario { color: #fff; }
+.prosa .boton:hover,
+.prosa .boton-md:hover { text-decoration: none; }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 11px; height: 11px; }

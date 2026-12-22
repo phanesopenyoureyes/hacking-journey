@@ -154,7 +154,7 @@ const personaLd = {
       <div class="stats" id="stats">
         {contadores.map((s) => (
           <div class="stat panel reveal">
-            <span class="stat__num mono" data-contar={s.num}>0</span>
+            <span class="stat__num mono" data-contar={s.num}>{s.num}</span>
             <span class="stat__label">{s.label}</span>
           </div>
         ))}
