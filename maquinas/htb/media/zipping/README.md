@@ -12,13 +12,15 @@ htb: "https://app.hackthebox.com/machines/Zipping"
 
 # Zipping
 
+[![Icono de la máquina Zipping en Hack The Box](capturas/zipping-icono.png){ .maquina-icono }](https://app.hackthebox.com/machines/Zipping)
+
 ## Resumen
 
 Máquina **Linux** construida enteramente sobre una aplicación web. El acceso inicial encadena **cuatro** debilidades: una subida de ficheros que descomprime ZIP sin control, lo que permite **leer ficheros del sistema** mediante un *symlink*; una **inyección SQL** en `/shop` cuyo filtro se evade con un salto de línea; el privilegio **`FILE`** de un MySQL que corre como `root`, que convierte la inyección en **escritura de ficheros** (`INTO OUTFILE`); y un **LFI** que ejecuta lo escrito. El resultado es **RCE** como el usuario `rektsu`.
 
-La escalada a **root** es un caso de libro de **library hijacking**: un binario ejecutable con `sudo` carga una biblioteca inexistente desde una ruta sobre la que el usuario tiene escritura.
+La escalada a **root** es un caso de manual de **library hijacking**: un binario ejecutable mediante `sudo` carga una biblioteca inexistente desde una ruta sobre la que el usuario dispone de permisos de escritura.
 
-El valor de la máquina no está en cada fallo por separado, sino en cómo **una capacidad limitada** (leer ficheros, o una inyección sin datos que robar) se transforma en control total al combinarla con la siguiente.
+El interés de la máquina no reside en cada fallo por separado, sino en cómo **una capacidad limitada** (la lectura de ficheros, o una inyección sin datos que exfiltrar) se transforma en control total al encadenarla con la siguiente.
 
 ## Reconocimiento
 
@@ -52,7 +54,7 @@ El formulario solo acepta **PDF dentro de un ZIP**. El primer intento, colar una
 
 ![Intento de incrustar PHP en un PDF](capturas/zipping-08-pdf-con-php.png)
 
-Incrustar el PHP en los metadatos del PDF con `exiftool` **no funciona**: esa herramienta no escribe comentarios en PDF, y el fichero resultante nunca contiene el código. Es un callejón que conviene documentar para no repetirlo:
+Incrustar el PHP en los metadatos del PDF con `exiftool` **no funciona**: esa herramienta no escribe comentarios en PDF, y el fichero resultante nunca contiene el código. Es una vía muerta que conviene documentar para no reincidir en ella:
 
 ![exiftool no escribe metadatos en PDF](capturas/zipping-09-exiftool-pdf.png)
 
@@ -156,7 +158,7 @@ sqlmap -r request.txt -p id --batch --dbms=mysql --random-agent \
 
 ![Tablas de la base de datos zipping](capturas/zipping-34-sqlmap-tablas.png)
 
-La base de datos `zipping` **no contiene usuarios ni datos aprovechables**. La inyección, por la vía clásica de robo de datos, es un callejón sin salida. El valor está en otro sitio: la consulta se ejecuta como **`root`**, que dispone del privilegio **`FILE`**.
+La base de datos `zipping` **no contiene usuarios ni datos aprovechables**. Por la vía clásica de exfiltración de datos, la inyección constituye una vía muerta. El valor reside en otro punto: la consulta se ejecuta como **`root`**, que dispone del privilegio **`FILE`**.
 
 ### De la inyección a RCE: `INTO OUTFILE` + LFI
 
@@ -168,11 +170,11 @@ Con una `UNION` se comprueba qué columna se refleja en la respuesta (la **2**) 
 
 ![El usuario de la base de datos es root](capturas/zipping-37-current-user-root.png)
 
-Aunque `secure_file_priv` aparezca restrictivo, la prueba empírica manda: si `LOAD_FILE` **lee**, `INTO OUTFILE` **escribe**:
+Aunque `secure_file_priv` aparezca restrictivo, prevalece la comprobación empírica: si `LOAD_FILE` **lee**, `INTO OUTFILE` **escribe**:
 
 ![Lectura de ficheros vía SQL](capturas/zipping-38-lfi-lectura.png)
 
-Aquí se cierran dos capacidades parciales en una total. `INTO OUTFILE` permite **dejar un fichero PHP** en disco (en una ruta escribible, como `/dev/shm`), y el **LFI** de `index.php` (`include $page.'.php'`) permite **ejecutarlo**. El contenido del fichero va en hexadecimal para no chocar con las comillas ni con el filtro:
+En este punto convergen dos capacidades parciales en una sola, total. `INTO OUTFILE` permite **depositar un fichero PHP** en disco (en una ruta escribible, como `/dev/shm`), y el **LFI** de `index.php` (`include $page.'.php'`) permite **ejecutarlo**. El contenido del fichero va en hexadecimal para no chocar con las comillas ni con el filtro:
 
 ```sql
 ... UNION SELECT 0x3c3f...3f3e,2,3,4,5,6,7,8 INTO OUTFILE '/dev/shm/sh.php'-- -1
