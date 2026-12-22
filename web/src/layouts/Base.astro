@@ -95,7 +95,7 @@ const csp = [
     <header class="cabecera">
       <div class="contenedor cabecera__fila">
         <a class="marca" href={`${base}/`}>
-          <span class="marca__prompt mono">{PERFIL.alias}@htb</span>
+          <span class="marca__prompt mono notranslate" translate="no">{PERFIL.alias}@htb</span>
           <span class="marca__sep mono">:~$</span>
           <span class="marca__nombre">{PERFIL.nombre}</span>
         </a>
@@ -104,7 +104,7 @@ const csp = [
             <a href={n.href} class={`nav__enlace${activo === n.id ? ' activo' : ''}`}>{n.txt}</a>
           ))}
         </nav>
-        <div class="lang-switch" id="langSwitch" aria-label="Idioma / Language">
+        <div class="lang-switch notranslate" id="langSwitch" translate="no" aria-label="Idioma / Language">
           <button type="button" data-lang="es" title="Español">ES</button>
           <button type="button" data-lang="en" title="English">EN</button>
         </div>
@@ -122,7 +122,7 @@ const csp = [
           <a href={n.href} class={`nav__enlace${activo === n.id ? ' activo' : ''}`}>{n.txt}</a>
         ))}
         <div class="nav-movil__pie">
-          <div class="lang-switch" id="langSwitchMovil" aria-label="Idioma / Language">
+          <div class="lang-switch notranslate" id="langSwitchMovil" translate="no" aria-label="Idioma / Language">
             <button type="button" data-lang="es" title="Español">ES</button>
             <button type="button" data-lang="en" title="English">EN</button>
           </div>
@@ -154,7 +154,7 @@ const csp = [
             <a href={CONTACTO.repo} rel="noopener noreferrer" target="_blank">Repositorio</a>
           </div>
         </div>
-        <p class="pie__alias" aria-hidden="true">{[...PERFIL.alias].map((l, i) => <span style={`--i:${i}`}>{l}</span>)}</p>
+        <p class="pie__alias notranslate" translate="no" aria-hidden="true">{[...PERFIL.alias].map((l, i) => <span style={`--i:${i}`}>{l}</span>)}</p>
         <p class="pie__legal mono"><span>{PERFIL.nombre}</span><span>Textos CC BY 4.0 · Código Apache 2.0</span></p>
       </div>
     </footer>

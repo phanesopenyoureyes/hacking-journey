@@ -29,7 +29,7 @@
   {"n": "Horizontall", "d": "Fácil", "t": "Strapi RCE · port forwarding a Laravel interno"},
   {"n": "Reddish", "d": "Insane", "t": "Pivoting entre redes Docker (Node-RED)"},
   {"n": "Return", "d": "Fácil", "t": "Panel de impresora → credenciales LDAP · Server Operators"},
-  {"n": "Active", "d": "Media", "t": "GPP (cpassword) · Kerberoasting"},
+  {"n": "Active", "d": "Fácil", "t": "GPP (cpassword) · Kerberoasting"},
   {"n": "Cascade", "d": "Media", "t": "Enumeración LDAP/SMB · AD Recycle Bin"},
   {"n": "Resolute", "d": "Media", "t": "Password spraying · DnsAdmins"},
   {"n": "Monteverde", "d": "Media", "t": "Azure AD Connect · credenciales en SMB"},

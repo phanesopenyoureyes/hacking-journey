@@ -17,7 +17,7 @@ const slug = f.data.slug;
 const datos = { ejpt, cpts }[slug];
 const e = ESCENAS[slug];
 ---
-<Base activo="preparacion" titulo={f.data.titulo} descripcion={`Preparación ${f.data.titulo}${f.data.entidad ? ' · ' + f.data.entidad : ''}.`}>
+<Base activo="preparacion" titulo={`Preparación ${f.data.titulo.split(' — ')[0]}`} descripcion={`Preparación ${f.data.titulo}${f.data.entidad ? ' · ' + f.data.entidad : ''}.`}>
   <FichaDetalle f={f} Content={Content} headings={headings} rutaBase="preparacion" etiqueta="preparación" escena={e?.arte} bloques={e?.bloques} pista={e?.pista}
     accion={datos && { href: f.data.enlace, txt: 'Abrir la hoja' }}>
     {datos && <Preparacion sigla={f.data.titulo.split(' — ')[0]} datos={datos} labs={labs[slug]} enlace={f.data.enlace} />}

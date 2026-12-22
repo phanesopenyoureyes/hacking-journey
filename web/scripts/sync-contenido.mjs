@@ -146,9 +146,10 @@ for (const { dir, col, maquinas } of COLECCIONES) {
     const { data, content } = matter(raw);
     const estado = (data.estado || "").trim();
     // Máquinas: además de las publicadas, se muestran las "activa" (bloqueadas,
-    // writeup al retirarse) y "pendiente" (writeup casi listo), como hacía MkDocs.
-    // El resto de colecciones solo muestra lo publicado.
-    const estadosVisibles = maquinas ? ["publicado", "activa", "pendiente"] : ["publicado"];
+    // writeup disponible al retirarse). Las "pendiente" NO se publican: son
+    // writeups a medias; se guardan en el repo como borrador pero no salen en la
+    // web (lo que dice la GUIA). El resto de colecciones solo muestra lo publicado.
+    const estadosVisibles = maquinas ? ["publicado", "activa"] : ["publicado"];
     if (!estadosVisibles.includes(estado)) continue;
 
     const slug = slugDe(file);

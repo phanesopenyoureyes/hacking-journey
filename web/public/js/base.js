@@ -37,6 +37,9 @@
   function ajustarTecnicas() {
     var listas = document.querySelectorAll('.tarjeta__tecnicas');
     Array.prototype.forEach.call(listas, function (ul) {
+      // No medir tarjetas ocultas por un filtro: su ancho es 0 y daría una medida
+      // falsa. Se reajustan cuando el filtro las vuelve a mostrar (ver aplicar()).
+      if (ul.offsetParent === null) return;
       var mas = ul.querySelector('.tec-mas');
       var chips = Array.prototype.slice.call(ul.querySelectorAll('.tec'));
       chips.forEach(function (c) { c.hidden = false; });
@@ -55,6 +58,9 @@
       }
     });
   }
+  // Se expone para que el listado de máquinas la vuelva a llamar al filtrar
+  // (maquinas.js se carga antes que este script, de ahí la comprobación allí).
+  window.ajustarTecnicas = ajustarTecnicas;
   var tReaj;
   function reajustar() { clearTimeout(tReaj); tReaj = setTimeout(ajustarTecnicas, 120); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarTecnicas);
