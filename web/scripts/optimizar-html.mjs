@@ -24,7 +24,7 @@ for (const fichero of htmls(RAIZ)) {
   const html = readFileSync(fichero, 'utf8');
   let primera = true;
   let cambiado = false;
-  const nuevo = html.replace(/<img\b([^>]*)>/gi, (etiqueta, attrs) => {
+  let nuevo = html.replace(/<img\b([^>]*)>/gi, (etiqueta, attrs) => {
     // No tocar imágenes que ya declaran loading (iconos de tarjeta, etc.).
     if (/\bloading\s*=/.test(attrs)) { primera = false; return etiqueta; }
     imagenes++;
@@ -33,6 +33,13 @@ for (const fichero of htmls(RAIZ)) {
     primera = false;
     const decoding = /\bdecoding\s*=/.test(attrs) ? '' : ' decoding="async"';
     return `<img${attrs} loading="${loading}"${decoding}>`;
+  });
+  // B13: el código de los writeups (bloques <pre> de Shiki y <code> en línea) no
+  // debe traducirse con el widget de Google Translate. Se marca translate="no".
+  nuevo = nuevo.replace(/<(pre|code)\b((?:[^>]*))>/gi, (etiqueta, tag, attrs) => {
+    if (/\btranslate\s*=/.test(attrs)) return etiqueta;
+    cambiado = true;
+    return `<${tag}${attrs} translate="no">`;
   });
   if (cambiado) { writeFileSync(fichero, nuevo); tocados++; }
 }
