@@ -5,7 +5,7 @@ plataforma: htb
 so: windows
 dificultad: Fácil
 estado: publicado
-tecnicas: [ftp-anonimo, directory-traversal, nvms-1000, reutilizacion-de-credenciales, nsclient-abuse]
+tecnicas: [ftp-anonimo, path-traversal, nvms-1000, reutilizacion-de-credenciales, nsclient-abuse]
 herramientas: [nmap, ffuf, metasploit, ssh]
 htb: "https://app.hackthebox.com/machines/ServMon"
 ---

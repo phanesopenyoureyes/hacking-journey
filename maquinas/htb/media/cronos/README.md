@@ -5,7 +5,7 @@ plataforma: htb
 so: linux
 dificultad: Media
 estado: publicado
-tecnicas: [dns, vhosts, inyeccion-sql, bypass-autenticacion, command-injection, cron-abuse]
+tecnicas: [dns, vhosts, inyeccion-sql, bypass-autenticacion, inyeccion-de-comandos, cron-abuse]
 herramientas: [nmap, dig, ffuf, sqlmap, nc]
 htb: "https://app.hackthebox.com/machines/Cronos"
 ---
