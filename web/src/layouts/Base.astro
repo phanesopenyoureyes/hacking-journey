@@ -29,7 +29,7 @@ const desc = descripcion || 'Writeups propios de máquinas retiradas de Hack The
 //   coste de ofrecer la traducción automática en cliente; solo afecta a quien
 //   pulsa "EN". Si algún día se quita el selector, se pueden borrar estas líneas.
 const hashScriptInline = 'sha256-QrU9Fxi40neYpt2jrCU61mcBxT5FXNc849indm98jVo=';
-const GT = 'https://translate.google.com https://translate.googleapis.com https://www.gstatic.com https://www.google.com';
+const GT = 'https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://www.gstatic.com https://www.google.com';
 const csp = [
   "default-src 'self'",
   "base-uri 'self'",
@@ -39,7 +39,7 @@ const csp = [
   `style-src 'self' 'unsafe-inline' ${GT}`,
   `script-src 'self' 'unsafe-eval' '${hashScriptInline}' ${GT}`,
   `connect-src 'self' ${GT}`,
-  `frame-src ${GT}`,
+  `frame-src 'self' ${GT}`,
   "form-action 'self'",
   "manifest-src 'self'",
   "upgrade-insecure-requests",
