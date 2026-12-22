@@ -5,7 +5,7 @@ import Donut from '../components/Donut.astro';
 import Barras from '../components/Barras.astro';
 import TarjetaMaquina from '../components/TarjetaMaquina.astro';
 import EscenaHero from '../components/EscenaHero.astro';
-import { DIFICULTADES, labelDif, labelSo, etiquetaTecnica, PERFIL, CONTACTO, siglaCert, fechaLegible } from '../lib/datos.js';
+import { DIFICULTADES, labelDif, labelSo, etiquetaTecnica, PERFIL, CONTACTO, siglaCert, fechaLegible, minutos } from '../lib/datos.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -62,11 +62,15 @@ const proyectos = maquinas.slice(0, 3).map((m) => {
   const parrafo = limpiar((m.body.split(/^## Resumen\s*$/m)[1] || '').trim().split(/\n\s*\n/)[0] || '');
   const frases = parrafo.match(/.+?[.;…](?=\s|$)/g) || [parrafo];
   let resumen = '';
-  for (const f of frases) { if (resumen && (resumen + f).length > 260) break; resumen += f; }
+  for (const f of frases) { if (resumen && resumen.length > 110 && (resumen + f).length > 300) break; resumen += f; }
   resumen = resumen.trim().replace(/;$/, '.');
+  // Frase literal de "Lo que me costó": la que habla del atasco; si no, la primera
+  const costo = limpiar((m.body.split(/^## Lo que me cost[^\n]*$/m)[1] || '').split(/^## /m)[0]).match(/.+?[.](?=\s|$)/g) || [];
+  const cabe = costo.map((f) => f.trim()).filter((f) => f.length > 50 && f.length < 320);
+  const cita = cabe.find((f) => /dolor de cabeza|más me cost/i.test(f) && !/^La segunda/.test(f)) || cabe.find((f) => /cost|atasc|buen rato/i.test(f)) || cabe[0];
   const imgs = [...m.body.matchAll(/<img src="([^"]+)" alt="([^"]*)"(?! class="icono")/g)].map(([, src, alt]) => ({ src, alt }));
   const img = imgs.find((i) => /web principal/i.test(i.alt)) || imgs.find((i) => /-web\.(png|webp)$/.test(i.src)) || imgs[0];
-  return { m, d: m.data, resumen, img };
+  return { m, d: m.data, resumen, img, cita, min: minutos(m.body) };
 });
 const siguientes = maquinas.slice(3, 7);
 
@@ -78,7 +82,6 @@ const fases = [
   { t: 'Escalada', q: '¿Cómo se llega a root?', id: 'esc' },
   { t: 'Mitigación', q: '¿Cómo se habría evitado?', id: 'mit' },
 ];
-const palabras = [...topTec.map((t) => t.label), ...topHerr.map((h) => h.label)];
 
 // Credenciales (A1): salen del contenido, nunca hardcodeadas.
 const linux = soCont.linux || 0;
@@ -114,14 +117,16 @@ const personaLd = {
 
 <Base activo="inicio" jsonld={personaLd}>
   <section class="hero">
+    <div class="rayos" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="contenedor">
       <div class="hero__grid">
         <div class="hero__texto">
+          <p class="hero__prompt mono" aria-hidden="true"><b>{PERFIL.alias}@htb:~$</b> <span data-teclea>whoami</span></p>
           <h1 class="hero__nombre" data-lineas aria-label={PERFIL.nombre}>
             {PERFIL.nombre.split(' ').map((p, i) => <span class="linea" style={`--d:${i * 110}ms`} aria-hidden="true"><span>{p}</span></span>)}
           </h1>
           <p class="hero__desc" data-sube style="--d:350ms">
-            Seguridad ofensiva. En cada máquina explico el porqué de cada paso, no solo el comando, y cierro con la
+            <strong>Seguridad ofensiva.</strong> En cada máquina explico el porqué de cada paso, no solo el comando, y cierro con la
             mitigación que habría evitado el fallo.
           </p>
           <div class="hero__acciones" data-sube style="--d:450ms">
@@ -134,12 +139,22 @@ const personaLd = {
         </div>
         <div class="hero__escena"><EscenaHero writeups={total} /></div>
       </div>
-      <dl class="hero__datos">
-        <div><dt>Máquinas resueltas</dt><dd>{total}</dd></div>
-        {obtenida && <div><dt>Certificación</dt><dd>{siglaCert(obtenida.data.titulo)}</dd></div>}
-        {enPrep && <div><dt>En preparación</dt><dd>{siglaCert(enPrep.data.titulo)}</dd></div>}
-        <div><dt>Inglés</dt><dd>C1 Cambridge</dd></div>
-      </dl>
+      <div class="perfil" data-sube style="--d:650ms">
+        <p class="perfil__barra mono" aria-hidden="true"><i></i><i></i><i></i><span>perfil.sh</span></p>
+        <dl>
+          <div><dt>Máquinas resueltas</dt><dd data-contar={total}>{total}</dd></div>
+          {obtenida && <div><dt>Certificación</dt><dd>{siglaCert(obtenida.data.titulo)}</dd></div>}
+          {enPrep && <div><dt>En preparación</dt><dd>{siglaCert(enPrep.data.titulo)}</dd></div>}
+          <div><dt>Inglés</dt><dd>C1 Cambridge</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- MANIFIESTO: se ilumina palabra a palabra con el scroll -->
+  <section class="manifiesto">
+    <div class="contenedor">
+      <p data-leer>Las máquinas las resuelvo yo. Cuento el <em>porqué</em> de cada paso, dónde me atasqué de verdad y qué habría <em>evitado el fallo</em>. Criterio y método, no solo el resultado.</p>
     </div>
   </section>
 
@@ -179,23 +194,25 @@ const personaLd = {
         <a class="boton" data-sube href={`${base}/maquinas/`}>Las {total} máquinas <span class="flecha" aria-hidden="true">→</span></a>
       </div>
 
-      {proyectos.map(({ d, resumen, img }) => (
+      <div class="pila">
+      {proyectos.map(({ d, resumen, img, cita, min }) => (
         <article class="proy">
           <div class="proy__txt">
-            <p class="mono proy__meta" data-sube><span class={`dif dif--${d.dificultad}`}>{labelDif(d.dificultad)}</span> {labelSo(d.so)} <span class="tenue">{fechaLegible(d.fecha)}</span></p>
+            <p class="mono proy__meta" data-sube><span class={`dif dif--${d.dificultad}`}>{labelDif(d.dificultad)}</span> {labelSo(d.so)} <span class="tenue">{min} min de lectura</span></p>
             <h3 class="gigante" data-lineas><span class="linea"><span>{d.titulo}</span></span></h3>
             <p class="proy__res" data-sube>{resumen}</p>
-            <ul class="proy__tec" data-sube>{(d.tecnicas || []).slice(0, 4).map((t) => <li class="chip">{etiquetaTecnica(t)}</li>)}</ul>
+            {cita && <blockquote class="proy__cita" data-sube><span>Lo que me costó</span>{cita}</blockquote>}
             <a class="proy__ir" data-sube href={`${base}/maquinas/${d.slug}/`}>Leer el writeup <span aria-hidden="true">→</span><span class="sr-only"> de {d.titulo}</span></a>
           </div>
           {img && (
             <a class="ventana" data-sube href={`${base}/maquinas/${d.slug}/`} tabindex="-1" aria-hidden="true">
-              <span class="ventana__barra mono"><i></i><i></i><i></i>{d.slug}.htb</span>
-              <span class="ventana__img"><img src={img.src} alt="" loading="lazy" data-parallax="-46" /></span>
+              <span class="ventana__caja" data-inclina><span class="ventana__barra mono"><i></i><i></i><i></i>{d.slug}.htb</span>
+              <span class="ventana__img"><img src={img.src} alt="" loading="lazy" data-mini data-parallax="-46" /></span></span>
             </a>
           )}
         </article>
       ))}
+      </div>
 
       <div class="rejilla-maquinas" data-cascada>
         {siguientes.map((m) => <TarjetaMaquina m={m} />)}
@@ -204,9 +221,9 @@ const personaLd = {
   </section>
 
   <!-- CINTA -->
-  <div class="cinta" aria-hidden="true">
-    <div class="cinta__tira">{[0, 1].map(() => <span>{palabras.map((p) => <b>{p}</b>)}</span>)}</div>
-  </div>
+  <div class="cinta-caja"><div class="cinta" aria-hidden="true">
+    {[topTec, topHerr].map((l) => <div class="cinta__tira">{[0, 1, 2, 3].map(() => <span>{l.map((p) => <b>{p.label}</b>)}</span>)}</div>)}
+  </div></div>
 
   <!-- MÉTRICAS -->
   <section class="seccion numeros" id="metrics">
@@ -285,40 +302,71 @@ const personaLd = {
   </section>
 
   <style>
-    .hero { overflow-x: clip; }
-    .hero__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; min-height: min(calc(100svh - 190px), 760px); }
-    .hero__texto { position: relative; z-index: 2; padding-block: 28px; }
-    .hero__nombre { font-size: clamp(4.2rem, 8.4vw, 8.2rem); line-height: 0.93; margin: 0; }
-    .hero__desc { font-size: clamp(1.05rem, 1.45vw, 1.28rem); line-height: 1.5; color: var(--texto-tenue); max-width: 35ch; margin: 28px 0 0; }
-    .hero__acciones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
-    .hero__nota { margin: 30px 0 0; padding-left: 14px; border-left: 2px solid var(--borde-fuerte); font-size: 0.92rem; color: var(--texto-tenue); }
+    .hero { position: relative; overflow-x: clip; }
+    .hero__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; min-height: min(calc(100svh - 215px), 740px); }
+    .hero__texto { position: relative; z-index: 2; padding-block: 20px; }
+    .hero__nombre { font-size: clamp(4.2rem, min(8vw, 13.5svh), 8rem); line-height: 0.93; margin: 0; }
+    .hero__desc { font-size: clamp(1.05rem, 1.45vw, 1.28rem); line-height: 1.5; color: var(--texto-tenue); max-width: 35ch; margin: 22px 0 0; }
+    .hero__acciones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+    .hero__nota { margin: 22px 0 0; padding-left: 14px; border-left: 2px solid var(--borde-fuerte); font-size: 0.92rem; color: var(--texto-tenue); }
     .hero__nota a { color: inherit; text-decoration: underline; text-decoration-color: var(--borde-fuerte); text-underline-offset: 4px; }
     .hero__nota a:hover { color: var(--texto); text-decoration-color: currentColor; }
     /* La escena se sale de su columna: es lo primero que se ve */
-    .hero__escena { margin: -2% -5% -2% -11%; }
-    .hero__datos { display: flex; flex-wrap: wrap; gap: 14px 52px; margin: 0; padding: 18px 0 30px; border-top: 1px solid var(--borde-fuerte); position: relative; z-index: 2; }
-    .hero__datos dt { font-family: var(--mono); font-size: 0.78rem; color: var(--texto-tenue); }
-    .hero__datos dd { margin: 2px 0 0; font-weight: 600; font-size: 1.05rem; }
+    .hero__escena { margin: -1% -6% -1% -7%; }
+    .hero__prompt { margin: 0 0 14px; font-size: 0.98rem; color: var(--texto-tenue); }
+    .hero__prompt b { color: var(--verde); font-weight: 500; }
+    .hero__prompt span::after { content: ""; display: inline-block; width: 0.58em; height: 1.1em; margin-left: 3px; vertical-align: text-bottom; border-radius: 2px; background: var(--verde); animation: caret 1.05s steps(1) infinite; }
+    @keyframes caret { 50% { opacity: 0; } }
+    .hero__desc strong { color: var(--texto); }
+    /* Degradado que recorre el nombre, de la primera versión del sitio */
+    .hero__nombre .linea > span { background: linear-gradient(100deg, var(--texto) 30%, var(--plata) 46%, var(--violeta) 56%, var(--texto) 72%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: nombre 9s ease-in-out infinite; }
+    .hero__nombre .linea:nth-child(2) > span { animation-delay: 0.35s; } .hero__nombre .linea:nth-child(3) > span { animation-delay: 0.7s; }
+    @keyframes nombre { 0%, 25% { background-position: 100% 0; } 75%, 100% { background-position: 0 0; } }
+
+    .perfil { display: flex; align-items: stretch; margin-bottom: clamp(28px, 4vw, 48px); border: 1px solid var(--borde); border-radius: var(--radio); background: color-mix(in srgb, var(--panel) 82%, transparent); overflow: hidden; position: relative; z-index: 2; }
+    .perfil__barra { display: flex; align-items: center; gap: 8px; margin: 0; padding: 16px 24px; background: color-mix(in srgb, var(--plata) 10%, transparent); font-size: 0.84rem; color: var(--texto-tenue); }
+    .perfil__barra i, .ventana__barra i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; } .perfil__barra i:nth-of-type(2), .ventana__barra i:nth-of-type(2) { background: #febc2e; } .perfil__barra i:nth-of-type(3), .ventana__barra i:nth-of-type(3) { background: #28c840; margin-right: 8px; }
+    .perfil dl { display: flex; flex-wrap: wrap; justify-content: space-between; flex: 1; gap: 14px 40px; margin: 0; padding: 16px 32px; }
+    .perfil dt { font-size: 0.84rem; color: var(--texto-tenue); }
+    .perfil dd { margin: 0; font-weight: 600; font-size: 1.12rem; font-variant-numeric: tabular-nums; }
+    @media (max-width: 760px) { .perfil { flex-direction: column; } .perfil dl { display: grid; grid-template-columns: 1fr 1fr; padding: 18px 24px 22px; } }
+
+    /* Pulsos de luz que corren por la rejilla del fondo */
+    .rayos { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .rayos i { position: absolute; border-radius: 2px; opacity: 0; }
+    .rayos i:nth-child(odd) { width: 1px; height: 140px; top: -140px; background: linear-gradient(transparent, var(--plata)); animation: cae 7s linear infinite; }
+    .rayos i:nth-child(even) { width: 160px; height: 1px; left: -160px; background: linear-gradient(90deg, transparent, var(--violeta)); animation: cruza 9s linear infinite; }
+    .rayos i:nth-child(1) { left: 480px; } .rayos i:nth-child(3) { left: 1120px; animation-delay: 2.6s; } .rayos i:nth-child(5) { left: 80px; animation-delay: 4.8s; }
+    .rayos i:nth-child(2) { top: 80px; animation-delay: 1.4s; } .rayos i:nth-child(4) { top: 560px; animation-delay: 5.2s; }
+    @keyframes cae { 0% { transform: none; opacity: 0; } 8%, 50% { opacity: 0.9; } 70%, 100% { transform: translateY(1100px); opacity: 0; } }
+    @keyframes cruza { 0% { transform: none; opacity: 0; } 8%, 50% { opacity: 0.9; } 75%, 100% { transform: translateX(110vw); opacity: 0; } }
     @media (max-width: 960px) {
       .hero__grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
       .hero__nombre { font-size: clamp(4.2rem, 21vw, 9rem); }
       .hero__escena { margin: -10px calc(var(--lado) * -1) 10px; }
     }
 
+    .manifiesto { height: 210vh; }
+    .manifiesto .contenedor { position: sticky; top: 80px; height: calc(100svh - 80px); display: flex; align-items: center; }
+    .manifiesto p { margin: 0; max-width: 21ch; font-family: var(--display); font-weight: 800; font-size: clamp(2.6rem, min(6.6vw, 11.5svh), 6.6rem); line-height: 1.02; letter-spacing: -0.01em; text-wrap: pretty; }
+    .manifiesto em { font-style: normal; color: var(--plata); }
+    .manifiesto :global(.pal) { opacity: calc(0.16 + var(--k, 0) * 0.84); display: inline-block; transform: translateY(calc((1 - var(--k, 0)) * 0.14em)); }
+    :global(.quieto) .manifiesto { height: auto; } :global(.quieto) .manifiesto .contenedor { position: static; }
+    :global(.quieto) .manifiesto :global(.pal) { opacity: 1; transform: none; }
+    :global(html:not(.mov)) .manifiesto { height: auto; }
+
     .metodo { padding-block: clamp(72px, 11vw, 160px); }
     .metodo__tit { font-size: clamp(2.9rem, 9vw, 8.6rem); margin: 0 0 clamp(36px, 5vw, 72px); }
     .fases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-    .fase { padding: 18px; background: var(--panel); border: 1px solid var(--borde); }
+    .fase { padding: 22px; background-color: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); }
     .fase svg { display: block; width: 100%; height: auto; margin-bottom: 18px; }
     .fase h3 { font-family: var(--sans); font-weight: 600; font-size: 1.08rem; margin: 0 0 4px; }
     .fase p { font-family: var(--mono); font-size: 0.8rem; color: var(--texto-tenue); margin: 0; }
     @media (hover: hover) {
-      .mov .fase.dentro { transition: opacity 0.7s ease, transform 1s var(--salida), background 0.25s, color 0.25s; }
-      .fase:hover { background: var(--btn-primario-bg); color: var(--btn-primario-tx); }
-      .fase:hover p { color: inherit; }
+      .mov .fase.dentro { transition: opacity 0.7s ease, transform 1s var(--salida), translate 0.5s var(--rebote), border-color 0.25s; }
+      .fase:hover { border-color: var(--plata); translate: 0 -8px; }
     }
     .a-radar, .a-punto, .a-lupa, .a-flecha, .a-sube, .a-check { color: var(--plata); }
-    .fase:hover :is(.a-radar, .a-punto, .a-lupa, .a-flecha, .a-sube, .a-check) { color: inherit; }
     .a-radar { transform-origin: 110px 48px; animation: radar 3.4s linear infinite; }
     .a-punto { animation: parpadeo 3.4s 0.45s infinite; } .a-punto--2 { animation-delay: 2.1s; }
     .a-lupa { animation: lupa 4.2s var(--salida) infinite; }
@@ -336,34 +384,40 @@ const personaLd = {
     .trabajo { padding-block: clamp(64px, 9vw, 130px); }
     .trabajo__cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; flex-wrap: wrap; margin-bottom: clamp(36px, 5vw, 72px); }
     .trabajo__cab h2, .numeros h2, .cierre h2 { font-size: clamp(3.4rem, 10.5vw, 10rem); margin: 0; }
-    .proy { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); gap: clamp(28px, 6vw, 96px); align-items: center; padding-block: clamp(28px, 3.4vw, 48px); border-top: 1px solid var(--borde-fuerte); }
+    /* Los tres últimos se apilan como cartas: cada uno tapa al anterior */
+    .pila { display: grid; gap: 28px; margin-bottom: clamp(28px, 4vw, 56px); }
+    .proy { display: grid; grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr); gap: clamp(28px, 4.5vw, 72px); align-items: center; padding: clamp(24px, 3.4vw, 52px); background: var(--panel); border: 1px solid var(--borde); border-radius: clamp(24px, 3vw, 40px); }
+    @media (min-width: 1000px) and (min-height: 760px) {
+      .proy { position: sticky; top: 104px; min-height: min(calc(100svh - 140px), 700px); transform-origin: 50% 0; box-shadow: 0 -18px 50px -30px rgba(20, 34, 90, 0.5); }
+    }
     .proy__meta { display: flex; gap: 14px; margin: 0 0 12px; font-size: 0.86rem; }
-    .proy h3 { font-size: clamp(3.1rem, 6.4vw, 6.2rem); margin: 0; overflow-wrap: anywhere; }
+    .proy h3 { font-size: clamp(3.1rem, 5.8vw, 5.6rem); margin: 0; overflow-wrap: anywhere; }
     .proy__res { margin: 20px 0 0; color: var(--texto-tenue); font-size: 1.05rem; line-height: 1.55; max-width: 48ch; overflow-wrap: anywhere; }
-    .proy__tec { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-    .proy__ir { display: inline-block; margin-top: 26px; font-weight: 600; font-size: 1.08rem; padding-block: 6px; background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size 0.45s var(--salida); }
+    .proy__cita { margin: 22px 0 0; padding: 16px 20px; border-radius: 18px; background: color-mix(in srgb, var(--plata) 9%, transparent); font-size: 1rem; line-height: 1.5; max-width: 52ch; overflow-wrap: anywhere; }
+    .proy__cita span { display: block; margin-bottom: 4px; font-weight: 600; font-size: 0.86rem; color: var(--plata); }
+    .proy__ir { display: inline-block; margin-top: 26px; font-weight: 600; font-size: 1.08rem; padding-block: 6px; color: var(--plata); background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size 0.45s var(--salida); }
     .proy__ir:hover { text-decoration: none; background-size: 100% 2px; }
-    .ventana { display: block; background: #121416; border: 1px solid #121416; }
-    .ventana__barra { display: flex; align-items: center; gap: 7px; height: 38px; padding-inline: 14px; color: #a4a9af; font-size: 0.78rem; }
-    .ventana__barra i { width: 8px; height: 8px; border-radius: 50%; background: #484d53; } .ventana__barra i:last-of-type { margin-right: 8px; }
+    .ventana { display: block; perspective: 1200px; }
+    .ventana__caja { display: block; overflow: hidden; border-radius: var(--radio); background: #10162b; border: 1px solid #242d4c; box-shadow: 0 34px 70px -34px rgba(20, 34, 90, 0.55); transform: rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg)); transition: transform 0.5s var(--salida); }
+    .ventana__barra { display: flex; align-items: center; gap: 7px; height: 44px; padding-inline: 20px; color: #a6aecc; font-size: 0.82rem; }
     .ventana__img { display: block; overflow: hidden; aspect-ratio: 16 / 9; }
-    .ventana__img img { display: block; width: 100%; height: 118%; margin-top: -4%; object-fit: cover; object-position: top; filter: grayscale(1) contrast(1.06); transition: filter 0.6s; }
-    .proy:hover .ventana__img img { filter: none; }
-    @media (hover: none) { .ventana__img img { filter: none; } }
+    .ventana__img img { display: block; width: 100%; height: 118%; margin-top: -4%; object-fit: cover; object-position: top; filter: saturate(0.85); transition: filter 0.6s, scale 1.2s var(--salida); }
+    .proy:hover .ventana__img img { filter: none; scale: 1.05; }
     @media (max-width: 860px) { .proy { grid-template-columns: minmax(0, 1fr); } }
-    .rejilla-maquinas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 12px; padding-top: clamp(28px, 3.4vw, 48px); border-top: 1px solid var(--borde-fuerte); }
+    .rejilla-maquinas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 12px; }
 
-    .cinta { overflow: hidden; background: var(--bg); border-bottom: 1px solid var(--borde); padding-block: 26px; }
+    .cinta-caja { overflow: hidden; margin-top: -30px; padding-top: 30px; padding-bottom: 20px; }
+    .cinta { overflow: hidden; display: grid; gap: 6px; padding-block: clamp(48px, 6vw, 84px) 0; transform: rotate(-1.5deg) scale(1.03); }
     .cinta__tira { display: flex; width: max-content; will-change: transform; }
     .cinta span { display: flex; }
     .cinta b { display: flex; align-items: center; font-family: var(--display); font-weight: 900; font-size: clamp(2rem, 4.6vw, 4.2rem); line-height: 1; text-transform: uppercase; white-space: nowrap; }
     .cinta b:nth-child(even) { color: transparent; -webkit-text-stroke: 1px var(--texto-tenue); }
-    .cinta b::after { content: ""; width: 12px; height: 12px; margin-inline: 30px; background: var(--plata); }
+    .cinta b::after { content: ""; width: 14px; height: 14px; margin-inline: 30px; border-radius: 50%; background: var(--grad); }
 
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: clamp(36px, 5vw, 72px) 0 12px; border-block: 1px solid var(--borde-fuerte); }
-    .stat { padding: 26px 22px 24px; background: none; border: 0; display: flex; flex-direction: column; gap: 8px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: clamp(36px, 5vw, 72px) 0 12px; border: 1px solid var(--borde); border-radius: var(--radio); background-color: color-mix(in srgb, var(--panel) 70%, transparent); overflow: hidden; }
+    .stat { border-radius: 0; padding: 34px 32px 28px; background: none; border: 0; display: flex; flex-direction: column; gap: 8px; }
     .stat + .stat { border-left: 1px solid var(--borde); }
-    .stat__num { font-family: var(--display); font-size: clamp(4.6rem, 13vw, 12rem); font-weight: 900; line-height: 0.8; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .stat__num { align-self: flex-start; padding: 0.06em 0.04em 0.02em 0; background: linear-gradient(160deg, var(--texto) 35%, var(--plata)); -webkit-background-clip: text; background-clip: text; color: transparent; font-family: var(--display); font-size: clamp(4.6rem, 13vw, 12rem); font-weight: 900; line-height: 0.8; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
     .stat__label { font-size: 1rem; color: var(--texto-tenue); }
     @media (max-width: 680px) { .stats { grid-template-columns: 1fr; } .stat + .stat { border-left: 0; border-top: 1px solid var(--borde); } }
 
@@ -382,11 +436,12 @@ const personaLd = {
     .matriz__cabfila { display: flex; align-items: center; font-size: 0.9rem; font-weight: 600; color: var(--texto); }
     /* El número es grande y en negrita (texto grande AA) y el índigo se mezcla
        sobre el panel sólido, no transparente, para mantener el contraste (E3). */
-    .matriz__celda { display: grid; place-items: center; min-height: 54px; font-size: 1.2rem; font-weight: 700; color: var(--texto); border: 1px solid var(--borde); background: color-mix(in srgb, var(--indigo) calc(var(--i) * 52%), var(--panel-solido)); transition: transform 0.15s ease; }
+    .matriz__celda { display: grid; place-items: center; min-height: 54px; border-radius: var(--radio-sm); font-size: 1.2rem; font-weight: 700; color: var(--texto); border: 1px solid var(--borde); background: color-mix(in srgb, var(--indigo) calc(var(--i) * 52%), var(--panel-solido)); transition: transform 0.15s ease; }
     .matriz__celda:not([data-v="0"]):hover { transform: scale(1.06); }
     .matriz__celda[data-v="0"] { color: var(--texto-debil); background: var(--panel-solido); }
 
 
+    .cierre h2 .linea > span { background: linear-gradient(100deg, var(--texto) 40%, var(--plata) 62%, var(--violeta)); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .cierre { padding-block: clamp(72px, 11vw, 160px); }
     .cierre__acc { display: flex; gap: 12px; flex-wrap: wrap; margin-top: clamp(32px, 4vw, 56px); }
   </style>

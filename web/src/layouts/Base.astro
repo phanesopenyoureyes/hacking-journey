@@ -154,8 +154,8 @@ const csp = [
             <a href={CONTACTO.repo} rel="noopener noreferrer" target="_blank">Repositorio</a>
           </div>
         </div>
-        <p class="pie__alias" aria-hidden="true">{PERFIL.alias}</p>
-        <p class="pie__legal mono"><span>{PERFIL.nombre}</span><span>Textos CC BY 4.0 · Código Apache 2.0</span></p>
+        <p class="pie__alias" aria-hidden="true">{[...PERFIL.alias].map((l, i) => <span style={`--i:${i}`}>{l}</span>)}</p>
+        <p class="pie__legal mono"><span>{PERFIL.nombre}</span><button class="pie__mov" type="button" data-mov>Pausar animaciones</button><span>Textos CC BY 4.0 · Código Apache 2.0</span></p>
       </div>
     </footer>
     <div class="progreso" aria-hidden="true"><i></i></div>
@@ -184,17 +184,16 @@ const csp = [
         transform: scaleX(0); transform-origin: left; animation: nav-sub 0.4s ease forwards;
       }
       @keyframes nav-sub { to { transform: scaleX(1); } }
-      @media (prefers-reduced-motion: reduce) { .nav__enlace.activo::after { animation: none; transform: scaleX(1); } }
 
-      .cab-cta { padding: 13px 20px; font-size: 0.92rem; --corte: 11px; }
+      .cab-cta { padding: 13px 20px; font-size: 0.92rem; }
       @media (max-width: 480px) { .cab-cta { display: none; } }
-      .toggle-tema { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--borde); background: transparent; color: var(--texto); cursor: pointer; transition: border-color 0.2s, color 0.2s; }
+      .toggle-tema { border-radius: 50%; display: inline-grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--borde); background: transparent; color: var(--texto); cursor: pointer; transition: border-color 0.2s, color 0.2s; }
       .toggle-tema:hover { border-color: var(--indigo); color: var(--indigo); }
       .icono-sol { display: none; }
       :root[data-tema="claro"] .icono-luna { display: none; }
       :root[data-tema="claro"] .icono-sol { display: block; }
 
-      .menu-movil { display: none; flex-direction: column; gap: 5px; width: 44px; height: 44px; border: 1px solid var(--borde); background: transparent; cursor: pointer; align-items: center; justify-content: center; }
+      .menu-movil { border-radius: 50%; display: none; flex-direction: column; gap: 5px; width: 44px; height: 44px; border: 1px solid var(--borde); background: transparent; cursor: pointer; align-items: center; justify-content: center; }
       .menu-movil span { width: 18px; height: 2px; background: var(--texto); transition: transform 0.2s, opacity 0.2s; }
       .menu-movil[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
       .menu-movil[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
@@ -220,20 +219,26 @@ const csp = [
         #langSwitchMovil { display: inline-flex; }
       }
 
-      .pie { border-top: 1px solid var(--borde); padding-top: 56px; background: var(--bg); overflow: hidden; }
+      .pie { padding-top: 72px; overflow: hidden; }
       .pie__fila { display: flex; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
       .pie__texto { margin: 0; max-width: 34ch; }
       .pie__links { display: flex; flex-wrap: wrap; gap: 10px 28px; font-weight: 500; overflow-wrap: anywhere; }
-      .pie__alias { font-family: var(--display); font-weight: 900; font-size: min(33vw, 500px); line-height: 0.8; text-align: center; text-transform: uppercase; letter-spacing: -0.02em; margin: 0.16em 0 0.06em; color: var(--panel-solido); -webkit-text-stroke: 1px var(--borde); user-select: none; }
+      .pie__alias { display: flex; justify-content: center; font-family: var(--display); font-weight: 900; font-size: min(33vw, 500px); line-height: 0.8; text-transform: uppercase; letter-spacing: -0.02em; margin: 0.16em 0 0.06em; user-select: none; }
+      .pie__alias span { background: linear-gradient(180deg, color-mix(in srgb, var(--plata) 62%, var(--bg)), color-mix(in srgb, var(--violeta) 12%, var(--bg)) 92%); -webkit-background-clip: text; background-clip: text; color: transparent; animation: ola 4.5s calc(var(--i) * 0.16s) ease-in-out infinite; transition: scale 0.5s var(--rebote); transform-origin: bottom; }
+      .pie__alias span:hover { scale: 1 1.08; }
+      @keyframes ola { 0%, 100% { transform: none; } 50% { transform: translateY(-4%); } }
+      .pie__mov { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+      .pie__mov:hover { color: var(--texto); }
       .pie__legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px; margin: 0; padding-block: 18px 24px; border-top: 1px solid var(--borde); font-size: 0.78rem; color: var(--texto-tenue); }
 
       /* Barra de progreso de lectura, pegada al borde derecho */
-      .progreso { position: fixed; inset: 0 0 0 auto; width: 3px; z-index: 60; pointer-events: none; }
-      .progreso i { display: block; height: 100%; background: var(--plata); transform: scaleY(var(--p, 0)); transform-origin: top; }
+      .progreso { position: fixed; inset: 0 0 0 auto; width: 4px; z-index: 60; pointer-events: none; }
+      .progreso i { display: block; height: 100%; border-radius: 0 0 4px 4px; background: linear-gradient(#4d8dff, #a88bff); transform: scaleY(var(--p, 0)); transform-origin: top; }
     </style>
 
     <script is:inline src={`${base}/js/motion.js`} defer></script>
     <script is:inline src={`${base}/js/base.js`} defer></script>
+    <script is:inline src={`${base}/js/visor.js`} defer></script>
     <script is:inline src={`${base}/js/lang.js`} defer></script>
   </body>
 </html>

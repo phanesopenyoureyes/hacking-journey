@@ -37,3 +37,18 @@ for (const fichero of htmls(RAIZ)) {
   if (cambiado) { writeFileSync(fichero, nuevo); tocados++; }
 }
 console.log(`Optimización HTML: ${imagenes} imágenes marcadas en ${tocados} páginas.`);
+
+// Capturas de la portada (data-mini): copia webp a 1200 px. Las originales
+// siguen intactas en su writeup.
+const { default: sharp } = await import('sharp');
+const { mkdirSync } = await import('node:fs');
+const inicio = join(RAIZ, 'index.html');
+let portada = readFileSync(inicio, 'utf8');
+mkdirSync(join(RAIZ, 'mini'), { recursive: true });
+for (const [, src] of portada.matchAll(/<img src="([^"]+)"[^>]*\bdata-mini\b/g)) {
+  const rel = src.replace(/^\/hacking-journey\//, '');
+  const mini = `mini/${rel.split('/').pop().replace(/\.\w+$/, '')}.webp`;
+  await sharp(join(RAIZ, rel)).resize({ width: 1200, withoutEnlargement: true }).webp({ quality: 80 }).toFile(join(RAIZ, mini));
+  portada = portada.replace(src, `/hacking-journey/${mini}`);
+}
+writeFileSync(inicio, portada);

@@ -2,14 +2,15 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import CtaContacto from '../../components/CtaContacto.astro';
-import { labelDif, labelSo, etiquetaTecnica, fechaLegible, PERFIL, CONTACTO } from '../../lib/datos.js';
+import { labelDif, labelSo, etiquetaTecnica, fechaLegible, PERFIL, CONTACTO, minutos } from '../../lib/datos.js';
 
 export async function getStaticPaths() {
   const maquinas = await getCollection('maquinas');
-  return maquinas.map((m) => ({ params: { slug: m.data.slug }, props: { m } }));
+  const orden = maquinas.filter((m) => (m.data.estado || 'publicado') === 'publicado').sort((a, b) => String(b.data.fecha).localeCompare(String(a.data.fecha)));
+  return maquinas.map((m) => { const i = orden.indexOf(m); return { params: { slug: m.data.slug }, props: { m, nueva: i > 0 ? orden[i - 1].data : null, vieja: i >= 0 ? orden[i + 1]?.data : null } }; });
 }
 
-const { m } = Astro.props;
+const { m, nueva, vieja } = Astro.props;
 const d = m.data;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const { Content, headings } = await render(m);
@@ -53,6 +54,7 @@ const articuloLd = {
             <span class={`dif dif--${d.dificultad}`}>{labelDif(d.dificultad)}</span>
             <span class="tenue">·</span><span>{labelSo(d.so)}</span>
             <span class="tenue">·</span><span class="tenue">{fechaLegible(d.fecha)}</span>
+            <span class="tenue">·</span><span class="tenue">{minutos(m.body)} min de lectura</span>
           </div>
         </div>
       </header>
@@ -91,12 +93,24 @@ const articuloLd = {
         <div class="prosa">
           <Content />
           <CtaContacto />
+          {(nueva || vieja) && (
+            <nav class="otras" aria-label="Más writeups">
+              {vieja && <a href={`${base}/maquinas/${vieja.slug}/`}><span>← Anterior</span><b>{vieja.titulo}</b></a>}
+              {nueva && <a class="otras__der" href={`${base}/maquinas/${nueva.slug}/`}><span>Siguiente →</span><b>{nueva.titulo}</b></a>}
+            </nav>
+          )}
         </div>
       </div>
     </div>
   </article>
 
   <style>
+    .otras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+    .prosa .otras a { display: grid; gap: 4px; padding: 20px 24px; border: 1px solid var(--borde); border-radius: var(--radio); text-decoration: none; color: var(--texto); transition: transform 0.45s var(--rebote), border-color 0.25s; }
+    .prosa .otras a:hover { transform: translateY(-4px); border-color: var(--plata); }
+    .prosa .otras .otras__der { grid-column: 2; text-align: right; }
+    .otras span { font-size: 0.85rem; color: var(--texto-tenue); }
+    .otras b { font-family: var(--display); font-weight: 800; font-size: 1.7rem; line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
     .writeup { padding-block: clamp(28px, 5vw, 52px) 40px; }
     .volver { color: var(--texto-tenue); font-size: 0.85rem; }
     .volver:hover { color: var(--indigo); }
@@ -105,13 +119,13 @@ const articuloLd = {
     .wu-cab__icono { width: 72px; height: 72px; border-radius: var(--radio); object-fit: contain; background: var(--panel); border: 1px solid var(--borde); padding: 6px; }
     /* En un writeup manda la lectura: el titular enorme es solo el h1. */
     .wu-cab h1 { font-size: clamp(2.5rem, 8vw, 6.5rem); overflow-wrap: anywhere; margin: 0; }
-    .wu-cab__meta { display: flex; gap: 9px; align-items: center; margin-top: 10px; font-size: 0.9rem; }
+    .wu-cab__meta { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; margin-top: 10px; font-size: 0.9rem; }
 
     .wu-cuerpo { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
     /* El lateral se queda fijo y, si es más alto que la pantalla, tiene su
        propio scroll (así el índice largo nunca deja el final fuera de vista). */
     .wu-lateral { min-width: 0; position: sticky; top: 86px; max-height: calc(100vh - 104px); overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 18px; padding-right: 4px; }
-    .ficha { background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 16px 18px; }
+    .ficha { background-color: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 16px 18px; }
     .ficha__tit { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--texto-tenue); margin: 0 0 12px; }
     .ficha__chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
     .toc { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }

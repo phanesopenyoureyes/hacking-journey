@@ -20,10 +20,10 @@ const max = maxProp || Math.max(1, ...items.map((i) => i.valor));
   .barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
   .barras__fila { display: grid; grid-template-columns: minmax(96px, 34%) 1fr auto; align-items: center; gap: 12px; font-size: 0.9rem; }
   .barras__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .barras__pista { height: 10px; background: var(--borde); overflow: hidden; }
-  .barras__relleno { display: block; height: 100%; width: var(--w); transform-origin: left; transition: transform 1.2s var(--salida); }
+  .barras__pista { border-radius: 9px; height: 10px; background: var(--borde); overflow: hidden; }
+  .barras__relleno { border-radius: 9px; display: block; height: 100%; width: var(--w); transform-origin: left; transition: transform 1.2s var(--salida); }
   /* Crecen al entrar en pantalla (motion.js pone .dentro en la tarjeta) */
-  :global(.mov [data-sube]:not(.dentro)) .barras__relleno { transform: scaleX(0); }
+  :global(.mov [data-sube]:not(.dentro)) .barras__relleno { border-radius: 9px; transform: scaleX(0); }
   .barras__valor { color: var(--texto-tenue); font-size: 0.82rem; }
   /* C7: en móvil la etiqueta va encima de la barra, no comprimida a su lado. */
   @media (max-width: 520px) {
@@ -33,7 +33,7 @@ const max = maxProp || Math.max(1, ...items.map((i) => i.valor));
       row-gap: 5px;
     }
     .barras__label { grid-area: label; white-space: normal; }
-    .barras__pista { grid-area: pista; }
+    .barras__pista { border-radius: 9px; grid-area: pista; }
     .barras__valor { grid-area: valor; }
   }
 </style>

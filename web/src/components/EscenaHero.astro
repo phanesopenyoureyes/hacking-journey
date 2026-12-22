@@ -1,7 +1,7 @@
 ---
 // Escena 3D de la portada. Arranca después del texto; si no hay WebGL queda una
-// imagen fija. En móvil también se anima, con menos resolución. Con "movimiento
-// reducido" en el sistema sale quieta y el botón permite ponerla en marcha.
+// imagen fija. Se anima siempre al entrar, también en móvil (con menos
+// resolución). El botón pausa todas las animaciones del sitio.
 const { writeups = 0 } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
@@ -13,7 +13,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <span class="etq etq--izq" data-ancla="torre" aria-hidden="true"><b>Kali Linux</b></span>
   <span class="etq etq--bajo" data-ancla="teclado" aria-hidden="true"><b>{writeups} writeups</b></span>
   <i class="mira" aria-hidden="true"></i>
-  <button class="pausa" type="button" hidden>
+  <button class="pausa" type="button" data-mov aria-label="Pausar animaciones">
     <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path class="i-pausa" d="M6 5h4v14H6zM14 5h4v14h-4z"/><path class="i-play" d="M7 4l13 8-13 8z"/></svg>
   </button>
 </figure>
@@ -25,8 +25,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .escena.lista canvas { opacity: 1; }
 
   .etq { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity 0.5s; pointer-events: none; z-index: 2; }
-  .etq::before { content: ""; position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border: 2px solid var(--plata); background: var(--bg); }
-  .etq b { position: absolute; left: 14px; bottom: 8px; padding: 6px 11px; font: 500 0.8rem/1.3 var(--mono); white-space: nowrap; color: var(--texto); background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px solid var(--borde-fuerte); }
+  .etq::before { content: ""; position: absolute; left: -5px; top: -5px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--plata); background: var(--bg); }
+  .etq b { position: absolute; left: 14px; bottom: 8px; padding: 6px 13px; font: 500 0.8rem/1.3 var(--mono); white-space: nowrap; color: var(--texto); background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px solid var(--borde-fuerte); border-radius: 999px; }
   .etq--izq b { left: auto; right: -8px; }
   .etq--bajo b { bottom: auto; top: 12px; left: -6px; }
 
@@ -35,18 +35,17 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .mira::after { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: var(--plata); }
   @media (hover: hover) and (pointer: fine) { .escena.lista:hover .mira { opacity: 1; } .escena.lista canvas { cursor: none; } }
 
-  .pausa { position: absolute; right: 5%; bottom: 3%; z-index: 4; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--borde); background: var(--bg); color: var(--texto-tenue); cursor: pointer; transition: color 0.2s, border-color 0.2s; }
-  .pausa[hidden] { display: none; }
+  .pausa { position: absolute; right: 5%; bottom: 3%; z-index: 4; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--borde); background: var(--bg); color: var(--texto-tenue); cursor: pointer; transition: color 0.2s, border-color 0.2s; }
   .pausa:hover { color: var(--texto); border-color: var(--texto); }
-  .pausa .i-play, .pausa.parada .i-pausa { display: none; }
-  .pausa.parada .i-play { display: block; }
+  .pausa .i-play, :global(.quieto) .pausa .i-pausa { display: none; }
+  :global(.quieto) .pausa .i-play { display: block; }
   @media (max-width: 600px) { .etq b { font-size: 0.68rem; padding: 4px 7px; } }
 </style>
 
 <script>
   const fig = document.getElementById('escena')!;
   const lienzo = fig.querySelector('canvas')!, img = fig.querySelector('img')!;
-  const boton = fig.querySelector<HTMLButtonElement>('.pausa')!, mira = fig.querySelector<HTMLElement>('.mira')!;
+  const mira = fig.querySelector<HTMLElement>('.mira')!;
   const tema = () => (document.documentElement.dataset.tema === 'claro' ? 'claro' : 'oscuro');
   const alCambiarTema = (f: () => void) => new MutationObserver(f).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
 
@@ -62,16 +61,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const etiquetas = [...fig.querySelectorAll<HTMLElement>('.etq')].map((el) => ({ el, ancla: el.dataset.ancla }));
     const crear = () => crearEscena(lienzo, { tema: tema(), etiquetas, ligera: matchMedia('(pointer: coarse), (max-width: 760px)').matches });
     let escena = crear();
-    let quiere = !matchMedia('(prefers-reduced-motion: reduce)').matches, visible = true;
-    if (!quiere) escena.fotograma(26.5);
+    const quieto = () => document.documentElement.classList.contains('quieto');
+    let visible = true;
+    if (quieto()) escena.fotograma(26.5);
 
-    const poner = () => {
-      escena.mover(quiere && visible && !document.hidden);
-      boton.classList.toggle('parada', !quiere);
-      boton.setAttribute('aria-label', quiere ? 'Pausar la animación' : 'Poner en marcha la animación');
-    };
-    boton.hidden = false;
-    boton.addEventListener('click', () => { quiere = !quiere; poner(); });
+    const poner = () => escena.mover(!quieto() && visible && !document.hidden);
+    document.addEventListener('mov', poner);
     new IntersectionObserver((e) => { visible = e[0].isIntersecting; poner(); }).observe(fig);
     document.addEventListener('visibilitychange', poner);
     alCambiarTema(() => { escena.destruir(); escena = crear(); escena.fotograma(4); poner(); });

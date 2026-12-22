@@ -2,19 +2,22 @@
 // Todo está modelado por código (Three.js), sin descargar modelos ni texturas.
 import {
   ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, CapsuleGeometry,
-  CatmullRomCurve3, Color, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry,
-  Float32BufferAttribute, Group, HemisphereLight, InstancedMesh, LineBasicMaterial, LineSegments, Mesh,
+  CatmullRomCurve3, Color, CurvePath, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry,
+  Float32BufferAttribute, Group, HemisphereLight, InstancedMesh, LineBasicMaterial, LineCurve3, LineSegments, Mesh,
   NormalBlending, MeshBasicMaterial, MeshLambertMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PCFSoftShadowMap,
-  PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Scene, ShaderMaterial, Shape,
+  PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Scene, ShaderMaterial, Shape, ShapeGeometry,
   SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3, WebGLRenderer,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Pantalla, DURACION } from './pantalla.js';
 
 const TEMAS = {
-  oscuro: { suelo: 0x14171a, lado: 0x070809, rejilla: 0x4a5057, rejillaOp: 0.42, halo: 'rgba(77,141,255,', haloOp: 0.34, cable: 0x23272b, pulso: 0x5e9bff, expo: 1.05, cielo: 0.35 },
-  claro: { suelo: 0xd3d6d9, lado: 0xa9adb2, rejilla: 0x7d838a, rejillaOp: 0.35, halo: 'rgba(120,165,255,', haloOp: 0.3, cable: 0x3a3f45, pulso: 0x5e9bff, expo: 1.05, cielo: 1.5 },
+  oscuro: { suelo: 0x141b33, lado: 0x0a0e1c, rejilla: 0x55659c, rejillaOp: 0.42, halo: 'rgba(77,141,255,', haloOp: 0.34, cable: 0x23272b, pulso: 0x5e9bff, expo: 1.05, cielo: 0.35 },
+  claro: { suelo: 0xd6ddef, lado: 0x9da9c9, rejilla: 0x7d8bb3, rejillaOp: 0.35, halo: 'rgba(120,165,255,', haloOp: 0.3, cable: 0x3a3f45, pulso: 0x5e9bff, expo: 1.05, cielo: 1.5 },
 };
+const AZUL = new Color(0x4d8dff), VIOLETA = new Color(0xa27dff);
+// Cae, se pasa un pelín y se asienta
+const cae = (x) => { x = Math.min(1, Math.max(0, x)) - 1; return 1 + 2.1 * x * x * x + 1.1 * x * x; };
 const suave = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 4);
 
 export function crearEscena(canvas, { tema = 'oscuro', etiquetas = [], ligera = false } = {}) {
@@ -59,7 +62,8 @@ export function crearEscena(canvas, { tema = 'oscuro', etiquetas = [], ligera = 
     plata: std(0xd4d8dc, 1, 0.26), plataMate: std(0x9ba1a7, 1, 0.45), base: std(0x7f858c, 0.9, 0.5), tecla: std(0x1b1e21, 0.15, 0.55),
     teclaClara: std(0x3f7fff, 0.1, 0.45), blanco: new MeshBasicMaterial({ color: 0xffffff, toneMapped: false }),
     led: new MeshBasicMaterial({ color: 0x5e9bff, toneMapped: false }),
-    cristal: new MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.13, depthWrite: false, envMapIntensity: 2.2 }),
+    curva: std(0x191b1e, 0.55, 0.42, { side: DoubleSide }),
+    cristal: new MeshPhysicalMaterial({ side: DoubleSide, color: 0xffffff, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.13, depthWrite: false, envMapIntensity: 2.2 }),
   };
 
   const raiz = new Group(); scene.add(raiz);
@@ -71,16 +75,31 @@ export function crearEscena(canvas, { tema = 'oscuro', etiquetas = [], ligera = 
   // ---------- Plataforma ----------
   const PX = 14.4, PZ = 9.6;
   const plataforma = new Group(); raiz.add(plataforma);
-  const suelo = new Mesh(new BoxGeometry(PX, 0.34, PZ), [0, 0, 1, 0, 0, 0].map((s) => s ? new MeshLambertMaterial({ color: T.suelo }) : std(T.lado, 0, 0.6, { envMapIntensity: 0.6 })));
-  suelo.position.y = -0.17; suelo.receiveShadow = true; plataforma.add(suelo);
+  // Placa con esquinas redondas en planta, tumbada sobre el suelo (y = cara de abajo)
+  const contornoR = (w, d, r) => {
+    const f = new Shape(), a = w / 2, b = d / 2;
+    f.moveTo(-a + r, -b); f.lineTo(a - r, -b); f.absarc(a - r, -b + r, r, -Math.PI / 2, 0); f.lineTo(a, b - r); f.absarc(a - r, b - r, r, 0, Math.PI / 2);
+    f.lineTo(-a + r, b); f.absarc(-a + r, b - r, r, Math.PI / 2, Math.PI); f.lineTo(-a, -b + r); f.absarc(-a + r, -b + r, r, Math.PI, Math.PI * 1.5); return f;
+  };
+  const placa = (padre, mat, w, h, d, r, x, y, z, bisel = 0.02) => {
+    const g = new ExtrudeGeometry(contornoR(w - bisel * 2, d - bisel * 2, r), { depth: h - bisel * 2, bevelSize: bisel, bevelThickness: bisel, bevelSegments: 3, curveSegments: 14 });
+    g.rotateX(-Math.PI / 2); g.translate(0, bisel, 0);
+    const m = new Mesh(g, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; padre.add(m); return m;
+  };
+  const filo = (padre, mat, w, d, r, y, grosor) => {
+    const q = contornoR(w, d, r).getPoints(14).map((e) => new Vector3(e.x, y, e.y));
+    const c = new CurvePath(); q.forEach((e, k) => { const n = q[(k + 1) % q.length]; if (e.distanceTo(n) > 1e-4) c.add(new LineCurve3(e, n)); });
+    const m = new Mesh(new TubeGeometry(c, 260, grosor, 8, true), mat); padre.add(m); return m;
+  };
+  placa(plataforma, [new MeshLambertMaterial({ color: T.suelo }), std(T.lado, 0.2, 0.5, { envMapIntensity: 0.6 })], PX, 0.4, PZ, 1.15, 0, -0.4, 0, 0.04);
+  filo(plataforma, M.plata, PX, PZ, 1.15, -0.02, 0.035);
+  const neon = new MeshBasicMaterial({ color: 0x5e9bff, toneMapped: false });
+  filo(plataforma, neon, PX - 0.06, PZ - 0.06, 1.12, -0.42, 0.04);
   const pts = [];
   for (let x = -PX / 2 + 1.2; x < PX / 2 - 0.1; x += 1.2) pts.push(x, 0.006, -PZ / 2, x, 0.006, PZ / 2);
   for (let z = -PZ / 2 + 1.2; z < PZ / 2 - 0.1; z += 1.2) pts.push(-PX / 2, 0.006, z, PX / 2, 0.006, z);
   const gRej = new BufferGeometry(); gRej.setAttribute('position', new Float32BufferAttribute(pts, 3));
   plataforma.add(new LineSegments(gRej, new LineBasicMaterial({ color: T.rejilla, transparent: true, opacity: T.rejillaOp })));
-  [[PX + 0.06, 0.05, 0, PZ / 2], [PX + 0.06, 0.05, 0, -PZ / 2], [0.05, PZ + 0.06, PX / 2, 0], [0.05, PZ + 0.06, -PX / 2, 0]].forEach(([w, d, x, z]) => {
-    const c = new Mesh(new BoxGeometry(w, 0.06, d), M.plata); c.position.set(x, 0, z); plataforma.add(c);
-  });
 
   // ---------- Monitor ----------
   const pantalla = new Pantalla();
@@ -88,14 +107,18 @@ export function crearEscena(canvas, { tema = 'oscuro', etiquetas = [], ligera = 
   tex.colorSpace = SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const monitor = new Group(); raiz.add(monitor);
   const MW = 7.9, MH = 4.56, MY = 3.55;
-  caja(monitor, M.plata, MW + 0.05, MH + 0.05, 0.12, 0, MY, -0.09, 0.055);
-  caja(monitor, M.mate, MW, MH, 0.12, 0, MY, 0, 0.05);
+  const vertical = (mat, w, h, d, r, z) => { const m = placa(monitor, mat, w, d, h, r, 0, MY, z); m.rotation.x = Math.PI / 2; return m; };
+  vertical(M.plata, MW + 0.07, MH + 0.07, 0.12, 0.36, -0.14); vertical(M.mate, MW, MH, 0.1, 0.33, -0.045);
   caja(monitor, M.negro, 3.4, 2, 0.34, 0, MY - 0.1, -0.26, 0.14);
   const visor = new MeshBasicMaterial({ map: tex, toneMapped: false });
-  const panel = new Mesh(new PlaneGeometry(MW - 0.2, (MW - 0.2) * 9 / 16), visor);
+  // Pantalla con esquinas redondas: la forma lleva sus coordenadas de textura
+  const VW = MW - 0.2, VH = VW * 9 / 16, gv = new ShapeGeometry(contornoR(VW, VH, 0.24), 14);
+  const uv = gv.attributes.position, uvs = []; for (let i = 0; i < uv.count; i++) uvs.push(uv.getX(i) / VW + 0.5, uv.getY(i) / VH + 0.5);
+  gv.setAttribute('uv', new Float32BufferAttribute(uvs, 2));
+  const panel = new Mesh(gv, visor);
   panel.position.set(0, MY + 0.02, 0.0615); monitor.add(panel);
   const cuello = caja(monitor, M.base, 0.62, 2.5, 0.16, 0, 1.35, -0.5, 0.07); cuello.rotation.x = 0.1;
-  caja(monitor, M.base, 2.9, 0.1, 1.9, 0, 0.05, -0.3, 0.05);
+  placa(monitor, M.base, 3.1, 0.12, 2, 0.75, 0, 0, -0.3, 0.03);
   monitor.position.set(-1.9, 0, -1.9); monitor.rotation.y = 0.2;
   const brillo = new PointLight(0x8fb6ff, 13, 9, 1.8); brillo.position.set(0, 2.6, 1.7); monitor.add(brillo);
 
@@ -103,11 +126,15 @@ export function crearEscena(canvas, { tema = 'oscuro', etiquetas = [], ligera = 
   const torre = new Group(); raiz.add(torre);
   const TW = 2.15, TH = 4.7, TD = 4.3, ty = 0.14;
   const p = (mat, w, h, d, x, y, z, r) => caja(torre, mat, w, h, d, x, y + ty, z, r);
-  p(M.negro, TW, 0.14, TD, 0, TH - 0.07, 0); p(M.negro, TW, 0.14, TD, 0, 0.07, 0);
-  p(M.negro, 0.1, TH - 0.2, TD, -TW / 2 + 0.05, TH / 2, 0); p(M.negro, TW - 0.1, TH - 0.2, 0.1, 0, TH / 2, -TD / 2 + 0.05);
-  // Perfiles de aluminio en las cuatro esquinas
-  [[-1, 1], [1, 1], [1, -1]].forEach(([sx, sz]) => p(M.plata, 0.09, TH, 0.09, sx * (TW / 2 - 0.03), TH / 2, sz * (TD / 2 - 0.03), 0.04));
-  [[TH - 0.02, 1], [0.02, 1]].forEach(([y]) => { p(M.plata, 0.06, 0.06, TD, TW / 2 - 0.02, y, 0, 0.03); p(M.plata, TW, 0.06, 0.06, 0, y, TD / 2 - 0.02, 0.03); });
+  const TR = 0.42;
+  placa(torre, M.negro, TW, 0.16, TD, TR, 0, ty + TH - 0.16, 0, 0.03); placa(torre, M.negro, TW, 0.16, TD, TR, 0, ty, 0, 0.03);
+  p(M.negro, 0.1, TH - 0.2, TD - TR * 2, -TW / 2 + 0.05, TH / 2, 0); p(M.negro, TW - TR * 2, TH - 0.2, 0.1, 0, TH / 2, -TD / 2 + 0.05);
+  // Esquinas redondas: cuarto de cilindro. La que mira a cámara es de cristal curvo
+  [[1, 1, 0], [1, -1, Math.PI / 2], [-1, -1, Math.PI], [-1, 1, -Math.PI / 2]].forEach(([sx, sz, a], i) => {
+    const e = new Mesh(new CylinderGeometry(TR, TR, TH - 0.3, 18, 1, true, a, Math.PI / 2), i === 0 ? M.cristal : M.curva);
+    e.position.set(sx * (TW / 2 - TR), TH / 2 + ty, sz * (TD / 2 - TR)); torre.add(e);
+  });
+  filo(torre, M.plata, TW, TD, TR, ty + TH - 0.08, 0.028); filo(torre, M.plata, TW, TD, TR, ty + 0.08, 0.028);
   [[-0.8, 1.7], [0.8, 1.7], [0.8, -1.7], [-0.8, -1.7]].forEach(([x, z]) => { const pie = new Mesh(new CylinderGeometry(0.13, 0.13, 0.16, 20), M.mate); pie.position.set(x, 0.08, z); torre.add(pie); });
   // Botón de encendido y rejilla de arriba
   const boton = new Mesh(new CylinderGeometry(0.09, 0.09, 0.05, 24), M.led); boton.position.set(-0.6, TH + ty + 0.01, 1.75); torre.add(boton);
@@ -118,7 +145,7 @@ export function crearEscena(canvas, { tema = 'oscuro', etiquetas = [], ligera = 
   formaAspa.moveTo(0.1, -0.07); formaAspa.quadraticCurveTo(0.34, -0.2, 0.53, -0.08);
   formaAspa.quadraticCurveTo(0.57, 0.07, 0.5, 0.2); formaAspa.quadraticCurveTo(0.3, 0.03, 0.1, 0.07);
   const gAspa = new ExtrudeGeometry(formaAspa, { depth: 0.025, bevelEnabled: false, curveSegments: 8 });
-  const mAspa = std(0x46566e, 0.3, 0.45, { side: DoubleSide });
+  const mAspa = std(0x46566e, 0.3, 0.45, { side: DoubleSide, emissiveIntensity: 0.22 });
   function ventilador(padre, r, x, y, z, ry = 0) {
     const g = new Group(); g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(r / 0.62); padre.add(g);
     g.add(new Mesh(new TorusGeometry(0.62, 0.045, 10, 56), M.led), new Mesh(new TorusGeometry(0.69, 0.05, 8, 56), M.mate));
@@ -128,7 +155,7 @@ export function crearEscena(canvas, { tema = 'oscuro', etiquetas = [], ligera = 
     ventiladores.push(asp); return g;
   }
   // Tres en el frontal, uno detrás
-  [0, 1, 2].forEach((i) => ventilador(torre, 0.62, 0, ty + 0.86 + i * 1.48, TD / 2 - 0.22));
+  [0, 1, 2].forEach((i) => ventilador(torre, 0.6, -0.02, ty + 0.86 + i * 1.48, TD / 2 - 0.3));
   ventilador(torre, 0.5, 0.25, ty + 3.75, -TD / 2 + 0.2);
 
   // Placa base, disipador, memorias, gráfica y fuente (se ven por el cristal lateral)
@@ -145,17 +172,17 @@ export function crearEscena(canvas, { tema = 'oscuro', etiquetas = [], ligera = 
   p(M.led, 0.03, 0.05, 2.1, 0.44, 2.14, -0.4, 0.012);
   p(M.negro, TW - 0.3, 1.0, TD - 1.0, 0, 0.68, -0.35, 0.04); p(M.plataMate, 0.02, 0.06, 1.2, 0.93, 0.95, -0.9, 0.01);
   const luzT = new PointLight(0x5e95ff, 16, 5, 1.6); luzT.position.set(0.45, 3.1, 0.7); torre.add(luzT);
-  const cl = new Mesh(new PlaneGeometry(TD - 0.12, TH - 0.12), M.cristal); cl.rotation.y = Math.PI / 2; cl.position.set(TW / 2, TH / 2 + ty, 0); torre.add(cl);
-  const cf = new Mesh(new PlaneGeometry(TW - 0.12, TH - 0.12), M.cristal); cf.position.set(0, TH / 2 + ty, TD / 2); torre.add(cf);
+  const cl = new Mesh(new PlaneGeometry(TD - TR * 2, TH - 0.3), M.cristal); cl.rotation.y = Math.PI / 2; cl.position.set(TW / 2, TH / 2 + ty, 0); torre.add(cl);
+  const cf = new Mesh(new PlaneGeometry(TW - TR * 2, TH - 0.3), M.cristal); cf.position.set(0, TH / 2 + ty, TD / 2); torre.add(cf);
   torre.position.set(4.75, 0, -1.55);
 
   // ---------- Alfombrilla, teclado y ratón ----------
   const mesa = new Group(); raiz.add(mesa);
-  caja(mesa, M.plataMate, 8.9, 0.035, 2.95, 0, 0.018, 0, 0.015); caja(mesa, new MeshLambertMaterial({ color: tema === 'claro' ? 0x2a2d31 : 0x08090a }), 8.84, 0.05, 2.89, 0, 0.026, 0, 0.02);
+  filo(mesa, M.plataMate, 8.9, 2.95, 0.5, 0.03, 0.016); placa(mesa, new MeshLambertMaterial({ color: tema === 'claro' ? 0x2a2d31 : 0x090d1a }), 8.9, 0.05, 2.95, 0.5, 0, 0, 0, 0.012);
   mesa.position.set(-1.55, 0, 2.75);
 
   const teclado = new Group(); raiz.add(teclado);
-  caja(teclado, M.plataMate, 5.3, 0.2, 1.95, 0, 0.12, 0, 0.09);
+  placa(teclado, M.plataMate, 5.4, 0.2, 2.05, 0.28, 0, 0.02, 0, 0.05);
   const luzTeclas = new Mesh(new PlaneGeometry(5.02, 1.68), new MeshBasicMaterial({ color: 0x2c5fc4 })); luzTeclas.rotation.x = -Math.PI / 2; luzTeclas.position.y = 0.226; teclado.add(luzTeclas);
   // Cada fila suma 15 unidades, como un teclado de verdad
   const filas = [Array(15).fill(1), [1.5, ...Array(12).fill(1), 1.5], [1.75, ...Array(11).fill(1), 2.25], [2.25, ...Array(10).fill(1), 1.75, 1], [1.25, 1.25, 1.25, 6.25, 1, 1, 1, 1, 1]];
@@ -167,7 +194,7 @@ export function crearEscena(canvas, { tema = 'oscuro', etiquetas = [], ligera = 
   const maniqui = new Object3D();
   Object.entries(porAncho).forEach(([k, lista]) => {
     const w = lista[0].w;
-    const im = new InstancedMesh(new RoundedBoxGeometry(w * U - 0.05, 0.16, 0.286, 2, 0.04), k.endsWith('true') ? M.teclaClara : M.tecla, lista.length);
+    const im = new InstancedMesh(new RoundedBoxGeometry(w * U - 0.045, 0.17, 0.29, 3, 0.075), k.endsWith('true') ? M.teclaClara : M.tecla, lista.length);
     im.castShadow = true; im.receiveShadow = true; teclado.add(im);
     lista.forEach((t, i) => { t.im = im; t.i = i; teclas.push(t); });
   });
@@ -253,7 +280,7 @@ export function crearEscena(canvas, { tema = 'oscuro', etiquetas = [], ligera = 
   let t = 0, ultimaTex = -1;
   function pintar(dt) {
     t += dt;
-    piezas.forEach(([g, t0, dy, y]) => { const k = suave((t - t0) / 1.15); g.position.y = y + dy * (1 - k); g.visible = t >= t0; });
+    piezas.forEach(([g, t0, dy, y]) => { const k = cae((t - t0) / 0.95); g.position.y = y + dy * (1 - k); g.visible = t >= t0; });
     const enc = suave((t - 1.7) / 0.5); visor.color.setScalar(enc); brillo.intensity = 9 * enc;
     halo.material.opacity = T.haloOp * suave(t / 2);
 
@@ -261,9 +288,17 @@ export function crearEscena(canvas, { tema = 'oscuro', etiquetas = [], ligera = 
     giro.y += (raton2.y * 0.05 - giro.y) * Math.min(1, dt * 3.2);
     giro.arrastre += giro.inercia * 0.2; giro.inercia *= 0.8; if (agarre === null) giro.arrastre *= Math.pow(0.35, dt);
     const s = Math.min(1, Math.max(0, scrollY / Math.max(1, innerHeight))); giro.scroll += (s - giro.scroll) * Math.min(1, dt * 6);
-    raiz.rotation.y = -0.47 + Math.sin(t * 0.42) * 0.045 + giro.x + giro.arrastre + giro.scroll * 0.55 - 0.9 * (1 - suave(t / 2.4));
+    raiz.rotation.y = -0.47 + Math.sin(t * 0.55) * 0.1 + giro.x + giro.arrastre + giro.scroll * 0.55 - 0.9 * (1 - suave(t / 2.4));
     raiz.rotation.x = giro.y + giro.scroll * 0.16;
-    raiz.position.y = Math.sin(t * 0.8) * 0.09;
+    raiz.position.y = Math.sin(t * 1.05) * 0.16;
+
+    // Las luces respiran entre azul y violeta
+    const tono = 0.5 + 0.5 * Math.sin(t * 0.7);
+    M.led.color.copy(AZUL).lerp(VIOLETA, tono); neon.color.copy(AZUL).lerp(VIOLETA, 1 - tono); luzT.color.copy(M.led.color); mAspa.emissive.copy(M.led.color);
+    pulsos.forEach((c) => c.luz.uniforms.color.value.copy(M.led.color));
+    // El ratón se mueve mientras no se teclea
+    const usa = Math.max(0, t - 2) % DURACION, mu = usa > 13 && usa < 22 ? suave((usa - 13) / 1.5) * (1 - suave((usa - 21) / 1)) : 0;
+    raton.position.x = 1.75 + Math.sin(t * 1.9) * 0.16 * mu; raton.position.z = 2.75 + Math.sin(t * 1.3 + 1) * 0.12 * mu; raton.rotation.y = 0.12 + Math.sin(t * 1.9) * 0.05 * mu;
 
     ventiladores.forEach((a, i) => { a.rotation.z -= dt * (7 + (i % 3)); });
     pulsos.forEach((c) => { c.luz.uniforms.t.value = t * c.vel + c.fase; });

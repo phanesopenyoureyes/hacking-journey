@@ -3,55 +3,55 @@
    en build). Se enlaza desde el <head> en Base.astro. */
 
 /* ============================================================
-   Sistema de diseño: negro, blanco y azul.
-   Hay dos paletas. La portada alterna secciones: las que llevan .inv
-   usan la contraria a la del tema activo (negro -> blanco y al revés).
-   Los nombres --indigo, --violeta y --verde y --plata se conservan
-   apuntando al acento azul para no reescribir todo el marcado. Aparte del
-   azul, el único color es el de la dificultad.
+   Sistema de diseño: mezcla de las dos etapas del sitio.
+   De la primera: azul marino, degradado azul-violeta, prompt verde,
+   aurora de fondo y esquinas redondas. De la segunda: titulares
+   enormes, secciones que se invierten y escena 3D.
+   .inv usa la paleta contraria a la del tema activo.
    ============================================================ */
 :root {
-  --radio: 0px;
-  --radio-sm: 0px;
+  --radio: 24px;
+  --radio-sm: 14px;
   --ancho: 1344px;
-  --corte: 14px;
   --sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
   --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --salida: cubic-bezier(0.16, 1, 0.3, 1);
+  --rebote: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 :root, :root[data-tema="claro"] .inv {
   color-scheme: dark;
-  --plata: #4d8dff; --plata-claro: #8ab4ff;
-  --bg: #08090a; --bg-2: #0d0f10; --panel: #121416; --panel-solido: #121416;
-  --borde: #2a2d31; --borde-fuerte: #484d53;
-  --texto: #f4f5f6; --texto-tenue: #a4a9af; --texto-debil: #7c8288;
-  --btn-primario-bg: #4d8dff; --btn-primario-bg2: #8ab4ff; --btn-primario-tx: #05080f;
-  --dif-facil: #7bb49a; --dif-media: #c6a95f; --dif-dificil: #c68560; --dif-insane: #c0747f;
+  --plata: #6c9bff; --plata-claro: #a9c4ff; --violeta: #a88bff; --verde: #2fe6a0;
+  --bg: #070a14; --bg-2: #0b1020; --panel: #10162b; --panel-solido: #10162b;
+  --borde: #242d4c; --borde-fuerte: #44527f;
+  --texto: #eff2fc; --texto-tenue: #a6aecc; --texto-debil: #8089aa;
+  --grad: linear-gradient(105deg, #4d8dff, #7d82ff 55%, #a88bff); --btn-primario-tx: #060917;
+  --btn-primario-bg: #6c9bff; --btn-primario-bg2: #a9c4ff;
+  --dif-facil: #4fd3a0; --dif-media: #f0c464; --dif-dificil: #f39a6b; --dif-insane: #f2809a;
 }
 :root[data-tema="claro"], :root:not([data-tema="claro"]) .inv {
   color-scheme: light;
-  --plata: #1d5ae0; --plata-claro: #1546b3;
-  --bg: #eceeef; --bg-2: #e2e5e7; --panel: #f8f9f9; --panel-solido: #f8f9f9;
-  --borde: #c3c8cc; --borde-fuerte: #8f959b;
-  --texto: #08090a; --texto-tenue: #4b5056; --texto-debil: #6a7076;
-  --btn-primario-bg: #1d5ae0; --btn-primario-bg2: #1546b3; --btn-primario-tx: #ffffff;
-  --dif-facil: #2c7355; --dif-media: #765d17; --dif-dificil: #94502b; --dif-insane: #984252;
+  --plata: #2350cc; --plata-claro: #1a3f9f; --violeta: #6a3be0; --verde: #0b7a53;
+  --bg: #eef1fa; --bg-2: #e3e8f6; --panel: #ffffff; --panel-solido: #ffffff;
+  --borde: #cdd5ea; --borde-fuerte: #8e9ac0;
+  --texto: #0a0f20; --texto-tenue: #454e6e; --texto-debil: #5f6888;
+  --grad: linear-gradient(105deg, #1f55e0, #5044e4 55%, #7a3df0); --btn-primario-tx: #ffffff;
+  --btn-primario-bg: #2350cc; --btn-primario-bg2: #1a3f9f;
+  --dif-facil: #0b7a53; --dif-media: #7d5c08; --dif-dificil: #a04a1c; --dif-insane: #b02c50;
 }
 :root, .inv {
   --indigo: var(--plata); --indigo-fuerte: var(--plata); --indigo-prof: var(--plata);
-  --violeta: var(--plata); --violeta-claro: var(--plata);
-  --verde: var(--plata); --verde-claro: var(--plata-claro); --marca: var(--plata);
+  --violeta-claro: var(--plata-claro); --verde-claro: var(--verde); --marca: var(--plata);
   --sombra: none; --glow: none; --glow-verde: none; --glow-violeta: none;
 }
-.inv { background: var(--bg); color: var(--texto); }
+.inv { background: var(--bg); color: var(--texto); border-radius: clamp(28px, 4vw, 56px); }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
-}
+/* Todo se anima al entrar. El botón "Pausar animaciones" (escena y pie) pone
+   .quieto en el <html> y para el sitio entero durante la visita. */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.quieto *, .quieto *::before, .quieto *::after { animation: none !important; transition: none !important; }
 
 body {
   margin: 0;
@@ -64,6 +64,15 @@ body {
 }
 
 /* Fondo: rejilla ultrafina y estática sobre el fondo casi negro. Sin auroras. */
+body::before {
+  content: ""; position: fixed; inset: -20%; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(38% 34% at 22% 18%, color-mix(in srgb, #3f6bff 34%, transparent), transparent 70%),
+    radial-gradient(34% 32% at 82% 26%, color-mix(in srgb, #9a6bff 27%, transparent), transparent 70%),
+    radial-gradient(36% 32% at 60% 88%, color-mix(in srgb, #2f7dff 22%, transparent), transparent 70%);
+  animation: aurora 22s ease-in-out infinite alternate; will-change: transform;
+}
+@keyframes aurora { 0% { transform: translate3d(-4%, -2%, 0) scale(1); } 50% { transform: translate3d(5%, 3%, 0) scale(1.12); } 100% { transform: translate3d(-2%, 5%, 0) scale(1.05); } }
 body::after {
   content: "";
   position: fixed;
@@ -108,39 +117,32 @@ h1, .gigante { font-weight: 900; text-transform: uppercase; line-height: 0.88; l
 
 /* Tarjetas rectas: 1px de borde, sin cristal ni sombra. */
 .panel {
-  background: var(--panel);
+  background-color: var(--panel);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
 }
 
-/* Botones: rectos, con dos esquinas opuestas cortadas. El borde del secundario
-   se dibuja con dos polígonos para que la diagonal también tenga línea. */
+/* Botones: píldora. El principal lleva el degradado y un brillo que lo cruza. */
 .boton, .boton-md {
-  --rec: polygon(0 0, calc(100% - var(--corte)) 0, 100% var(--corte), 100% 100%, var(--corte) 100%, 0 calc(100% - var(--corte)));
-  position: relative; isolation: isolate;
+  position: relative; overflow: hidden; isolation: isolate;
   display: inline-flex; align-items: center; gap: 12px;
   font-family: var(--sans); font-weight: 600; font-size: 1rem; line-height: 1.2;
-  padding: 17px 28px; border: 0; color: var(--texto); background: var(--borde-fuerte);
-  clip-path: var(--rec); cursor: pointer; transition: background 0.25s, color 0.25s;
+  padding: 16px 28px; border: 1px solid var(--borde-fuerte); border-radius: 999px;
+  color: var(--texto); background: color-mix(in srgb, var(--panel) 60%, transparent);
+  cursor: pointer; transition: transform 0.45s var(--rebote), border-color 0.25s, box-shadow 0.35s;
 }
-.boton::before, .boton-md::before {
-  content: ""; position: absolute; inset: 1px; z-index: -1; background: var(--bg);
-  clip-path: polygon(0 0, calc(100% - var(--corte) + 0.4px) 0, 100% calc(var(--corte) - 0.4px), 100% 100%, calc(var(--corte) - 0.4px) 100%, 0 calc(100% - var(--corte) + 0.4px));
-}
-/* Relleno que sube al pasar el ratón */
-.boton::after, .boton-md::after {
-  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--btn-primario-bg);
-  transform: scaleY(0); transform-origin: bottom; transition: transform 0.45s var(--salida);
-}
-.boton:hover, .boton-md:hover { text-decoration: none; color: var(--btn-primario-tx); }
-.boton:hover::after, .boton-md:hover::after { transform: scaleY(1); }
-.boton--primario { background: var(--btn-primario-bg); color: var(--btn-primario-tx); }
-.boton--primario::before { display: none; }
-.boton--primario::after { background: var(--btn-primario-bg2); }
-/* El recorte se comería el contorno de foco: se marca por dentro */
-.boton:focus-visible, .boton-md:focus-visible { outline: 2px solid currentColor; outline-offset: -7px; }
-.boton .flecha { transition: transform 0.35s var(--salida); }
-.boton:hover .flecha { transform: translate(4px, 0); }
+.boton:hover, .boton-md:hover { text-decoration: none; transform: translateY(-3px); border-color: var(--plata); box-shadow: 0 14px 34px -14px color-mix(in srgb, var(--plata) 70%, transparent); }
+.boton:active, .boton-md:active { transform: scale(0.97); }
+.boton--primario { background: var(--grad); background-size: 160% 100%; color: var(--btn-primario-tx); border-color: transparent; animation: ondea 7s ease-in-out infinite alternate; }
+.boton--primario:hover { border-color: transparent; }
+.boton--primario::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, 0.45), transparent 65%); transform: translateX(-110%); animation: brillo 5.5s 2s ease-in-out infinite; }
+@keyframes ondea { to { background-position: 100% 0; } }
+@keyframes brillo { 0%, 62% { transform: translateX(-110%); } 88%, 100% { transform: translateX(110%); } }
+.boton .flecha { transition: transform 0.45s var(--rebote); }
+.boton:hover .flecha { transform: translateX(6px); }
+
+/* Luz que sigue al ratón dentro de las tarjetas (motion.js da --mx y --my) */
+.panel, .tarjeta, .fase, .ficha-card, .ficha { background-image: radial-gradient(260px circle at var(--mx, -400px) var(--my, -400px), color-mix(in srgb, var(--plata) 22%, transparent), transparent 70%); }
 
 /* Chips */
 .chip {
@@ -149,7 +151,8 @@ h1, .gigante { font-weight: 900; text-transform: uppercase; line-height: 0.88; l
   gap: 6px;
   font-family: var(--mono);
   font-size: 0.74rem;
-  padding: 3px 9px;
+  padding: 4px 11px;
+  border-radius: 999px;
   border: 1px solid var(--borde);
   color: var(--texto-tenue);
   background: color-mix(in srgb, var(--panel-solido) 60%, transparent);
@@ -185,10 +188,12 @@ h1, .gigante { font-weight: 900; text-transform: uppercase; line-height: 0.88; l
    ============================================================ */
 .mov [data-sube] { opacity: 0; transform: translateY(56px); transition: opacity 0.7s ease, transform 1s var(--salida); transition-delay: var(--d, 0ms); }
 .mov [data-sube].dentro { opacity: 1; transform: none; }
-.mov .linea { display: block; overflow: hidden; padding: 0.14em 0.04em 0.12em; margin: -0.14em -0.04em -0.12em; }
-.mov .linea > span { display: block; transform: translateY(130%); transition: transform 1.1s var(--salida); transition-delay: var(--d, 0ms); }
+.mov .linea { display: block; overflow: hidden; padding: 0.19em 0.04em 0.15em; margin: -0.19em -0.04em -0.15em; }
+.mov .linea > span { display: block; transform: translateY(140%); transition: transform 1.1s var(--salida); transition-delay: var(--d, 0ms); }
 .mov .dentro .linea > span, .mov .dentro.linea > span { transform: none; }
 .linea, .linea > span { display: block; }
+/* Aire arriba y abajo: con texto en degradado, lo que sale de la caja no se pinta (tildes, colas) */
+.linea > span { padding: 0.18em 0 0.14em; margin: -0.18em 0 -0.14em; }
 /* En columna flex los márgenes negativos de las líneas no se fusionan */
 [data-lineas] { display: flex; flex-direction: column; align-items: flex-start; }
 
@@ -228,7 +233,8 @@ h1, .gigante { font-weight: 900; text-transform: uppercase; line-height: 0.88; l
   font-size: 0.86em;
   background: color-mix(in srgb, var(--violeta) 14%, transparent);
   color: var(--violeta-claro);
-  padding: 0.15em 0.4em;
+  padding: 0.15em 0.45em;
+  border-radius: 7px;
   border: 1px solid color-mix(in srgb, var(--violeta) 20%, transparent);
 }
 .prosa pre {
@@ -267,7 +273,7 @@ h1, .gigante { font-weight: 900; text-transform: uppercase; line-height: 0.88; l
 .prosa .boton-md {
   display: inline-flex; margin: 0 8px 1em 0; text-decoration: none; color: var(--texto);
 }
-.prosa .boton--primario, .prosa .boton:hover, .prosa .boton-md:hover { color: var(--btn-primario-tx); }
+.prosa .boton--primario { color: var(--btn-primario-tx); }
 .prosa .boton:hover,
 .prosa .boton-md:hover { text-decoration: none; }
 
@@ -276,8 +282,8 @@ h1, .gigante { font-weight: 900; text-transform: uppercase; line-height: 0.88; l
 ::-webkit-scrollbar-thumb { background: var(--borde-fuerte); border: 3px solid var(--bg); }
 
 /* ===== Selector de idioma ES / EN ===== */
-.lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--borde); background: var(--panel); }
-.lang-switch button { appearance: none; border: 0; cursor: pointer; padding: 5px 9px; font-family: var(--mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; line-height: 1; color: var(--texto-tenue); background: transparent; transition: color 0.15s ease, background 0.15s ease; }
+.lang-switch { border-radius: 999px; display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--borde); background: var(--panel); }
+.lang-switch button { border-radius: 999px; appearance: none; border: 0; cursor: pointer; padding: 5px 9px; font-family: var(--mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; line-height: 1; color: var(--texto-tenue); background: transparent; transition: color 0.15s ease, background 0.15s ease; }
 .lang-switch button:hover { color: var(--texto); }
 .lang-switch button.is-active { background: var(--plata); color: var(--bg); }
 
@@ -308,9 +314,6 @@ h1, .gigante { font-weight: 900; text-transform: uppercase; line-height: 0.88; l
   border-color: var(--borde-fuerte);
   box-shadow: var(--sombra);
 }
-@media (prefers-reduced-motion: reduce) {
-  .stat:hover, .cred__tile:hover { transform: none; }
-}
 
 /* ===== Neutraliza el banner/adornos del widget de Google ===== */
 .goog-te-banner-frame.skiptranslate,
@@ -321,3 +324,22 @@ h1, .gigante { font-weight: 900; text-transform: uppercase; line-height: 0.88; l
 .goog-text-highlight { background: none !important; box-shadow: none !important; }
 body { top: 0 !important; }
 #google_translate_element { display: none !important; }
+
+/* ===== Índice que sigue la lectura ===== */
+.toc a { position: relative; display: block; padding-left: 14px; transition: color 0.3s, translate 0.45s var(--salida); }
+.toc a::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 6px; height: 6px; border-radius: 50%; background: var(--plata); scale: 0; transition: scale 0.45s var(--rebote); }
+.toc a.leida { color: var(--texto-debil); }
+.toc a[aria-current] { color: var(--texto); font-weight: 600; translate: 3px 0; }
+.toc a[aria-current]::before { scale: 1; }
+
+/* ===== Capturas ampliables (visor.js) ===== */
+.prosa img:not(.icono) { cursor: zoom-in; transition: border-color 0.25s, transform 0.5s var(--salida); }
+.prosa img:not(.icono):hover, .prosa img:not(.icono):focus-visible { border-color: var(--plata); transform: scale(1.012); }
+.visor { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 20px; border: 0; background: rgba(5, 7, 15, 0.93); color: #eff2fc; }
+.visor[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 14px; animation: aparece 0.25s ease; }
+.visor div { overflow: auto; display: grid; place-items: center; cursor: zoom-out; }
+.visor img { max-width: 100%; max-height: 100%; border-radius: var(--radio-sm); animation: crece 0.45s var(--salida); }
+.visor p { margin: 0; text-align: center; font-size: 0.95rem; }
+.visor button { position: fixed; right: 18px; top: 18px; width: 46px; height: 46px; border: 1px solid #44527f; border-radius: 50%; background: #10162b; color: inherit; font-size: 1.3rem; cursor: pointer; }
+@keyframes aparece { from { opacity: 0; } }
+@keyframes crece { from { transform: scale(0.92); } }
