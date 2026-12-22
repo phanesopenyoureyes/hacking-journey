@@ -106,7 +106,7 @@ gestiona las *file capabilities* al copiar un fichero de la capa inferior a la s
 con **espacios de nombres de usuario** (*user namespaces*), un usuario sin privilegios puede crear un
 binario con capacidades que se ejecuta como **root**.
 
-![GameOver(lay): CVE-2023-2640 y CVE-2023-32629](capturas/analytics-14-gameoverlay.png)
+> Ambos fallos están documentados oficialmente en el NVD: [CVE-2023-2640](https://nvd.nist.gov/vuln/detail/CVE-2023-2640) y [CVE-2023-32629](https://nvd.nist.gov/vuln/detail/CVE-2023-32629).
 
 Se usa un PoC público que automatiza todo el truco en un `exploit.sh`:
 

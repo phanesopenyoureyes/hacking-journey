@@ -17,13 +17,13 @@ htb: "https://app.hackthebox.com/machines/Reddish"
 > **Dificultad:** Insane (retirada) · **SO:** Linux · **Autor:** HTB
 > **Tags:** #pivoting #docker #node-red #redis #rsync #wildcard-injection #container-escape
 
-## ***Resumen***
+## Resumen
 
 Reddish es una máquina de **pivoting multi-contenedor**. Solo el contenedor `nodered` tiene salida hacia el atacante; el resto de la red interna se alcanza túnelando a través de él. La cadena pasa por cuatro contenedores Docker hasta montar el disco del host real desde un contenedor privilegiado.
 
 ---
 
-## ***Topología***
+## Topología
 
 ```
 Kali (10.10.14.x / tun0)
@@ -45,7 +45,7 @@ nodered   172.18.0.2 (externa)  +  172.19.0.4 (internal-network)
 
 ---
 
-## ***1. Reconocimiento***
+## 1. Reconocimiento
 
 ```bash
 nmap -p- --open -T4 --min-rate 5000 10.10.10.94 -oN ports.txt
@@ -56,7 +56,7 @@ nmap -p 1880 -sVC 10.10.10.94 -oN targeted.txt
 
 ---
 
-## ***2. Foothold: Node-RED***
+## 2. Foothold: Node-RED
 
 Un `GET /` devuelve error, pero un `POST /` revela un path dinámico:
 
@@ -87,7 +87,7 @@ nc -lvnp 5001   # → root@nodered
 
 ---
 
-## ***3. Pivoting con Chisel (SOCKS reverso)***
+## 3. Pivoting con Chisel (SOCKS reverso)
 
 Solo el puerto 1880 está expuesto, así que **Kali es el server** y nodered el client (reverse):
 
@@ -121,7 +121,7 @@ socks5 127.0.0.1 1080
 
 ---
 
-## ***4. Enumeración de la red interna***
+## 4. Enumeración de la red interna
 
 El ping sweep se hace **desde nodered** (local, instantáneo), no por proxychains:
 
@@ -148,7 +148,7 @@ for ip in 1 2 3; do for p in 22 80 443 873 3306 5432 6379 8080; do timeout 1 bas
 
 ---
 
-## ***5. Redis → Webshell en www***
+## 5. Redis → Webshell en www
 
 Redis (NoSQL clave-valor) permite escribir ficheros arbitrarios con `config set dir` + `dbfilename` + `save`. El `index.html` de www revela el hash de la app y confirma el **volumen compartido** entre redis y www:
 
@@ -190,7 +190,7 @@ proxychains -q curl -s "http://172.19.0.3/f187a0ec71ce99642e4f0afbd441a68b/shell
 
 ---
 
-## ***6. Webshell → Reverse shell (www-data)***
+## 6. Webshell → Reverse shell (www-data)
 
 www no alcanza Kali directamente → **relay en nodered** (node hace de socat):
 
@@ -211,7 +211,7 @@ www → nodered:9002 → (relay node) → Kali:9002
 
 ---
 
-## ***7. Privesc www-data → root@www (rsync wildcard injection)***
+## 7. Privesc www-data → root@www (rsync wildcard injection)
 
 El cron `*/3 * * * * root sh /backup/backup.sh` ejecuta:
 
@@ -243,7 +243,7 @@ Con otro relay en nodered (9003) y `nc -lvnp 9003`, al disparar el cron cae **ro
 
 ---
 
-## ***8. root@www → backup → Host (container escape)***
+## 8. root@www → backup → Host (container escape)
 
 www es el puente entre las dos redes internas:
 
@@ -282,7 +282,7 @@ rsync rsync://172.20.0.2:873/src/tmp/rootflag /tmp/rf; cat /tmp/rf
 
 ---
 
-## ***9. Flags***
+## 9. Flags
 
 | Flag | Ubicación | Acceso |
 |------|-----------|--------|
@@ -293,7 +293,7 @@ rsync rsync://172.20.0.2:873/src/tmp/rootflag /tmp/rf; cat /tmp/rf
 
 ---
 
-## ***Resumen de la cadena***
+## Resumen de la cadena
 
 ```
 Node-RED (POST path → exec node)
@@ -307,7 +307,7 @@ Node-RED (POST path → exec node)
   → backup privileged: mount /dev/sda2 → root.txt
 ```
 
-## ***Mitigación***
+## Mitigación
 
 - **Node-RED expuesto:** nunca dejar el editor de Node-RED accesible sin autenticación. Protegerlo con credenciales (`adminAuth`), limitar el acceso por red y deshabilitar los nodos `exec` si no se usan.
 - **Redis sin autenticación:** no exponer Redis sin `requirepass` ni, mucho menos, sobre un directorio compartido con el servidor web. Deshabilitar `CONFIG SET` para clientes y ejecutar Redis con un usuario sin permisos de escritura sobre el *web root*.
@@ -315,7 +315,7 @@ Node-RED (POST path → exec node)
 - **Contenedor privilegiado:** `privileged: true` da al contenedor acceso a los discos del host; es equivalente a root en la máquina. No usarlo salvo necesidad real, aplicar el mínimo de *capabilities* y nunca exponer un módulo rsync escribible sobre el `/` del contenedor.
 - **Segmentación:** aunque el diseño multi-red es correcto, un contenedor comprometido no debería poder pivotar tan libremente; revisar qué servicios internos quedan alcanzables desde cada red.
 
-## ***Lecciones clave (OSCP)***
+## Lecciones clave (OSCP)
 
 - **Binarios estáticos** para subir a contenedores; adaptar flags de nmap a las capabilities (`-sT -Pn` sin `CAP_NET_ADMIN`).
 - **proxychains solo tuneliza `connect()`** → nada de `-sS`/`-O`/ping.
@@ -323,7 +323,7 @@ Node-RED (POST path → exec node)
 - **rsync wildcard injection** (`-e sh`): nombres de fichero como opciones.
 - **Contenedor privilegiado** = acceso a los discos del host (`/dev/sda*`) → escape montando el filesystem.
 
-## ***Lo que me costó / Lo que aprendí***
+## Lo que me costó / Lo que aprendí
 
 Reddish es la máquina más larga que he hecho y lo que más me costó fue **no perderme en el pivoting**: con cuatro contenedores y dos redes internas es muy fácil olvidar desde dónde estás lanzando cada cosa. Lo que me ordenó la cabeza fue dibujar la **topología** al principio y tener claro que `nodered` era el único con salida, así que todo pasaba por ahí (chisel para el SOCKS y relays de `node` para las reverse shells de los contenedores de más adentro).
 

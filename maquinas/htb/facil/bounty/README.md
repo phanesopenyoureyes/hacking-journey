@@ -141,8 +141,6 @@ Obtenemos shell como `SYSTEM` y con ella la flag de root:
 type C:\Users\Administrator\Desktop\root.txt   # [censurada]
 ```
 
-![Flag de root como SYSTEM](capturas/bounty-20-root-flag.png)
-
 ![Máquina resuelta](capturas/bounty-21-solved.png)
 
 ## Mitigación
