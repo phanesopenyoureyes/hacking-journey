@@ -109,15 +109,18 @@
     });
   }
 
-  // --- cablear el botón de la cabecera (ya existe en el HTML) ---
+  // --- cablear los selectores (cabecera y menú móvil; ya existen en el HTML) ---
   function wire() {
-    var wrap = document.querySelector(".lang-switch");
-    if (!wrap || wrap.dataset.wired) return;
-    wrap.dataset.wired = "1";
-    var es = wrap.querySelector('[data-lang="es"]');
-    var en = wrap.querySelector('[data-lang="en"]');
-    if (es) es.addEventListener("click", function () { if (currentLang() !== "es") goSpanish(); });
-    if (en) en.addEventListener("click", goEnglish);
+    var wraps = document.querySelectorAll(".lang-switch");
+    if (!wraps.length) return;
+    Array.prototype.forEach.call(wraps, function (wrap) {
+      if (wrap.dataset.wired) return;
+      wrap.dataset.wired = "1";
+      var es = wrap.querySelector('[data-lang="es"]');
+      var en = wrap.querySelector('[data-lang="en"]');
+      if (es) es.addEventListener("click", function () { if (currentLang() !== "es") goSpanish(); });
+      if (en) en.addEventListener("click", goEnglish);
+    });
     syncToggle();
     // Si el visitante dejó el sitio en inglés, se vuelve a aplicar.
     if (currentLang() === "en") { ensureWidget(); driveTranslate("en"); }
