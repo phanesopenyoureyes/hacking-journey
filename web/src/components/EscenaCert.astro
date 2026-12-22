@@ -8,7 +8,7 @@ const nodos = [['web', 'Web'], ['ftp', 'Ficheros'], ['piv', 'Pivote'], ['bd', 'B
 const texto = tipo === 'hoja-ejpt'
   ? 'Ilustración 3D: una hoja de cálculo inclinada; cada casilla es una máquina recomendada para el eJPT.'
   : tipo === 'hoja-cpts'
-  ? 'Ilustración 3D: seis torres, una por fase; cada bloque es una máquina recomendada para la CPTS.'
+  ? 'Ilustración 3D: el edificio de una empresa con una fase de la CPTS en cada planta: radar, caja fuerte, árbol del dominio, webs, escalera hasta root e informe en la azotea.'
   : tipo === 'cambridge'
   ? 'Ilustración 3D: un libro abierto del que salen una capilla gótica, un puente de piedra y un río con una barca.'
   : 'Ilustración 3D: un portátil conectado a cinco servidores, dos de ellos detrás de un muro de cristal.';
@@ -62,12 +62,12 @@ const texto = tipo === 'hoja-ejpt'
   const emitir = (n: string, detail: any) => document.dispatchEvent(new CustomEvent(n, { detail }));
   // Hoja de preparación: la escena y la tabla de abajo se hablan por eventos
   async function arrancarHoja(tipo: string) {
-    const { crear } = await import('../scripts/escena-hoja.js');
+    const { crear } = tipo === 'cpts' ? await import('../scripts/escena-cpts.js') : await import('../scripts/escena-hoja.js');
     await Promise.race([Promise.all(['500 40px "JetBrains Mono"', '900 40px "Big Shoulders Display"', '600 40px "Instrument Sans"'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1500))]);
     const estado = fig.querySelector('.estado-red')!; let hechas: string[] = [];
     try { hechas = JSON.parse(localStorage.getItem('hoja-' + tipo) || '[]'); } catch (e) {}
     const alCambiar = (i: number, txt: string) => { estado.textContent = txt; fig.querySelectorAll<HTMLElement>('[data-bloque]').forEach((b) => b.classList.toggle('activa', +b.dataset.bloque! === i)); };
-    const nueva = () => crear(lienzo, { tipo, tema: tema(), hechas, alCambiar, alPulsar: (m: string) => emitir('hoja:pulsa', m), ligera: matchMedia('(pointer: coarse), (max-width: 760px)').matches });
+    const nueva = () => crear(lienzo, { tema: tema(), hechas, alCambiar, alPulsar: (m: string) => emitir('hoja:pulsa', m), alBloque: (i: number) => emitir('hoja:bloque', i), ligera: matchMedia('(pointer: coarse), (max-width: 760px)').matches });
     let escena = nueva(), visible = true;
     const poner = () => escena.mover(visible && !document.hidden);
     document.addEventListener('visibilitychange', poner);
