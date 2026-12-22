@@ -12,6 +12,8 @@ htb: "https://app.hackthebox.com/machines/Blunder"
 
 # Blunder
 
+[![Icono de la máquina Blunder en Hack The Box](capturas/blunder-icono.png){ .maquina-icono }](https://app.hackthebox.com/machines/Blunder)
+
 ## Resumen
 
 Máquina **Linux** que sirve un **Bludit 3.9.2**, un CMS *flat-file* (sin base de datos, basado en

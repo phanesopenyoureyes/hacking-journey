@@ -12,6 +12,8 @@ htb: "https://app.hackthebox.com/machines/Soccer"
 
 # Soccer
 
+[![Icono de la máquina Soccer en Hack The Box](capturas/soccer-icono.png){ .maquina-icono }](https://app.hackthebox.com/machines/Soccer)
+
 ## Resumen
 
 Máquina **Linux** con tres capas. La web principal (`soccer.htb`) esconde un **Tiny File Manager**
