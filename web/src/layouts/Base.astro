@@ -224,7 +224,7 @@ const csp = [
       .pie__texto { margin: 0; max-width: 34ch; }
       .pie__links { display: flex; flex-wrap: wrap; gap: 10px 28px; font-weight: 500; overflow-wrap: anywhere; }
       .pie__alias { display: flex; justify-content: center; font-family: var(--display); font-weight: 900; font-size: min(33vw, 500px); line-height: 0.8; text-transform: uppercase; letter-spacing: -0.02em; margin: 0.16em 0 0.06em; user-select: none; }
-      .pie__alias span { background: linear-gradient(180deg, color-mix(in srgb, var(--plata) 62%, var(--bg)), color-mix(in srgb, var(--violeta) 12%, var(--bg)) 92%); -webkit-background-clip: text; background-clip: text; color: transparent; animation: ola 4.5s calc(var(--i) * 0.16s) ease-in-out infinite; transition: scale 0.5s var(--rebote); transform-origin: bottom; }
+      .pie__alias span { color: color-mix(in srgb, var(--plata) 62%, var(--bg)); animation: ola 4.5s calc(var(--i) * 0.16s) ease-in-out infinite; transition: scale 0.5s var(--rebote); transform-origin: bottom; }
       .pie__alias span:hover { scale: 1 1.08; }
       @keyframes ola { 0%, 100% { transform: none; } 50% { transform: translateY(-4%); } }
       .pie__legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px; margin: 0; padding-block: 18px 24px; border-top: 1px solid var(--borde); font-size: 0.78rem; color: var(--texto-tenue); }
