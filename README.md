@@ -74,6 +74,7 @@ y documento.
 
 | Máquina | SO | Fecha | Técnicas |
 | --- | --- | --- | --- |
+| [Headless](maquinas/htb/facil/headless/) | Linux | 2026-12-23 | `enumeracion-web`, `xss`, `robo-de-cookie`, `inyeccion-de-comandos`, `reverse-shell`, `sudo-misconfig` |
 | [Soccer](maquinas/htb/facil/soccer/) | Linux | 2026-12-21 | `enumeracion-web`, `fuzzing`, `credenciales-por-defecto`, `carga-de-archivos`, `webshell`, `rce`, `fuzzing-vhost`, `inyeccion-sql`, `reutilizacion-de-credenciales`, `gtfobins` |
 | [GoodGames](maquinas/htb/facil/goodgames/) | Linux | 2026-12-18 | `enumeracion-web`, `fuzzing`, `inyeccion-sql`, `crackeo-de-hash`, `reutilizacion-de-credenciales`, `ssti`, `rce`, `escape-de-contenedor` |
 | [Blunder](maquinas/htb/facil/blunder/) | Linux | 2026-12-17 | `enumeracion-web`, `fuzzing`, `bludit`, `cve`, `fuerza-bruta-bypass`, `rce`, `credenciales-en-fichero`, `crackeo-de-hash`, `sudo-misconfig` |
