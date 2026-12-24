@@ -90,7 +90,7 @@ export const TEC_LABEL = {
   "credenciales-en-entorno": "Credenciales en variables de entorno",
   "dolibarr": "Dolibarr", "enlightenment": "Enlightenment",
   "credenciales-en-config": "Credenciales en configuración",
-  "idor": "IDOR", "xss": "XSS", "analisis-de-pcap": "Análisis de PCAP",
+  "idor": "IDOR", "xss": "XSS", "port-forwarding": "Port forwarding", "analisis-de-pcap": "Análisis de PCAP",
   "linux-capabilities": "Linux capabilities",
   // Temas de certificaciones, herramientas y preparación (evitan "Enumeracion", "Htb"...).
   "enumeracion": "Enumeración", "organizacion": "Organización", "htb": "HTB",
