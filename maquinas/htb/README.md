@@ -16,6 +16,7 @@ La tabla se genera sola con `python scripts/generar-indice.py`. No la edites a m
 
 | Máquina | SO | Fecha | Técnicas |
 | --- | --- | --- | --- |
+| [Sea](facil/sea/) | Linux | 2026-12-25 | `enumeracion-web`, `fuzzing`, `cve`, `xss`, `rce`, `credenciales-en-fichero`, `crackeo-de-hash`, `reutilizacion-de-credenciales`, `port-forwarding`, `inyeccion-de-comandos` |
 | [Alert](facil/alert/) | Linux | 2026-12-24 | `enumeracion-web`, `fuzzing-vhost`, `xss`, `path-traversal`, `lectura-de-ficheros`, `crackeo-de-hash`, `reutilizacion-de-credenciales`, `port-forwarding`, `webshell` |
 | [Headless](facil/headless/) | Linux | 2026-12-23 | `enumeracion-web`, `xss`, `robo-de-cookie`, `inyeccion-de-comandos`, `reverse-shell`, `sudo-misconfig` |
 | [Soccer](facil/soccer/) | Linux | 2026-12-21 | `enumeracion-web`, `fuzzing`, `credenciales-por-defecto`, `carga-de-archivos`, `webshell`, `rce`, `fuzzing-vhost`, `inyeccion-sql`, `reutilizacion-de-credenciales`, `gtfobins` |
