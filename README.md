@@ -74,6 +74,7 @@ y documento.
 
 | Máquina | SO | Fecha | Técnicas |
 | --- | --- | --- | --- |
+| [Backdoor](maquinas/htb/facil/backdoor/) | Linux | 2026-12-27 | `enumeracion-web`, `fuzzing`, `wordpress`, `cve`, `path-traversal`, `lectura-de-ficheros`, `gdbserver`, `rce`, `suid` |
 | [Sea](maquinas/htb/facil/sea/) | Linux | 2026-12-25 | `enumeracion-web`, `fuzzing`, `cve`, `xss`, `rce`, `credenciales-en-fichero`, `crackeo-de-hash`, `reutilizacion-de-credenciales`, `port-forwarding`, `inyeccion-de-comandos` |
 | [Alert](maquinas/htb/facil/alert/) | Linux | 2026-12-24 | `enumeracion-web`, `fuzzing-vhost`, `xss`, `path-traversal`, `lectura-de-ficheros`, `crackeo-de-hash`, `reutilizacion-de-credenciales`, `port-forwarding`, `webshell` |
 | [Headless](maquinas/htb/facil/headless/) | Linux | 2026-12-23 | `enumeracion-web`, `xss`, `robo-de-cookie`, `inyeccion-de-comandos`, `reverse-shell`, `sudo-misconfig` |
