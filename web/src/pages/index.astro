@@ -5,7 +5,7 @@ import TarjetaMaquina from '../components/TarjetaMaquina.astro';
 import EscenaHero from '../components/EscenaHero.astro';
 import { DIFICULTADES, labelDif, labelSo, etiquetaTecnica, fija, PERFIL, CONTACTO, siglaCert, EN_PREPARACION, minutos } from '../lib/datos.js';
 import { DESTACADAS, ENCUADRE } from '../lib/destacadas.js';
-import { PRESENTACION } from '../lib/portada.js';
+import { PRESENTACION, SEO } from '../lib/portada.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -98,7 +98,7 @@ const personaLd = {
 };
 ---
 
-<Base activo="inicio" jsonld={personaLd}>
+<Base activo="inicio" tituloCompleto={SEO.titulo} descripcion={conTotal(SEO.descripcion)} jsonld={personaLd}>
   <section class="hero">
     <div class="rayos" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="contenedor">

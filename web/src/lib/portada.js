@@ -11,3 +11,9 @@ export const PRESENTACION = {
     en: '{total} Hack The Box writeups in Spanish, from first scan to root.',
   },
 };
+
+// Buscadores y tarjeta al compartir. Solo en español: los dos idiomas comparten URL.
+export const SEO = {
+  titulo: 'Francisco Gutiérrez · Pentesting y writeups de HTB',
+  descripcion: 'Estudiante de ASIR enfocado en pentesting. {total} writeups de Hack The Box en español, del primer escaneo a root.',
+};
