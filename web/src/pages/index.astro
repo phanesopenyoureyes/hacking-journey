@@ -132,27 +132,6 @@ const personaLd = {
     </div>
   </section>
 
-  <!-- MÉTODO -->
-  <section class="metodo">
-    <div class="contenedor">
-      <h2 class="sr-only">Las fases de cada writeup</h2>
-      <ol class="fases" data-cascada>
-        {fases.map((f) => (
-          <li class={`fase fase--${f.id}`} data-sube>
-            <svg viewBox="0 0 220 96" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
-              {f.id === 'rec' && <g><circle cx="110" cy="48" r="40" opacity=".35"/><circle cx="110" cy="48" r="22" opacity=".35"/><path class="a-radar" d="M110 48V8"/><rect class="a-punto" x="128" y="28" width="9" height="9" fill="currentColor" stroke="none"/><rect class="a-punto a-punto--2" x="84" y="58" width="9" height="9" fill="currentColor" stroke="none"/></g>}
-              {f.id === 'enu' && <g><g opacity=".35"><path d="M40 18h140M40 38h90M40 58h120M40 78h70"/></g><rect class="a-lupa" x="34" y="8" width="152" height="20"/></g>}
-              {f.id === 'exp' && <g><path opacity=".35" d="M118 10h62v76h-62z"/><path class="a-flecha" d="M36 48h60m-16-14 16 14-16 14"/><path d="M118 34v28" stroke-dasharray="6 5"/></g>}
-              {f.id === 'esc' && <g><path opacity=".35" d="M36 86h36V64h36V42h36V20h40"/><rect class="a-sube" x="44" y="66" width="16" height="16" fill="currentColor" stroke="none"/></g>}
-              {f.id === 'mit' && <g><path opacity=".35" d="M110 8l42 14v24c0 22-18 36-42 44-24-8-42-22-42-44V22z"/><path class="a-check" pathLength="1" d="M90 48l14 15 28-30"/></g>}
-            </svg>
-            <h3>{f.t}</h3>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
   <!-- WRITEUPS -->
   <section class="inv trabajo">
     <div class="contenedor">
@@ -186,6 +165,27 @@ const personaLd = {
       <div class="rejilla-maquinas" data-cascada>
         {siguientes.map((m) => <TarjetaMaquina m={m} />)}
       </div>
+    </div>
+  </section>
+
+  <!-- MÉTODO -->
+  <section class="metodo">
+    <div class="contenedor">
+      <h2 class="sr-only">Las fases de cada writeup</h2>
+      <ol class="fases" data-cascada>
+        {fases.map((f) => (
+          <li class={`fase fase--${f.id}`} data-sube>
+            <svg viewBox="0 0 220 96" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+              {f.id === 'rec' && <g><circle cx="110" cy="48" r="40" opacity=".35"/><circle cx="110" cy="48" r="22" opacity=".35"/><path class="a-radar" d="M110 48V8"/><rect class="a-punto" x="128" y="28" width="9" height="9" fill="currentColor" stroke="none"/><rect class="a-punto a-punto--2" x="84" y="58" width="9" height="9" fill="currentColor" stroke="none"/></g>}
+              {f.id === 'enu' && <g><g opacity=".35"><path d="M40 18h140M40 38h90M40 58h120M40 78h70"/></g><rect class="a-lupa" x="34" y="8" width="152" height="20"/></g>}
+              {f.id === 'exp' && <g><path opacity=".35" d="M118 10h62v76h-62z"/><path class="a-flecha" d="M36 48h60m-16-14 16 14-16 14"/><path d="M118 34v28" stroke-dasharray="6 5"/></g>}
+              {f.id === 'esc' && <g><path opacity=".35" d="M36 86h36V64h36V42h36V20h40"/><rect class="a-sube" x="44" y="66" width="16" height="16" fill="currentColor" stroke="none"/></g>}
+              {f.id === 'mit' && <g><path opacity=".35" d="M110 8l42 14v24c0 22-18 36-42 44-24-8-42-22-42-44V22z"/><path class="a-check" pathLength="1" d="M90 48l14 15 28-30"/></g>}
+            </svg>
+            <h3>{f.t}</h3>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
@@ -266,7 +266,7 @@ const personaLd = {
       .hero__escena { margin: -10px calc(var(--lado) * -1) 10px; }
     }
 
-    .metodo { padding-block: clamp(40px, 6vw, 88px); }
+    .metodo { padding-block: clamp(48px, 6vw, 88px) 0; }
     .fases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
     .fase { padding: 22px; background-color: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); }
     .fase svg { display: block; width: 100%; height: auto; margin-bottom: 18px; }
