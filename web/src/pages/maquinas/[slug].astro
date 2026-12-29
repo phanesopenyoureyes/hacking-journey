@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { labelDif, labelSo, etiquetaTecnica, fechaLegible, PERFIL, CONTACTO, minutos } from '../../lib/datos.js';
+import { labelDif, labelSo, etiquetaTecnica, fija, fechaLegible, PERFIL, CONTACTO, minutos } from '../../lib/datos.js';
 
 export async function getStaticPaths() {
   const maquinas = await getCollection('maquinas');
@@ -48,10 +48,10 @@ const articuloLd = {
       <header class="wu-cab">
         {d.icono && <img src={d.icono} alt="" class="wu-cab__icono" width="72" height="72" />}
         <div>
-          <h1>{d.titulo}</h1>
+          <h1 class="notranslate" translate="no">{d.titulo}</h1>
           <div class="wu-cab__meta mono">
             <span class={`dif dif--${d.dificultad}`}>{labelDif(d.dificultad)}</span>
-            <span class="tenue">·</span><span>{labelSo(d.so)}</span>
+            <span class="tenue">·</span><span class="notranslate" translate="no">{labelSo(d.so)}</span>
             <span class="tenue">·</span><span class="tenue">{fechaLegible(d.fecha)}</span>
             <span class="tenue">·</span><span class="tenue">{minutos(m.body)} min de lectura</span>
           </div>
@@ -72,7 +72,7 @@ const articuloLd = {
             <div class="ficha">
               <h2 class="ficha__tit">Técnicas</h2>
               <ul class="ficha__chips">
-                {d.tecnicas.map((t) => <li><a class="chip chip--verde" href={`${base}/maquinas/?tec=${t}`}>{etiquetaTecnica(t)}</a></li>)}
+                {d.tecnicas.map((t) => <li {...fija(t)}><a class="chip chip--verde" href={`${base}/maquinas/?tec=${t}`}>{etiquetaTecnica(t)}</a></li>)}
               </ul>
             </div>
           )}
@@ -80,7 +80,7 @@ const articuloLd = {
             <div class="ficha">
               <h2 class="ficha__tit">Herramientas</h2>
               <ul class="ficha__chips">
-                {d.herramientas.map((h) => <li class="chip chip--violeta">{h}</li>)}
+                {d.herramientas.map((h) => <li class="chip chip--violeta notranslate" translate="no">{h}</li>)}
               </ul>
             </div>
           )}
@@ -93,8 +93,8 @@ const articuloLd = {
           <Content />
           {(nueva || vieja) && (
             <nav class="otras" aria-label="Más writeups">
-              {vieja && <a href={`${base}/maquinas/${vieja.slug}/`}><span>← Anterior</span><b>{vieja.titulo}</b></a>}
-              {nueva && <a class="otras__der" href={`${base}/maquinas/${nueva.slug}/`}><span>Siguiente →</span><b>{nueva.titulo}</b></a>}
+              {vieja && <a href={`${base}/maquinas/${vieja.slug}/`}><span>← Anterior</span><b class="notranslate" translate="no">{vieja.titulo}</b></a>}
+              {nueva && <a class="otras__der" href={`${base}/maquinas/${nueva.slug}/`}><span>Siguiente →</span><b class="notranslate" translate="no">{nueva.titulo}</b></a>}
             </nav>
           )}
         </div>

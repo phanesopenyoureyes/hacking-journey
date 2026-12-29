@@ -1,5 +1,5 @@
 ---
-import { etiquetaTecnica } from '../lib/datos.js';
+import { etiquetaTecnica, fija } from '../lib/datos.js';
 const { f, rutaBase, badge } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const d = f.data;
@@ -14,7 +14,7 @@ const temas = (d.temas || []).slice(0, 3);
   {sub && <p class="ficha-card__sub tenue">{sub}</p>}
   {temas.length > 0 && (
     <ul class="ficha-card__temas">
-      {temas.map((t) => <li class="chip">{etiquetaTecnica(t)}</li>)}
+      {temas.map((t) => <li class:list={['chip', fija(t).class]} translate={fija(t).translate}>{etiquetaTecnica(t)}</li>)}
       {(d.temas || []).length > 3 && <li class="chip tenue">+{d.temas.length - 3}</li>}
     </ul>
   )}

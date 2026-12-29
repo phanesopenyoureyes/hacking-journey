@@ -96,8 +96,8 @@ const csp = [
       <div class="contenedor cabecera__fila">
         <a class="marca" href={`${base}/`}>
           <span class="marca__prompt mono notranslate" translate="no">{PERFIL.alias}@htb</span>
-          <span class="marca__sep mono">:~$</span>
-          <span class="marca__nombre">{PERFIL.nombre}</span>
+          <span class="marca__sep mono notranslate" translate="no">:~$</span>
+          <span class="marca__nombre notranslate" translate="no">{PERFIL.nombre}</span>
         </a>
         <nav class="nav" aria-label="Navegación principal">
           {nav.map((n) => (
@@ -146,7 +146,7 @@ const csp = [
       <div class="contenedor">
         <div class="pie__fila">
           <p class="tenue pie__texto">Writeups propios de máquinas retiradas de Hack The Box, con fines educativos.</p>
-          <div class="pie__links">
+          <div class="pie__links notranslate" translate="no">
             <a href={`mailto:${CONTACTO.email}`}>{CONTACTO.email}</a>
             <a href={CONTACTO.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
             <a href={CONTACTO.github} rel="noopener noreferrer" target="_blank">GitHub</a>
@@ -155,7 +155,7 @@ const csp = [
           </div>
         </div>
         <p class="pie__alias notranslate" translate="no" aria-hidden="true">{[...PERFIL.alias].map((l, i) => <span style={`--i:${i}`}>{l}</span>)}</p>
-        <p class="pie__legal mono"><span>{PERFIL.nombre}</span><span>Textos CC BY 4.0 · Código Apache 2.0</span></p>
+        <p class="pie__legal mono"><span class="notranslate" translate="no">{PERFIL.nombre}</span><span>Textos CC BY 4.0 · Código Apache 2.0</span></p>
       </div>
     </footer>
     <div class="progreso" aria-hidden="true"><i></i></div>

@@ -40,7 +40,7 @@ maquinas.forEach((m) => (m.data.tecnicas || []).forEach((t) => { tecLabels[t] = 
         </div>
         <div class="filtros__grupo" role="group" aria-label="Sistema operativo">
           <button class="pildora activa" data-filtro="so" data-valor="">Todos</button>
-          {sos.map((s) => <button class="pildora" data-filtro="so" data-valor={s}>{labelSo(s)}</button>)}
+          {sos.map((s) => <button class="pildora notranslate" translate="no" data-filtro="so" data-valor={s}>{labelSo(s)}</button>)}
         </div>
       </div>
     </div>

@@ -8,9 +8,9 @@ const largo = d.titulo.split(' — ').slice(1).join(' — ');
 <a class:list={['cert', 'tarjeta-luz', { 'cert--prep': prep }]} href={href} {...(externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})} data-sube>
   <div class="cert__txt">
     <p class="cert__meta"><slot /></p>
-    <h2>{siglaCert(d.titulo)}</h2>
-    <p class="cert__largo">{largo}</p>
-    <p class="tenue">{d.entidad}</p>
+    <h2 class="notranslate" translate="no">{siglaCert(d.titulo)}</h2>
+    <p class="cert__largo notranslate" translate="no">{largo}</p>
+    <p class="tenue notranslate" translate="no">{d.entidad}</p>
     <span class="cert__ir">{ir} <span aria-hidden="true">{externo ? '↗' : '→'}</span></span>
   </div>
   {arte && <span class="cert__arte" aria-hidden="true"><img class="solo-oscuro" src={`${base}/img/cert-${arte}-oscuro.webp`} alt="" width="1300" height="1000" /><img class="solo-claro" src={`${base}/img/cert-${arte}-claro.webp`} alt="" width="1300" height="1000" /></span>}

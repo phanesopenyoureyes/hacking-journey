@@ -27,7 +27,7 @@ const clase = (d) => `dif--${d.normalize('NFD').replace(/[\u0300-\u036f]/g, '').
         <summary><span class="num">{i + 1}</span><span class="tit">{b.n}</span><span class="tenue">{b.m.length} {b.m.length === 1 ? 'máquina' : 'máquinas'}</span></summary>
         <ol>{b.m.map((m) => {
           const s = wu[norm(m.n)];
-          return <li>{s ? <a href={`${base}/maquinas/${s}/`}>{m.n}</a> : <b>{m.n}</b>}<span class={`d ${clase(m.d)}`}>{m.d}</span><span class="tenue t">{m.t}</span></li>;
+          return <li>{s ? <a class="notranslate" translate="no" href={`${base}/maquinas/${s}/`}>{m.n}</a> : <b class="notranslate" translate="no">{m.n}</b>}<span class={`d ${clase(m.d)}`}>{m.d}</span><span class="tenue t">{m.t}</span></li>;
         })}</ol>
       </details>
     ))}
@@ -36,7 +36,7 @@ const clase = (d) => `dif--${d.normalize('NFD').replace(/[\u0300-\u036f]/g, '').
 
 <section class="bloque" data-sube>
   <h2>Labs y Pro Labs</h2>
-  <ul class="labs" data-cascada>{labs.map((l) => <li><span class="tenue">{l.p}</span><h3>{l.n}</h3><p>{l.q}</p><p class="cuando">{l.c}</p></li>)}</ul>
+  <ul class="labs" data-cascada>{labs.map((l) => <li><span class="tenue notranslate" translate="no">{l.p}</span><h3>{l.n}</h3><p>{l.q}</p><p class="cuando">{l.c}</p></li>)}</ul>
 </section>
 
 <style>

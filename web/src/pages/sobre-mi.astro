@@ -18,10 +18,10 @@ const contacto = [
   <section class="contenedor cuerpo">
     <aside class="lado" data-sube>
       <div class="ficha yo">
-        <span class="yo__avatar" aria-hidden="true">FG</span>
-        <strong>Francisco Gutiérrez García</strong>
-        <p>Seguridad ofensiva · alias <b>ph4n3s</b> en Hack The Box. Estudiante de ASIR.</p>
-        <div class="yo__enlaces">
+        <span class="yo__avatar notranslate" translate="no" aria-hidden="true">FG</span>
+        <strong class="notranslate" translate="no">Francisco Gutiérrez García</strong>
+        <p>Seguridad ofensiva · alias <b class="notranslate" translate="no">ph4n3s</b> en Hack The Box. Estudiante de ASIR.</p>
+        <div class="yo__enlaces notranslate" translate="no">
           {contacto.map((c) => <a href={c.url} rel="noopener noreferrer" target="_blank">{c.txt} <span aria-hidden="true">↗</span></a>)}
         </div>
       </div>
@@ -35,8 +35,8 @@ const contacto = [
 
       <div class="hitos" data-cascada>
         <a class="ficha hito" data-sube href={`${base}/maquinas/`}><b>{total}</b><span>máquinas documentadas</span></a>
-        <a class="ficha hito" data-sube href={`${base}/certificaciones/ejpt/`}><b>eJPT</b><span>INE Security, 2026</span></a>
-        <a class="ficha hito" data-sube href={`${base}/certificaciones/c1-cambridge/`}><b>C1</b><span>inglés de Cambridge, 2025</span></a>
+        <a class="ficha hito" data-sube href={`${base}/certificaciones/ejpt/`}><b class="notranslate" translate="no">eJPT</b><span class="notranslate" translate="no">INE Security, 2026</span></a>
+        <a class="ficha hito" data-sube href={`${base}/certificaciones/c1-cambridge/`}><b class="notranslate" translate="no">C1</b><span>inglés de Cambridge, 2025</span></a>
       </div>
 
       <p class="aviso" data-sube><strong>Fines educativos.</strong> Solo documento máquinas retiradas de Hack The Box, resueltas en entornos de laboratorio autorizados.</p>

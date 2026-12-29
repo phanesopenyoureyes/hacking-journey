@@ -121,6 +121,11 @@ export function etiquetaTecnica(slug) {
   return String(slug || '').replace(/-/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 }
 
+// Clase y atributo para que Google Translate no toque una etiqueta. Las de la
+// lista de arriba van siempre a mano: si están en español, su inglés se pone en
+// FIJOS (public/js/lang.js). Las que no estén en la lista las traduce Google.
+export const fija = (slug) => (TEC_LABEL[slug] ? { class: 'notranslate', translate: 'no' } : {});
+
 export function labelDif(d) { return DIF_LABEL[d] || d; }
 export function labelSo(s) { return SO_LABEL[s] || (s ? s[0].toUpperCase() + s.slice(1) : 'Otro'); }
 
