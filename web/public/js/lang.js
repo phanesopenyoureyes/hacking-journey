@@ -90,7 +90,8 @@
   var FIJOS = {
     "Página oficial": "Official page",
     "Destacadas": "Featured",
-    "Ruta recomendada": "Recommended path"
+    "Ruta recomendada": "Recommended path",
+    "Ahora estoy centrado en la OSCP (PEN-200). Los writeups quedan como archivo de consulta.": "I'm currently focused on the OSCP (PEN-200). The writeups remain here as a reference archive."
   };
   function ponerFijos() {
     var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
