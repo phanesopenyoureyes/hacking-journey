@@ -16,7 +16,7 @@ htb: "https://app.hackthebox.com/machines/Backdoor"
 
 ## Resumen
 
-Máquina **Linux** con un **WordPress** que tiene instalado el plugin eBook Download 1.1, vulnerable a **path traversal**. Leyendo `/proc/<PID>/cmdline` a través de ese fallo se descubre qué hay detrás del puerto 1337, que `nmap` no identifica: un **`gdbserver`** expuesto a la red. Con un exploit público se obtiene una shell como `user`.
+Máquina **Linux** con un **WordPress** que tiene instalado el plugin eBook Download 1.1, vulnerable a **path traversal**. Leyendo `/proc/PID/cmdline` a través de ese fallo se descubre qué hay detrás del puerto 1337, que `nmap` no identifica: un **`gdbserver`** expuesto a la red. Con un exploit público se obtiene una shell como `user`.
 
 La escalada a **root** aprovecha una sesión de **`screen`** que `root` deja abierta en segundo plano: como `screen` es SUID, `user` puede unirse a ella.
 
