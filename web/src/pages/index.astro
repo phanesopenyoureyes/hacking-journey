@@ -4,7 +4,8 @@ import Base from '../layouts/Base.astro';
 import TarjetaMaquina from '../components/TarjetaMaquina.astro';
 import EscenaHero from '../components/EscenaHero.astro';
 import { DIFICULTADES, labelDif, labelSo, etiquetaTecnica, fija, PERFIL, CONTACTO, siglaCert, EN_PREPARACION, minutos } from '../lib/datos.js';
-import { DESTACADAS } from '../lib/destacadas.js';
+import { DESTACADAS, ENCUADRE } from '../lib/destacadas.js';
+import { PRESENTACION, SEO } from '../lib/portada.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -19,6 +20,7 @@ const herramientas = await getCollection('herramientas');
 
 // Métricas
 const total = maquinas.length;
+const conTotal = (t) => t.replace('{total}', total);
 const porDif = DIFICULTADES.map((d) => ({
   dificultad: d,
   valor: maquinas.filter((m) => m.data.dificultad === d).length,
@@ -96,7 +98,7 @@ const personaLd = {
 };
 ---
 
-<Base activo="inicio" jsonld={personaLd}>
+<Base activo="inicio" tituloCompleto={SEO.titulo} descripcion={conTotal(SEO.descripcion)} jsonld={personaLd}>
   <section class="hero">
     <div class="rayos" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="contenedor">
@@ -106,16 +108,14 @@ const personaLd = {
           <h1 class="hero__nombre notranslate" translate="no" data-lineas aria-label={PERFIL.nombre}>
             {PERFIL.nombre.split(' ').map((p, i) => <span class="linea" style={`--d:${i * 110}ms`} aria-hidden="true"><span>{p}</span></span>)}
           </h1>
-          <p class="hero__desc" data-sube style="--d:350ms">
-            <strong>Writeups de Hack The Box en español.</strong> Úsalos para aprender una técnica, repasar o salir de un
-            atasco, desde el primer escaneo hasta root.
-          </p>
+          <p class="hero__desc" data-sube style="--d:350ms" data-txt-en={conTotal(PRESENTACION.principal.en)}>{conTotal(PRESENTACION.principal.es)}</p>
+          <p class="hero__sub" data-sube style="--d:400ms" data-txt-en={conTotal(PRESENTACION.secundario.en)}>{conTotal(PRESENTACION.secundario.es)}</p>
           <div class="hero__acciones" data-sube style="--d:450ms">
             <a class="boton boton--primario" href={`${base}/maquinas/`}>Ver máquinas <span class="flecha" aria-hidden="true">→</span></a>
             <a class="boton notranslate" href={CONTACTO.linkedin} rel="noopener noreferrer" target="_blank" translate="no">LinkedIn</a>
           </div>
-          <p class="hero__nota" data-sube style="--d:550ms">
-            <a href={CONTACTO.htb} rel="noopener noreferrer" target="_blank">{PERFIL.alias} en Hack The Box</a>{' · '}<a class="notranslate" translate="no" href={CONTACTO.github} rel="noopener noreferrer" target="_blank">GitHub</a><br />Estudiante de ASIR
+          <p class="hero__nota notranslate" translate="no" data-sube style="--d:550ms">
+            <a href={CONTACTO.htb} rel="noopener noreferrer" target="_blank">{PERFIL.alias} en Hack The Box</a>{' · '}<a class="notranslate" translate="no" href={CONTACTO.github} rel="noopener noreferrer" target="_blank">GitHub</a>
           </p>
         </div>
         <div class="hero__escena"><EscenaHero /></div>
@@ -129,27 +129,6 @@ const personaLd = {
           <div><dt>Inglés</dt><dd class="notranslate" translate="no"><a href={`${base}/certificaciones/c1-cambridge/`}>C1 Cambridge</a></dd></div>
         </dl>
       </div>
-    </div>
-  </section>
-
-  <!-- MÉTODO -->
-  <section class="metodo">
-    <div class="contenedor">
-      <h2 class="sr-only">Las fases de cada writeup</h2>
-      <ol class="fases" data-cascada>
-        {fases.map((f) => (
-          <li class={`fase fase--${f.id}`} data-sube>
-            <svg viewBox="0 0 220 96" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
-              {f.id === 'rec' && <g><circle cx="110" cy="48" r="40" opacity=".35"/><circle cx="110" cy="48" r="22" opacity=".35"/><path class="a-radar" d="M110 48V8"/><rect class="a-punto" x="128" y="28" width="9" height="9" fill="currentColor" stroke="none"/><rect class="a-punto a-punto--2" x="84" y="58" width="9" height="9" fill="currentColor" stroke="none"/></g>}
-              {f.id === 'enu' && <g><g opacity=".35"><path d="M40 18h140M40 38h90M40 58h120M40 78h70"/></g><rect class="a-lupa" x="34" y="8" width="152" height="20"/></g>}
-              {f.id === 'exp' && <g><path opacity=".35" d="M118 10h62v76h-62z"/><path class="a-flecha" d="M36 48h60m-16-14 16 14-16 14"/><path d="M118 34v28" stroke-dasharray="6 5"/></g>}
-              {f.id === 'esc' && <g><path opacity=".35" d="M36 86h36V64h36V42h36V20h40"/><rect class="a-sube" x="44" y="66" width="16" height="16" fill="currentColor" stroke="none"/></g>}
-              {f.id === 'mit' && <g><path opacity=".35" d="M110 8l42 14v24c0 22-18 36-42 44-24-8-42-22-42-44V22z"/><path class="a-check" pathLength="1" d="M90 48l14 15 28-30"/></g>}
-            </svg>
-            <h3>{f.t}</h3>
-          </li>
-        ))}
-      </ol>
     </div>
   </section>
 
@@ -176,7 +155,7 @@ const personaLd = {
           {img && (
             <a class="ventana" data-sube href={`${base}/maquinas/${d.slug}/`} tabindex="-1" aria-hidden="true">
               <span class="ventana__caja" data-inclina><span class="ventana__barra mono notranslate" translate="no"><i></i><i></i><i></i>{d.slug}.htb</span>
-              <span class="ventana__img"><img src={img.src} alt="" loading="lazy" data-mini data-parallax="-46" /></span></span>
+              <span class="ventana__img"><img src={img.src} alt="" loading="lazy" style={ENCUADRE[d.slug] && `object-position: ${ENCUADRE[d.slug]}`} data-mini data-parallax="-46" /></span></span>
             </a>
           )}
         </article>
@@ -186,6 +165,27 @@ const personaLd = {
       <div class="rejilla-maquinas" data-cascada>
         {siguientes.map((m) => <TarjetaMaquina m={m} />)}
       </div>
+    </div>
+  </section>
+
+  <!-- MÉTODO -->
+  <section class="metodo">
+    <div class="contenedor">
+      <h2 class="sr-only">Las fases de cada writeup</h2>
+      <ol class="fases" data-cascada>
+        {fases.map((f) => (
+          <li class={`fase fase--${f.id}`} data-sube>
+            <svg viewBox="0 0 220 96" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+              {f.id === 'rec' && <g><circle cx="110" cy="48" r="40" opacity=".35"/><circle cx="110" cy="48" r="22" opacity=".35"/><path class="a-radar" d="M110 48V8"/><rect class="a-punto" x="128" y="28" width="9" height="9" fill="currentColor" stroke="none"/><rect class="a-punto a-punto--2" x="84" y="58" width="9" height="9" fill="currentColor" stroke="none"/></g>}
+              {f.id === 'enu' && <g><g opacity=".35"><path d="M40 18h140M40 38h90M40 58h120M40 78h70"/></g><rect class="a-lupa" x="34" y="8" width="152" height="20"/></g>}
+              {f.id === 'exp' && <g><path opacity=".35" d="M118 10h62v76h-62z"/><path class="a-flecha" d="M36 48h60m-16-14 16 14-16 14"/><path d="M118 34v28" stroke-dasharray="6 5"/></g>}
+              {f.id === 'esc' && <g><path opacity=".35" d="M36 86h36V64h36V42h36V20h40"/><rect class="a-sube" x="44" y="66" width="16" height="16" fill="currentColor" stroke="none"/></g>}
+              {f.id === 'mit' && <g><path opacity=".35" d="M110 8l42 14v24c0 22-18 36-42 44-24-8-42-22-42-44V22z"/><path class="a-check" pathLength="1" d="M90 48l14 15 28-30"/></g>}
+            </svg>
+            <h3>{f.t}</h3>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
@@ -226,7 +226,8 @@ const personaLd = {
     .hero__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; min-height: min(calc(100svh - 215px), 740px); }
     .hero__texto { position: relative; z-index: 2; padding-block: 20px; }
     .hero__nombre { font-size: clamp(4.2rem, min(8vw, 13.5svh), 8rem); line-height: 1.02; margin: 0; }
-    .hero__desc { font-size: clamp(1.05rem, 1.45vw, 1.28rem); line-height: 1.5; color: var(--texto-tenue); max-width: 35ch; margin: 22px 0 0; }
+    .hero__desc { font-size: clamp(1.05rem, 1.45vw, 1.28rem); line-height: 1.5; font-weight: 600; color: var(--texto); max-width: 35ch; margin: 22px 0 0; }
+    .hero__sub { font-size: 1rem; line-height: 1.5; color: var(--texto-tenue); max-width: 44ch; margin: 10px 0 0; text-wrap: balance; }
     .hero__acciones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
     .hero__nota { margin: 22px 0 0; padding-left: 14px; border-left: 2px solid var(--borde-fuerte); font-size: 0.92rem; color: var(--texto-tenue); }
     .hero__nota a { color: inherit; text-decoration: underline; text-decoration-color: var(--borde-fuerte); text-underline-offset: 4px; }
@@ -237,7 +238,6 @@ const personaLd = {
     .hero__prompt b { color: var(--verde); font-weight: 500; }
     .hero__prompt span::after { content: ""; display: inline-block; width: 0.58em; height: 1.1em; margin-left: 3px; vertical-align: text-bottom; border-radius: 2px; background: var(--verde); animation: caret 1.05s steps(1) infinite; }
     @keyframes caret { 50% { opacity: 0; } }
-    .hero__desc strong { color: var(--texto); }
     /* Nombre en color sólido: más legible y sin el degradado decorativo. */
     .hero__nombre .linea > span { color: var(--texto); }
 
@@ -266,7 +266,7 @@ const personaLd = {
       .hero__escena { margin: -10px calc(var(--lado) * -1) 10px; }
     }
 
-    .metodo { padding-block: clamp(40px, 6vw, 88px); }
+    .metodo { padding-block: clamp(48px, 6vw, 88px) 0; }
     .fases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
     .fase { padding: 22px; background-color: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); }
     .fase svg { display: block; width: 100%; height: auto; margin-bottom: 18px; }

@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import { PERFIL, CONTACTO } from '../lib/datos.js';
 
-const { titulo, descripcion, activo, imagen, jsonld } = Astro.props;
+const { titulo, tituloCompleto, descripcion, activo, imagen, jsonld } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // URLs absolutas (Open Graph, Twitter y canonical las exigen).
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -15,7 +15,7 @@ const nav = [
   { href: `${base}/preparacion/`, txt: 'Preparación', id: 'preparacion' },
   { href: `${base}/sobre-mi/`, txt: 'Sobre mí', id: 'sobre-mi' },
 ];
-const tituloPagina = titulo ? `${titulo} · Francisco Gutiérrez` : 'Francisco Gutiérrez · HTB writeups';
+const tituloPagina = tituloCompleto || (titulo ? `${titulo} · Francisco Gutiérrez` : 'Francisco Gutiérrez');
 const desc = descripcion || 'Writeups propios de máquinas retiradas de Hack The Box, en español. Portfolio de ciberseguridad de Francisco Gutiérrez García.';
 
 // Política de seguridad de contenido (D5). El sitio es propio (fuentes e iconos
@@ -53,7 +53,7 @@ const csp = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta http-equiv="Content-Security-Policy" content={csp} />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <title>{tituloPagina}</title>
+    <title class={tituloCompleto && 'notranslate'} translate={tituloCompleto && 'no'}>{tituloPagina}</title>
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
     <!-- Verificación de propiedad del sitio (Impact.com). Token público por diseño. -->

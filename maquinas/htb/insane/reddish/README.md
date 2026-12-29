@@ -14,9 +14,6 @@ htb: "https://app.hackthebox.com/machines/Reddish"
 
 [![Icono de la máquina Reddish en Hack The Box](capturas/reddish-icono.png){ .maquina-icono }](https://app.hackthebox.com/machines/Reddish)
 
-> **Dificultad:** Insane (retirada) · **SO:** Linux · **Autor:** HTB
-> **Tags:** #pivoting #docker #node-red #redis #rsync #wildcard-injection #container-escape
-
 ## Resumen
 
 Reddish es una máquina de **pivoting multi-contenedor**. Solo el contenedor `nodered` tiene salida hacia el atacante; el resto de la red interna se alcanza túnelando a través de él. La cadena pasa por cuatro contenedores Docker hasta montar el disco del host real desde un contenedor privilegiado.
