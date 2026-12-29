@@ -89,7 +89,8 @@
   // --- textos con traducción fijada a mano (el resto lo traduce Google) ---
   var FIJOS = {
     "Página oficial": "Official page",
-    "Destacadas": "Featured"
+    "Destacadas": "Featured",
+    "Ruta recomendada": "Recommended path"
   };
   function ponerFijos() {
     var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
