@@ -5,13 +5,14 @@ import TarjetaMaquina from '../../components/TarjetaMaquina.astro';
 import { DIFICULTADES, labelDif, labelSo, etiquetaTecnica } from '../../lib/datos.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-// Orden: primero las publicadas (por fecha), luego las "en curso" y las bloqueadas.
+// Orden: dificultad de mayor a menor y luego nombre; las "en curso" y las bloqueadas, al final.
 const ordenEstado = { publicado: 0, pendiente: 1, activa: 2 };
 const maquinas = (await getCollection('maquinas')).sort((a, b) => {
   const ea = ordenEstado[a.data.estado || 'publicado'] ?? 0;
   const eb = ordenEstado[b.data.estado || 'publicado'] ?? 0;
   if (ea !== eb) return ea - eb;
-  return String(b.data.fecha).localeCompare(String(a.data.fecha));
+  return DIFICULTADES.indexOf(b.data.dificultad) - DIFICULTADES.indexOf(a.data.dificultad)
+    || a.data.titulo.localeCompare(b.data.titulo, 'es', { sensitivity: 'base' });
 });
 const nPublicadas = maquinas.filter((m) => (m.data.estado || 'publicado') === 'publicado').length;
 const nOtras = maquinas.length - nPublicadas;
