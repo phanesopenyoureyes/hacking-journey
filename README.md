@@ -29,7 +29,7 @@ de cada paso —no solo el comando— y cierro con una nota de mitigación que d
 habría evitado el fallo. Es a la vez mi cuaderno de aprendizaje y una muestra de cómo trabajo
 y documento.
 
-> **Estado actual:** preparando **CPTS** (objetivo 2027) y, después, **OSCP**.
+> **Estado actual:** centrado en la **OSCP** (PEN-200). Los writeups quedan como archivo de consulta.
 
 > [!TIP]
 > **¿Tienes cinco minutos?** La tabla de abajo lista las máquinas resueltas con las técnicas
