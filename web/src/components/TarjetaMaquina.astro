@@ -1,5 +1,5 @@
 ---
-import { labelDif, labelSo, etiquetaTecnica, fechaLegible, minutos } from '../lib/datos.js';
+import { labelDif, labelSo, etiquetaTecnica, minutos } from '../lib/datos.js';
 import IconoSO from './IconoSO.astro';
 const { m } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -46,14 +46,14 @@ const tecnicas = (d.tecnicas || []);
       <li class="chip tenue tec-mas" hidden>+<span>0</span></li>
     </ul>
   )}
-  <p class="tarjeta__fecha mono tenue">
+  <p class="tarjeta__pie mono tenue">
     {pendiente && <span class="tarjeta__tag">en curso</span>}
-    {fechaLegible(d.fecha)}{!activa && !pendiente && ` · ${minutos(m.body)} min`}
+    {!activa && !pendiente && `${minutos(m.body)} min de lectura`}
   </p>
 </a>
 <style>
   .tarjeta { display: flex; flex-direction: column; gap: 14px; padding: 20px; background-color: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease; position: relative; overflow: hidden; }
-  .tarjeta::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--plata); opacity: 0; transition: opacity 0.2s; }
+  .tarjeta::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--acento); opacity: 0; transition: opacity 0.2s; }
   .tarjeta:hover { transform: translateY(-6px); text-decoration: none; border-color: var(--texto); }
   .tarjeta:hover::after { opacity: 1; }
   .tarjeta__cab { display: flex; align-items: center; gap: 13px; }
@@ -64,14 +64,14 @@ const tecnicas = (d.tecnicas || []);
   .tarjeta__punto { color: var(--texto-debil); }
   .tarjeta__so { margin-left: auto; color: var(--texto-tenue); opacity: 0.75; align-self: flex-start; display: inline-flex; }
   .tarjeta__so[data-so="linux"] { color: var(--verde); }
-  .tarjeta__so[data-so="windows"] { color: var(--violeta-claro); }
+  .tarjeta__so[data-so="windows"] { color: var(--so-windows); }
   /* C2: técnicas en una sola línea. Se muestran ENTERAS las que caben; el resto
      se oculta y se cuenta en el chip +N (lo ajusta base.js midiendo el ancho).
      Sin JS, caben todas o la fila se recorta limpia (nunca a mitad de palabra). */
   .tarjeta__tecnicas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: nowrap; gap: 6px; overflow: hidden; }
   .tarjeta__tecnicas .chip { flex: 0 0 auto; white-space: nowrap; line-height: 1.5; }
   .tarjeta__tecnicas .chip[hidden] { display: none; }
-  .tarjeta__fecha { font-size: 0.76rem; margin: auto 0 0; display: flex; align-items: center; gap: 8px; }
+  .tarjeta__pie { font-size: 0.76rem; margin: auto 0 0; display: flex; align-items: center; gap: 8px; }
 
   /* Estados especiales (como en MkDocs): máquina activa bloqueada y writeup en curso. */
   .tarjeta--bloqueada { border-style: dashed; }
@@ -79,5 +79,5 @@ const tecnicas = (d.tecnicas || []);
   .tarjeta__estado { border-radius: 999px; margin-left: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 8px; }
   .tarjeta__estado--bloq { color: var(--texto-tenue); background: color-mix(in srgb, var(--texto-tenue) 14%, transparent); }
   .tarjeta__aviso { margin: 0; font-size: 0.8rem; line-height: 1.45; color: var(--texto-tenue); }
-  .tarjeta__tag { border-radius: 999px; font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--texto); background: color-mix(in srgb, var(--plata) 20%, transparent); padding: 2px 7px; }
+  .tarjeta__tag { border-radius: 999px; font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--texto); background: color-mix(in srgb, var(--acento) 20%, transparent); padding: 2px 7px; }
 </style>

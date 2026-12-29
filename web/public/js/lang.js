@@ -86,11 +86,30 @@
     });
   }
 
+  // --- textos con traducción fijada a mano (el resto lo traduce Google) ---
+  var FIJOS = {
+    "Página oficial": "Official page",
+    "Destacadas": "Featured",
+    "Ruta recomendada": "Recommended path",
+    "Ahora estoy centrado en la OSCP (PEN-200). Los writeups quedan como archivo de consulta.": "I'm currently focused on the OSCP (PEN-200). The writeups remain here as a reference archive."
+  };
+  function ponerFijos() {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) {
+      var es = n.nodeValue.trim();
+      if (!Object.prototype.hasOwnProperty.call(FIJOS, es)) continue;
+      n.nodeValue = n.nodeValue.replace(es, FIJOS[es]);
+      n.parentNode.classList.add("notranslate");
+      n.parentNode.setAttribute("translate", "no");
+    }
+  }
+
   // --- acciones del selector ---
   function goEnglish() {
     storeLang("en");
     setCookie("googtrans", "/es/en");
     showDisclaimer();
+    ponerFijos();
     ensureWidget();
     driveTranslate("en");
     syncToggle();
@@ -123,7 +142,7 @@
     });
     syncToggle();
     // Si el visitante dejó el sitio en inglés, se vuelve a aplicar.
-    if (currentLang() === "en") { ensureWidget(); driveTranslate("en"); }
+    if (currentLang() === "en") { ponerFijos(); ensureWidget(); driveTranslate("en"); }
   }
 
   if (document.readyState !== "loading") wire();

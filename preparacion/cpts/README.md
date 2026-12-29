@@ -14,7 +14,7 @@ temas: [pentesting, active-directory, web, pivoting, informe]
 [:material-file-table: Hoja de temas clave](https://docs.google.com/spreadsheets/d/1Og-coNcSH9NTr9ehQcgx2ZVKdpp7Ew10/edit?usp=sharing&ouid=104282750453312151527&rtpof=true&sd=true){ .md-button .md-button--primary }
 [:material-school: HTB Academy](https://academy.hackthebox.com/preview/certifications/htb-certified-penetration-testing-specialist){ .md-button }
 
-*Mi preparación para la CPTS, con la hoja de temas que considero importante dominar.*
+*Hoja de ruta para preparar la CPTS, con los temas que considero importante dominar.*
 { .cert-pie }
 
 ## Resumen
@@ -40,12 +40,12 @@ Un pentest de empresa realista, que incluye entre otras cosas:
 - **Pivoting** y movimiento lateral por la red interna.
 - Redacción de un **informe** claro, con hallazgos, impacto y remediación.
 
-## Cómo me estoy preparando
+## Ruta recomendada
 
-- Completando el *job role path* **Penetration Tester** de HTB Academy.
-- Practicando máquinas (las que documento en este portfolio) para afianzar metodología.
-- Repasando de forma ordenada los temas de la hoja y marcando lo que domino y lo
-  que me falta.
+- Completa el *job role path* **Penetration Tester** de HTB Academy.
+- Practica máquinas (como las que documento en este portfolio) para afianzar metodología.
+- Repasa de forma ordenada los temas de la hoja y marca lo que dominas y lo que te
+  falta.
 
 ## Recursos
 

@@ -7,8 +7,9 @@ import {
   PlaneGeometry, PMREMGenerator, Raycaster, Scene, Shape, Sprite, SpriteMaterial, SRGBColorSpace, TubeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { AMBAR, N, NARANJA, VERDE, alfa } from './colores.js';
 
-export const AZUL = new Color(0x4d8dff), VIOLETA = new Color(0xa27dff), VERDE = new Color(0x2fe6a0);
+export const cNaranja = new Color(NARANJA), cAmbar = new Color(AMBAR), cVerde = new Color(VERDE);
 export const suave = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 4);
 export const rebote = (x) => { x = Math.min(1, Math.max(0, x)) - 1; return 1 + 2.1 * x * x * x + 1.1 * x * x; };
 export const std = (color, metalness, roughness, extra) => new MeshStandardMaterial({ color, metalness, roughness, ...extra });
@@ -53,24 +54,24 @@ export function crearTaller(canvas, { tema = 'oscuro', ligera = false, PX = 13, 
   const sol = new DirectionalLight(0xffffff, 2.3); sol.position.set(-6, 13, 9); sol.castShadow = true;
   sol.shadow.mapSize.set(ligera ? 1024 : 2048, ligera ? 1024 : 2048);
   Object.assign(sol.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 36 }); sol.shadow.bias = -0.0005; sol.shadow.normalBias = 0.03; sol.shadow.radius = 5;
-  const contra = new DirectionalLight(0xb9d0ff, 2.4); contra.position.set(9, 7, -11);
-  scene.add(sol, contra, new HemisphereLight(0xffffff, 0x202a44, claro ? 1.5 : 0.55));
+  const contra = new DirectionalLight(N.contraluz, 2.4); contra.position.set(9, 7, -11);
+  scene.add(sol, contra, new HemisphereLight(0xffffff, N.rebote, claro ? 1.5 : 0.55));
 
   const M = {
     negro: std(0x191b1e, 0.55, 0.42), mate: std(0x101214, 0.1, 0.7), plata: std(0xd4d8dc, 1, 0.26), plataMate: std(0x9ba1a7, 1, 0.45),
-    led: new MeshBasicMaterial({ color: 0x5e9bff, toneMapped: false }),
+    led: new MeshBasicMaterial({ color: NARANJA, toneMapped: false }),
   };
   // Plataforma igual que la del PC de la portada
   const base = new Group(); raiz.add(base);
-  placa(base, [new MeshLambertMaterial({ color: claro ? 0xd6ddef : 0x141b33 }), std(claro ? 0x9da9c9 : 0x0a0e1c, 0.2, 0.5, { envMapIntensity: 0.6 })], PX, 0.4, PZ, 1.15, 0, -0.4, 0, 0.04);
-  filo(base, M.plata, PX, PZ, 1.15, -0.02, 0.035); const neon = new MeshBasicMaterial({ color: 0x5e9bff, toneMapped: false }); filo(base, neon, PX - 0.06, PZ - 0.06, 1.12, -0.42, 0.04);
+  placa(base, [new MeshLambertMaterial({ color: claro ? N.sueloClaro : N.sueloOscuro }), std(claro ? N.ladoClaro : N.ladoOscuro, 0.2, 0.5, { envMapIntensity: 0.6 })], PX, 0.4, PZ, 1.15, 0, -0.4, 0, 0.04);
+  filo(base, M.plata, PX, PZ, 1.15, -0.02, 0.035); const neon = new MeshBasicMaterial({ color: NARANJA, toneMapped: false }); filo(base, neon, PX - 0.06, PZ - 0.06, 1.12, -0.42, 0.04);
   const pts = [], P = 1.2;
   for (let x = P; x < PX / 2 - 1; x += P) [x, -x].forEach((v) => pts.push(v, 0.006, -PZ / 2, v, 0.006, PZ / 2)); pts.push(0, 0.006, -PZ / 2, 0, 0.006, PZ / 2);
   for (let z = P; z < PZ / 2 - 0.8; z += P) [z, -z].forEach((v) => pts.push(-PX / 2, 0.006, v, PX / 2, 0.006, v)); pts.push(-PX / 2, 0.006, 0, PX / 2, 0.006, 0);
   const gr = new BufferGeometry(); gr.setAttribute('position', new Float32BufferAttribute(pts, 3));
-  base.add(new LineSegments(gr, new LineBasicMaterial({ color: claro ? 0x7d8bb3 : 0x55659c, transparent: true, opacity: 0.35 })));
+  base.add(new LineSegments(gr, new LineBasicMaterial({ color: claro ? N.rejillaClaro : N.rejillaOscuro, transparent: true, opacity: 0.35 })));
 
-  const th = lienzo(256, 256, (g) => { const q = g.createRadialGradient(128, 128, 0, 128, 128, 128); q.addColorStop(0, 'rgba(90,140,255,1)'); q.addColorStop(0.4, 'rgba(110,130,255,.35)'); q.addColorStop(1, 'rgba(120,120,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 256, 256); });
+  const th = lienzo(256, 256, (g) => { const q = g.createRadialGradient(128, 128, 0, 128, 128, 128); q.addColorStop(0, alfa(NARANJA, 1)); q.addColorStop(0.4, alfa(NARANJA, 0.35)); q.addColorStop(1, alfa(AMBAR, 0)); g.fillStyle = q; g.fillRect(0, 0, 256, 256); });
   const halo = new Sprite(new SpriteMaterial({ map: th, transparent: true, opacity: claro ? 0.25 : 0.36, depthWrite: false, blending: claro ? NormalBlending : AdditiveBlending }));
   halo.scale.set(17, 9, 1); halo.position.set(0, 1.2, -9); scene.add(halo);
 
@@ -97,7 +98,7 @@ export function crearTaller(canvas, { tema = 'oscuro', ligera = false, PX = 13, 
     g.a += g.i * 0.2; g.i *= 0.8; if (agarre === null) g.a *= Math.pow(0.5, dt);
     raiz.rotation.y = giro + Math.sin(t * 0.5) * 0.09 + g.x + g.a - 0.9 * (1 - suave(t / 2.2)); raiz.rotation.x = g.y; raiz.position.y = Math.sin(t) * 0.14;
     base.position.y = -3 * (1 - rebote(t / 0.95));
-    const k = 0.5 + 0.5 * Math.sin(t * 0.7); neon.color.copy(AZUL).lerp(VIOLETA, k); M.led.color.copy(AZUL).lerp(VIOLETA, 1 - k);
+    const k = 0.5 + 0.5 * Math.sin(t * 0.7); neon.color.copy(cNaranja).lerp(cAmbar, k); M.led.color.copy(cNaranja).lerp(cAmbar, 1 - k);
     paso(t, dt);
     raiz.updateMatrixWorld();
     marcas.forEach(({ el, o }) => { o.getWorldPosition(v).project(camera); el.style.transform = `translate(${((v.x * 0.5 + 0.5) * ancho).toFixed(1)}px, ${((-v.y * 0.5 + 0.5) * altoPx).toFixed(1)}px)`; el.style.opacity = t > 1.9 ? '1' : '0'; });

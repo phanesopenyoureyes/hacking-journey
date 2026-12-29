@@ -1,0 +1,7 @@
+// Máquinas "Destacadas" de la portada, en orden: las 3 primeras salen a lo
+// grande y las 4 siguientes en tarjeta. Es el único sitio que hay que tocar.
+// Las grandes necesitan sección "Resumen", "Lo que me costó" y captura de la web.
+export const DESTACADAS = [
+  'union', 'zipping', 'darktrust',
+  'reddish', 'streamio', 'certified', 'cascade',
+];
