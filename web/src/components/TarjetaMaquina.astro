@@ -1,5 +1,5 @@
 ---
-import { labelDif, labelSo, etiquetaTecnica, minutos } from '../lib/datos.js';
+import { labelDif, labelSo, etiquetaTecnica, fija, minutos } from '../lib/datos.js';
 import IconoSO from './IconoSO.astro';
 const { m } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -25,8 +25,8 @@ const tecnicas = (d.tecnicas || []);
       ? <img src={d.icono} alt="" class="tarjeta__icono" loading="lazy" width="44" height="44" />
       : <span class="tarjeta__icono tarjeta__icono--ph mono">{d.titulo[0]}</span>}
     <div>
-      <h3 class="tarjeta__titulo">{d.titulo}</h3>
-      <p class="tarjeta__meta mono">
+      <h3 class="tarjeta__titulo notranslate" translate="no">{d.titulo}</h3>
+      <p class="tarjeta__meta mono notranslate" translate="no">
         <span class={`dif dif--${d.dificultad}`}>{labelDif(d.dificultad)}</span>
         <span class="tarjeta__punto">·</span>{labelSo(d.so)}
       </p>
@@ -42,7 +42,7 @@ const tecnicas = (d.tecnicas || []);
     <p class="tarjeta__aviso">Resuelta · writeup disponible cuando HTB la retire</p>
   ) : (
     <ul class="tarjeta__tecnicas" data-total={tecnicas.length}>
-      {tecnicas.map((t) => <li class="chip tec">{etiquetaTecnica(t)}</li>)}
+      {tecnicas.map((t) => <li class:list={['chip tec', fija(t).class]} translate={fija(t).translate}>{etiquetaTecnica(t)}</li>)}
       <li class="chip tenue tec-mas" hidden>+<span>0</span></li>
     </ul>
   )}

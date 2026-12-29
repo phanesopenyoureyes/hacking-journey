@@ -1,7 +1,7 @@
 ---
-import { etiquetaTecnica, fechaLegible } from '../lib/datos.js';
+import { etiquetaTecnica, fija, fechaLegible } from '../lib/datos.js';
 import EscenaCert from './EscenaCert.astro';
-const { f, Content, headings = [], rutaBase, etiqueta, escena, bloques, pista, accion } = Astro.props;
+const { f, Content, headings = [], rutaBase, etiqueta, escena, bloques, pista, accion, sinFecha = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const d = f.data;
 const toc = headings.filter((h) => h.depth === 2);
@@ -18,12 +18,12 @@ const fecha = conMes ? fechaLegible(String(d.fecha).slice(0, 7)) : fechaLegible(
     <a class="volver mono" href={`${base}/${rutaBase}/`}>← {etiqueta}</a>
     <header class={`wu-cab${escena ? ' wu-cab--escena' : ''}`}>
       <div>
-        <h1 data-lineas><span class="linea"><span class:list={{ sigla: largo }}>{sigla}</span></span></h1>
-        {largo && <p class="wu-cab__largo" data-sube style="--d:150ms">{largo}</p>}
+        <h1 data-lineas class:list={{ notranslate: largo }} translate={largo ? 'no' : undefined}><span class="linea"><span class:list={{ sigla: largo }}>{sigla}</span></span></h1>
+        {largo && <p class="wu-cab__largo notranslate" translate="no" data-sube style="--d:150ms">{largo}</p>}
         <div class="wu-cab__meta" data-sube style="--d:250ms">
-          {sub && <span class="chip">{sub}</span>}
+          {sub && <span class="chip notranslate" translate="no">{sub}</span>}
           {d.situacion === 'obtenida' && <span class="chip chip--ok">Obtenida</span>}
-          <span class="tenue">{fecha}</span>
+          {!sinFecha && <span class="tenue">{fecha}</span>}
         </div>
         {escena && <p class="wu-cab__pista tenue" data-sube style="--d:350ms">{pista}</p>}
         {accion && <a class="boton boton--primario wu-cab__ir" data-sube style="--d:450ms" href={accion.href} rel="noopener noreferrer" target="_blank">{accion.txt} <span class="flecha" aria-hidden="true">↗</span></a>}
@@ -42,7 +42,7 @@ const fecha = conMes ? fechaLegible(String(d.fecha).slice(0, 7)) : fechaLegible(
         {(d.temas || []).length > 0 && (
           <div class="ficha">
             <h2 class="ficha__tit">Temas</h2>
-            <ul class="ficha__chips">{d.temas.map((t) => <li class="chip chip--verde">{etiquetaTecnica(t)}</li>)}</ul>
+            <ul class="ficha__chips">{d.temas.map((t) => <li class:list={['chip chip--verde', fija(t).class]} translate={fija(t).translate}>{etiquetaTecnica(t)}</li>)}</ul>
           </div>
         )}
         {externo && !accion && <a class="boton boton--primario ficha__htb" href={externo} rel="noopener noreferrer" target="_blank">{d.repo ? 'Ver repositorio ↗' : 'Más información ↗'}</a>}

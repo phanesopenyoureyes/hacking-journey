@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import TarjetaMaquina from '../components/TarjetaMaquina.astro';
 import EscenaHero from '../components/EscenaHero.astro';
-import { DIFICULTADES, labelDif, labelSo, etiquetaTecnica, PERFIL, CONTACTO, siglaCert, EN_PREPARACION, minutos } from '../lib/datos.js';
+import { DIFICULTADES, labelDif, labelSo, etiquetaTecnica, fija, PERFIL, CONTACTO, siglaCert, EN_PREPARACION, minutos } from '../lib/datos.js';
 import { DESTACADAS } from '../lib/destacadas.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -31,13 +31,13 @@ maquinas.forEach((m) => { const s = m.data.so || 'otro'; soCont[s] = (soCont[s] 
 const tecCont = {};
 maquinas.forEach((m) => (m.data.tecnicas || []).forEach((t) => { tecCont[t] = (tecCont[t] || 0) + 1; }));
 const tecnicas = Object.entries(tecCont).sort((a, b) => b[1] - a[1]).map(([t, v]) => ({
-  label: etiquetaTecnica(t), valor: v, href: `${base}/maquinas/?tec=${t}`,
+  label: etiquetaTecnica(t), fija: fija(t), valor: v, href: `${base}/maquinas/?tec=${t}`,
 }));
 const sistemas = Object.entries(soCont).sort((a, b) => b[1] - a[1]);
 
 const herrCont = {};
 maquinas.forEach((m) => (m.data.herramientas || []).forEach((h) => { herrCont[h] = (herrCont[h] || 0) + 1; }));
-const topHerr = Object.entries(herrCont).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([h, v]) => ({ label: h, valor: v }));
+const topHerr = Object.entries(herrCont).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([h, v]) => ({ label: h, fija: { class: 'notranslate', translate: 'no' }, valor: v }));
 
 // Portada: máquinas fijas de lib/destacadas.js, 3 a lo grande y 4 en tarjeta.
 const destacadas = DESTACADAS.map((s) => {
@@ -50,10 +50,11 @@ const destacadas = DESTACADAS.map((s) => {
 const limpiar = (t) => t.split(/(`[^`]*`)/).map((x, i) => (i % 2 ? x : x.replace(/<[^>]+>/g, ''))).join('').replace(/\\([<>])/g, '$1').replace(/[*`_]/g, '').replace(/\s+/g, ' ').trim();
 const proyectos = destacadas.slice(0, 3).map((m) => {
   const parrafo = limpiar((m.body.split(/^## Resumen\s*$/m)[1] || '').trim().split(/\n\s*\n/)[0] || '');
-  const frases = parrafo.match(/.+?[.;…](?=\s|$)/g) || [parrafo];
+  // Solo frases enteras: cortar en un ";" dejaba enumeraciones a medias
+  const frases = parrafo.match(/.+?[.…](?=\s|$)/g) || [parrafo];
   let resumen = '';
   for (const f of frases) { if (resumen && resumen.length > 110 && (resumen + f).length > 300) break; resumen += f; }
-  resumen = resumen.trim().replace(/;$/, '.');
+  resumen = resumen.trim();
   // Frase literal de "Lo que me costó": la que habla del atasco; si no, la primera
   const costo = limpiar((m.body.split(/^## Lo que me cost[^\n]*$/m)[1] || '').split(/^## /m)[0]).match(/.+?[.](?=\s|$)/g) || [];
   const cabe = costo.map((f) => f.trim()).filter((f) => f.length > 50 && f.length < 320);
@@ -101,8 +102,8 @@ const personaLd = {
     <div class="contenedor">
       <div class="hero__grid">
         <div class="hero__texto">
-          <p class="hero__prompt mono" aria-hidden="true"><b>{PERFIL.alias}@htb:~$</b> <span data-teclea>whoami</span></p>
-          <h1 class="hero__nombre" data-lineas aria-label={PERFIL.nombre}>
+          <p class="hero__prompt mono notranslate" translate="no" aria-hidden="true"><b>{PERFIL.alias}@htb:~$</b> <span data-teclea>whoami</span></p>
+          <h1 class="hero__nombre notranslate" translate="no" data-lineas aria-label={PERFIL.nombre}>
             {PERFIL.nombre.split(' ').map((p, i) => <span class="linea" style={`--d:${i * 110}ms`} aria-hidden="true"><span>{p}</span></span>)}
           </h1>
           <p class="hero__desc" data-sube style="--d:350ms">
@@ -111,21 +112,21 @@ const personaLd = {
           </p>
           <div class="hero__acciones" data-sube style="--d:450ms">
             <a class="boton boton--primario" href={`${base}/maquinas/`}>Ver máquinas <span class="flecha" aria-hidden="true">→</span></a>
-            <a class="boton" href={CONTACTO.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+            <a class="boton notranslate" href={CONTACTO.linkedin} rel="noopener noreferrer" target="_blank" translate="no">LinkedIn</a>
           </div>
           <p class="hero__nota" data-sube style="--d:550ms">
-            <a href={CONTACTO.htb} rel="noopener noreferrer" target="_blank">{PERFIL.alias} en Hack The Box</a>{' · '}<a href={CONTACTO.github} rel="noopener noreferrer" target="_blank">GitHub</a><br />Estudiante de ASIR
+            <a href={CONTACTO.htb} rel="noopener noreferrer" target="_blank">{PERFIL.alias} en Hack The Box</a>{' · '}<a class="notranslate" translate="no" href={CONTACTO.github} rel="noopener noreferrer" target="_blank">GitHub</a><br />Estudiante de ASIR
           </p>
         </div>
         <div class="hero__escena"><EscenaHero /></div>
       </div>
       <div class="perfil" data-sube style="--d:650ms">
-        <p class="perfil__barra mono" aria-hidden="true"><i></i><i></i><i></i><span>perfil.sh</span></p>
+        <p class="perfil__barra mono" aria-hidden="true"><i></i><i></i><i></i><span class="notranslate" translate="no">perfil.sh</span></p>
         <dl>
           <div><dt>Máquinas resueltas</dt><dd data-contar={total}>{total}</dd></div>
-          {obtenida && <div><dt>Certificación</dt><dd><a href={`${base}/certificaciones/${obtenida.data.slug}/`}>{siglaCert(obtenida.data.titulo)}</a></dd></div>}
-          <div><dt>En preparación</dt><dd><a href={EN_PREPARACION.enlace} rel="noopener noreferrer" target="_blank">{siglaCert(EN_PREPARACION.titulo)}</a></dd></div>
-          <div><dt>Inglés</dt><dd><a href={`${base}/certificaciones/c1-cambridge/`}>C1 Cambridge</a></dd></div>
+          {obtenida && <div><dt>Certificación</dt><dd class="notranslate" translate="no"><a href={`${base}/certificaciones/${obtenida.data.slug}/`}>{siglaCert(obtenida.data.titulo)}</a></dd></div>}
+          <div><dt>En preparación</dt><dd class="notranslate" translate="no"><a href={EN_PREPARACION.enlace} rel="noopener noreferrer" target="_blank">{siglaCert(EN_PREPARACION.titulo)}</a></dd></div>
+          <div><dt>Inglés</dt><dd class="notranslate" translate="no"><a href={`${base}/certificaciones/c1-cambridge/`}>C1 Cambridge</a></dd></div>
         </dl>
       </div>
     </div>
@@ -167,14 +168,14 @@ const personaLd = {
         <article class="proy">
           <div class="proy__txt">
             <p class="mono proy__meta" data-sube><span class={`dif dif--${d.dificultad}`}>{labelDif(d.dificultad)}</span> {labelSo(d.so)} <span class="tenue">{min} min de lectura</span></p>
-            <h3 class="gigante" data-lineas><span class="linea"><span>{d.titulo}</span></span></h3>
+            <h3 class="gigante notranslate" translate="no" data-lineas><span class="linea"><span>{d.titulo}</span></span></h3>
             <p class="proy__res" data-sube>{resumen}</p>
             {cita && <blockquote class="proy__cita" data-sube><span>Lo que me costó</span>{cita}</blockquote>}
-            <a class="proy__ir" data-sube href={`${base}/maquinas/${d.slug}/`}>Leer el writeup <span aria-hidden="true">→</span><span class="sr-only"> de {d.titulo}</span></a>
+            <a class="proy__ir" data-sube href={`${base}/maquinas/${d.slug}/`}>Leer el writeup <span aria-hidden="true">→</span><span class="sr-only"> de <span class="notranslate" translate="no">{d.titulo}</span></span></a>
           </div>
           {img && (
             <a class="ventana" data-sube href={`${base}/maquinas/${d.slug}/`} tabindex="-1" aria-hidden="true">
-              <span class="ventana__caja" data-inclina><span class="ventana__barra mono"><i></i><i></i><i></i>{d.slug}.htb</span>
+              <span class="ventana__caja" data-inclina><span class="ventana__barra mono notranslate" translate="no"><i></i><i></i><i></i>{d.slug}.htb</span>
               <span class="ventana__img"><img src={img.src} alt="" loading="lazy" data-mini data-parallax="-46" /></span></span>
             </a>
           )}
@@ -190,7 +191,7 @@ const personaLd = {
 
   <!-- CINTA -->
   <div class="cinta-caja"><div class="cinta" aria-hidden="true">
-    {[tecnicas.slice(0, 8), topHerr].map((l) => <div class="cinta__tira">{[0, 1, 2, 3].map(() => <span>{l.map((p) => <b>{p.label}</b>)}</span>)}</div>)}
+    {[tecnicas.slice(0, 8), topHerr].map((l) => <div class="cinta__tira">{[0, 1, 2, 3].map(() => <span>{l.map((p) => <b {...p.fija}>{p.label}</b>)}</span>)}</div>)}
   </div></div>
 
   <!-- WRITE UPS: buscador y atajos para quien viene a aprender -->
@@ -210,11 +211,11 @@ const personaLd = {
         </div>
         <div data-sube>
           <h3>Sistema</h3>
-          <ul>{sistemas.map(([s]) => <li><a href={`${base}/maquinas/?so=${s}`}>{labelSo(s)}</a></li>)}</ul>
+          <ul>{sistemas.map(([s]) => <li><a class="notranslate" translate="no" href={`${base}/maquinas/?so=${s}`}>{labelSo(s)}</a></li>)}</ul>
         </div>
         <div class="explora__tec" data-sube>
           <h3>Técnica</h3>
-          <ul>{tecnicas.slice(0, 18).map((t) => <li><a href={t.href}>{t.label}</a></li>)}</ul>
+          <ul>{tecnicas.slice(0, 18).map((t) => <li><a {...t.fija} href={t.href}>{t.label}</a></li>)}</ul>
         </div>
       </div>
     </div>
