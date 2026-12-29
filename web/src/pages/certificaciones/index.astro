@@ -3,24 +3,21 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { ESCENAS } from '../../lib/escenas.js';
 import TarjetaCert from '../../components/TarjetaCert.astro';
-import { fechaLegible } from '../../lib/datos.js';
+import { fechaLegible, EN_PREPARACION } from '../../lib/datos.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 const certs = (await getCollection('certificaciones')).sort((a, b) => String(b.data.fecha).localeCompare(String(a.data.fecha)));
-const prep = (await getCollection('preparacion')).sort((a, b) => String(b.data.fecha).localeCompare(String(a.data.fecha)));
-// "En preparación": preparaciones cuya certificación aún no está obtenida.
-const enPrep = prep.filter((p) => !certs.some((c) => c.data.slug === p.data.slug));
 ---
 <Base activo="certificaciones" titulo="Certificaciones" descripcion="Certificaciones de ciberseguridad obtenidas y en preparación por Francisco Gutiérrez García.">
   <section class="cab"><div class="contenedor">
     <h1 data-lineas><span class="linea"><span>Certificaciones</span></span></h1>
-    <p class="tenue" data-sube>Los títulos que tengo y el que estoy preparando. Ábrelos: cada uno esconde algo que tocar.</p>
+    <p class="tenue" data-sube>Los títulos que tengo y el que estoy preparando. Abre los que ya tengo: cada uno esconde algo que tocar.</p>
   </div></section>
 
   <section class="contenedor listado">
     {certs.map(({ data: d }) => <TarjetaCert d={d} href={`${base}/certificaciones/${d.slug}/`} arte={ESCENAS[d.slug]?.arte} ir="Ver el título"><span class="ok">Obtenida</span> {fechaLegible(String(d.fecha).slice(0, 7))}</TarjetaCert>)}
-    {enPrep.map(({ data: d }) => <TarjetaCert d={d} href={`${base}/preparacion/${d.slug}/`} arte={ESCENAS[d.slug]?.arte} ir="Ver cómo lo preparo" prep>En preparación</TarjetaCert>)}
+    <TarjetaCert d={EN_PREPARACION} href={EN_PREPARACION.enlace} ir="Página oficial" prep externo>En preparación</TarjetaCert>
   </section>
 
   <style>

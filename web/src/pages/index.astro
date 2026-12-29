@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import TarjetaMaquina from '../components/TarjetaMaquina.astro';
 import EscenaHero from '../components/EscenaHero.astro';
-import { DIFICULTADES, labelDif, labelSo, etiquetaTecnica, PERFIL, CONTACTO, siglaCert, fechaLegible, minutos } from '../lib/datos.js';
+import { DIFICULTADES, labelDif, labelSo, etiquetaTecnica, PERFIL, CONTACTO, siglaCert, EN_PREPARACION, minutos } from '../lib/datos.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -15,7 +15,6 @@ const maquinas = (await getCollection('maquinas'))
   .sort((a, b) => String(b.data.fecha).localeCompare(String(a.data.fecha)));
 const certs = await getCollection('certificaciones');
 const herramientas = await getCollection('herramientas');
-const preparacion = await getCollection('preparacion');
 
 // Métricas
 const total = maquinas.length;
@@ -68,9 +67,8 @@ const fases = [
 ];
 
 // Credenciales (A1): salen del contenido, nunca hardcodeadas.
-// Certificación obtenida (situacion) y en preparación (preparacion sin cert obtenida).
+// Certificación obtenida (situacion); la que preparo está en lib/datos.js.
 const obtenida = certs.find((c) => c.data.situacion === 'obtenida' && !(c.data.temas || []).includes('idiomas'));
-const enPrep = preparacion.find((p) => !certs.some((c) => c.data.slug === p.data.slug));
 
 // JSON-LD Person (B6): que los buscadores con IA sepan quién soy.
 const personaLd = {
@@ -119,7 +117,7 @@ const personaLd = {
         <dl>
           <div><dt>Máquinas resueltas</dt><dd data-contar={total}>{total}</dd></div>
           {obtenida && <div><dt>Certificación</dt><dd><a href={`${base}/certificaciones/${obtenida.data.slug}/`}>{siglaCert(obtenida.data.titulo)}</a></dd></div>}
-          {enPrep && <div><dt>En preparación</dt><dd><a href={`${base}/preparacion/${enPrep.data.slug}/`}>{siglaCert(enPrep.data.titulo)}</a></dd></div>}
+          <div><dt>En preparación</dt><dd><a href={EN_PREPARACION.enlace} rel="noopener noreferrer" target="_blank">{siglaCert(EN_PREPARACION.titulo)}</a></dd></div>
           <div><dt>Inglés</dt><dd><a href={`${base}/certificaciones/c1-cambridge/`}>C1 Cambridge</a></dd></div>
         </dl>
       </div>

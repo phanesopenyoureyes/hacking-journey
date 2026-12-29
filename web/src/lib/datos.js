@@ -20,6 +20,14 @@ export const CONTACTO = {
   repo: 'https://github.com/phanesopenyoureyes/hacking-journey',
 };
 
+// Certificación en preparación (portada y Certificaciones). No tiene página
+// propia: enlaza a la oficial. Al obtenerla, crear su ficha y quitarla de aquí.
+export const EN_PREPARACION = {
+  titulo: 'OSCP — OffSec Certified Professional',
+  entidad: 'OffSec · curso PEN-200',
+  enlace: 'https://www.offsec.com/courses/pen-200/',
+};
+
 // Sigla corta de una certificación a partir de su título ("eJPT — ..." -> "eJPT").
 export function siglaCert(titulo) {
   return String(titulo || '').split('—')[0].trim();
