@@ -3,11 +3,13 @@
 // feroxbuster -> reverse shell -> SSH -> root. A la derecha, el camino recorrido.
 // Todo es función del tiempo, así que pausar o repetir no deja estados raros.
 
+import { N, NARANJA, VERDE } from './colores.js';
+
 export const DURACION = 26;
 
 const W = 1600, H = 900;
 const F = 54, LH = 74, X0 = 58, Y0 = 118;
-const C = { fondo: '#080c19', barra: '#121a33', linea: '#2b3763', texto: '#eef0f2', tenue: '#94a0c6', plata: '#6c9bff', verde: '#2fe6a0', blanco: '#ffffff' };
+const C = { fondo: N.noche, barra: N.barra, linea: N.linea, texto: '#eef0f2', tenue: N.textoTenue, acento: NARANJA, verde: VERDE, blanco: '#ffffff' };
 const ROOT = 22.6;
 // Tramos en los que alguien teclea: [inicio, segundos por letra, texto]
 const TECLEOS = [
@@ -75,7 +77,7 @@ export class Pantalla {
     const y = Y0 + fila * LH;
     let x = X0 + this.txt(pre, X0, y, pre === '# ' ? '#ff7b93' : C.verde);
     x += this.txt(s, x, y, C.blanco, F, 500);
-    if (cursor && t % 1 < 0.6) { this.c.fillStyle = C.plata; this.c.fillRect(x + 6, y - 27, 25, 52); }
+    if (cursor && t % 1 < 0.6) { this.c.fillStyle = C.acento; this.c.fillRect(x + 6, y - 27, 25, 52); }
   }
 
   // Camino hasta root: cada acceso enciende el siguiente punto
@@ -87,7 +89,7 @@ export class Pantalla {
       if (i) { const s0 = CAMINO[i - 1][0], p = Math.min(1, Math.max(0, (t - s0) / (t0 - s0))); c.strokeStyle = C.linea; c.beginPath(); c.moveTo(x, y - paso + 40); c.lineTo(x, y - 40); c.stroke(); if (p > 0) { c.strokeStyle = C.verde; c.beginPath(); c.moveTo(x, y - paso + 40); c.lineTo(x, y - paso + 40 + (paso - 80) * p); c.stroke(); } }
       c.fillStyle = k > 0 ? C.verde : C.fondo; c.strokeStyle = k > 0 ? C.verde : C.linea; c.lineWidth = 7; c.beginPath(); c.arc(x, y, 25 * pop, 0, 7); c.fill(); c.stroke();
       if (k > 0) { c.strokeStyle = C.fondo; c.lineWidth = 7; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x - 11, y + 1); c.lineTo(x - 3, y + 10); c.lineTo(x + 12, y - 9); c.stroke(); }
-      else if (i === CAMINO.filter(([q]) => t >= q).length) { c.fillStyle = C.plata; c.beginPath(); c.arc(x, y, 9 + Math.sin(t * 6) * 3, 0, 7); c.fill(); }
+      else if (i === CAMINO.filter(([q]) => t >= q).length) { c.fillStyle = C.acento; c.beginPath(); c.arc(x, y, 9 + Math.sin(t * 6) * 3, 0, 7); c.fill(); }
       this.txt(nombre, x + 62, y + 2, k > 0 ? C.blanco : C.tenue, i === 3 && k > 0 ? 62 : 46, 500);
     });
     if (t >= ROOT) { const e = (t - ROOT) % 1.1 / 1.1; c.strokeStyle = `rgba(47,230,160,${1 - e})`; c.lineWidth = 6; c.beginPath(); c.arc(x, y0 + 3 * paso, 28 + e * 60, 0, 7); c.stroke(); }

@@ -1,6 +1,7 @@
 // C1 de Cambridge: un libro abierto del que salen una capilla gótica y el río Cam
 // con su barca. Cada destreza del examen mueve una parte del libro.
 import { AdditiveBlending, BufferGeometry, CapsuleGeometry, CatmullRomCurve3, ConeGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, PlaneGeometry, ShaderMaterial, Shape, ShapeGeometry, SphereGeometry, Sprite, SpriteMaterial, TorusGeometry, TubeGeometry, Vector3 } from 'three';
+import { N, NARANJA, AMBAR } from './colores.js';
 import { caja, crearTaller, lienzo, pieza, placa, rebote, std, suave } from './taller.js';
 
 // Altura de la página según la distancia al lomo
@@ -10,7 +11,7 @@ const cauce = (z) => 2.65 + Math.sin(z * 0.85 + 0.6) * 0.42;
 export function crear(canvas, opts) {
   const W = crearTaller(canvas, { ...opts, PX: 12.6, PZ: 9, giro: -0.4, alto: 1.5, encuadre: 41 });
   const { raiz, M } = W;
-  const piedra = std(0xeadfc8, 0, 0.82), piedra2 = std(0xd2c4a6, 0, 0.85), papel = std(0xf6f3ea, 0, 0.9), tapa = std(0x1f3f9a, 0.15, 0.5), tinta = std(0x9aa3bd, 0, 0.9), madera = std(0x8a5a34, 0, 0.6);
+  const piedra = std(0xeadfc8, 0, 0.82), piedra2 = std(0xd2c4a6, 0, 0.85), papel = std(0xf6f3ea, 0, 0.9), tapa = std(0xb8500f, 0.15, 0.5), tinta = std(N.renglon, 0, 0.9), madera = std(0x8a5a34, 0, 0.6);
   const cristal = std(0xffd890, 0, 0.4, { emissive: 0xffb84a, emissiveIntensity: 1.1 });
 
   // ---------- Libro ----------
@@ -32,7 +33,7 @@ export function crear(canvas, opts) {
   caja(capilla, piedra, CW, CH, CL, 0, CH / 2, 0, 0.02);
   caja(capilla, piedra2, CW + 0.12, 0.09, CL + 0.12, 0, 0.05, 0, 0.02);
   const tejado = new Shape(); tejado.moveTo(-CW / 2 + 0.08, 0); tejado.lineTo(CW / 2 - 0.08, 0); tejado.lineTo(0, 0.42);
-  const gt = new ExtrudeGeometry(tejado, { depth: CL - 0.2, bevelEnabled: false }); gt.translate(0, 0, -CL / 2 + 0.1); pieza(capilla, gt, std(0x51608c, 0.3, 0.55), 0, CH, 0);
+  const gt = new ExtrudeGeometry(tejado, { depth: CL - 0.2, bevelEnabled: false }); gt.translate(0, 0, -CL / 2 + 0.1); pieza(capilla, gt, std(0x6e655c, 0.3, 0.55), 0, CH, 0);
   for (let i = 0; i < 6; i++) caja(capilla, piedra, 0.16, 0.17, 0.12, -CW / 2 + 0.24 + i * 0.255, CH + 0.08, CL / 2 - 0.06, 0.01);
   for (let i = 0; i < 9; i++) caja(capilla, piedra, 0.12, 0.15, 0.17, CW / 2 - 0.06, CH + 0.07, CL / 2 - 0.24 - i * 0.28, 0.01);
   [[-1, 1, 1], [1, 1, 1], [1, -1, 0.92], [-1, -1, 0.92]].forEach(([sx, sz, k]) => {
@@ -84,15 +85,15 @@ export function crear(canvas, opts) {
   const eje = new Group(); eje.position.y = 0.3; raiz.add(eje); const gpa = new PlaneGeometry(4.7, 6.2, 16, 1); gpa.rotateX(-Math.PI / 2); gpa.translate(2.35, 0, 0);
   const hojaP = new Mesh(gpa, std(0xffffff, 0, 0.9, { side: DoubleSide })); hojaP.castShadow = true; eje.add(hojaP); const orig = gpa.attributes.position.array.slice(); eje.visible = false;
   // Writing: la pluma escribe C1 sobre la página
-  const trazo = (p) => { const m = new Mesh(new TubeGeometry(new CatmullRomCurve3(p), 90, 0.05, 8), new MeshBasicMaterial({ color: 0x2350cc })); m.geometry.setDrawRange(0, 0); libro.add(m); return { m, c: new CatmullRomCurve3(p), n: m.geometry.index.count }; };
+  const trazo = (p) => { const m = new Mesh(new TubeGeometry(new CatmullRomCurve3(p), 90, 0.05, 8), new MeshBasicMaterial({ color: 0xc9560c })); m.geometry.setDrawRange(0, 0); libro.add(m); return { m, c: new CatmullRomCurve3(p), n: m.geometry.index.count }; };
   const sobre = (x, z) => new Vector3(x, H(x) + 0.03, z), cs = []; for (let i = 0; i <= 14; i++) { const a = 0.75 + i / 14 * 4.75; cs.push(sobre(-1.5 + Math.cos(a) * 0.5, 2.05 - Math.sin(a) * 0.72)); }
   const T1 = trazo(cs), T2 = trazo([sobre(-0.86, 1.62), sobre(-0.68, 1.45), sobre(-0.56, 1.32), sobre(-0.56, 1.7), sobre(-0.56, 2.2), sobre(-0.56, 2.76)]);
   const pluma = new Group(); raiz.add(pluma); const cp = new Group(); cp.rotation.set(-0.45, 0, -0.5); pluma.add(cp);
-  pieza(cp, new ConeGeometry(0.09, 0.34, 16), M.plata, 0, 0.17, 0).rotation.x = Math.PI; pieza(cp, new CylinderGeometry(0.13, 0.1, 1.0, 20), std(0x2350cc, 0.3, 0.3), 0, 0.84, 0); pieza(cp, new CylinderGeometry(0.135, 0.135, 0.07, 20), M.plata, 0, 1.36, 0); pieza(cp, new CapsuleGeometry(0.115, 0.6, 6, 18), std(0x2350cc, 0.3, 0.3), 0, 1.72, 0);
+  pieza(cp, new ConeGeometry(0.09, 0.34, 16), M.plata, 0, 0.17, 0).rotation.x = Math.PI; pieza(cp, new CylinderGeometry(0.13, 0.1, 1.0, 20), std(NARANJA, 0.3, 0.3), 0, 0.84, 0); pieza(cp, new CylinderGeometry(0.135, 0.135, 0.07, 20), M.plata, 0, 1.36, 0); pieza(cp, new CapsuleGeometry(0.115, 0.6, 6, 18), std(NARANJA, 0.3, 0.3), 0, 1.72, 0);
   // Listening: ondas que salen de la capilla
-  const ondas = [0, 1, 2, 3].map(() => { const m = new Mesh(new TorusGeometry(1, 0.022, 8, 60), new MeshBasicMaterial({ color: 0x8db4ff, transparent: true, opacity: 0, depthWrite: false })); m.position.set(-2.4, 3.9, -1.3); raiz.add(m); return m; });
+  const ondas = [0, 1, 2, 3].map(() => { const m = new Mesh(new TorusGeometry(1, 0.022, 8, 60), new MeshBasicMaterial({ color: AMBAR, transparent: true, opacity: 0, depthWrite: false })); m.position.set(-2.4, 3.9, -1.3); raiz.add(m); return m; });
   // Speaking: bocadillos
-  const bocadillo = (txt) => { const tx = lienzo(512, 200, (c, w, h) => { c.fillStyle = '#fff'; c.beginPath(); c.roundRect(8, 8, w - 16, 136, 60); c.fill(); c.beginPath(); c.moveTo(180, 130); c.lineTo(168, 190); c.lineTo(250, 130); c.fill(); c.fillStyle = '#16307e'; c.font = '600 58px "Instrument Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, w / 2, 78); }); const s = new Sprite(new SpriteMaterial({ map: tx, transparent: true, depthTest: false })); s.renderOrder = 5; raiz.add(s); return s; };
+  const bocadillo = (txt) => { const tx = lienzo(512, 200, (c, w, h) => { c.fillStyle = '#fff'; c.beginPath(); c.roundRect(8, 8, w - 16, 136, 60); c.fill(); c.beginPath(); c.moveTo(180, 130); c.lineTo(168, 190); c.lineTo(250, 130); c.fill(); c.fillStyle = N.tinta; c.font = '600 58px "Instrument Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, w / 2, 78); }); const s = new Sprite(new SpriteMaterial({ map: tx, transparent: true, depthTest: false })); s.renderOrder = 5; raiz.add(s); return s; };
   const frases = ['Hello there!', 'Mind the bridge', 'Lovely, isn’t it?'].map(bocadillo);
 
   const orden = ['reading', 'writing', 'listening', 'speaking'], dur = { reading: 3.4, writing: 4.6, listening: 3.6, speaking: 4.4 };
