@@ -114,11 +114,8 @@
     "La página que buscas no existe o se ha movido.": "The page you are looking for does not exist or has moved.",
     "Volver al inicio": "Back to home",
     // Portada
-    "Writeups de Hack The Box en español.": "Hack The Box writeups in Spanish.",
-    "Úsalos para aprender una técnica, repasar o salir de un atasco, desde el primer escaneo hasta root.": "Use them to learn a technique, review or get unstuck, from the first scan to root.",
     "Ver máquinas": "View machines",
     "ph4n3s en Hack The Box": "ph4n3s on Hack The Box",
-    "Estudiante de ASIR": "ASIR student",
     "Ilustración 3D de un ordenador: en el monitor se resuelve la máquina Soccer de Hack The Box, desde el nmap hasta root.": "3D illustration of a computer: on the monitor, the Hack The Box machine Soccer is being solved, from nmap to root.",
     "Máquinas resueltas": "Machines solved",
     "Certificación": "Certification",
@@ -428,6 +425,10 @@
   function ponerPagina() {
     if (document.documentElement.dataset.ingles) return;
     document.documentElement.dataset.ingles = "1";
+    // Textos que traen su inglés en el propio HTML (src/lib/portada.js)
+    Array.prototype.forEach.call(document.querySelectorAll("[data-txt-en]"), function (el) {
+      el.textContent = el.getAttribute("data-txt-en"); proteger(el);
+    });
     ponerFijos();
     protegerEspacios();
     document.title = document.title.replace(/[^·—]+/g, function (x) { var t = x.trim(); return x.replace(t, ingles(t) || t); });

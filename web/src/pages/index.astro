@@ -5,6 +5,7 @@ import TarjetaMaquina from '../components/TarjetaMaquina.astro';
 import EscenaHero from '../components/EscenaHero.astro';
 import { DIFICULTADES, labelDif, labelSo, etiquetaTecnica, fija, PERFIL, CONTACTO, siglaCert, EN_PREPARACION, minutos } from '../lib/datos.js';
 import { DESTACADAS } from '../lib/destacadas.js';
+import { PRESENTACION } from '../lib/portada.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -19,6 +20,7 @@ const herramientas = await getCollection('herramientas');
 
 // Métricas
 const total = maquinas.length;
+const conTotal = (t) => t.replace('{total}', total);
 const porDif = DIFICULTADES.map((d) => ({
   dificultad: d,
   valor: maquinas.filter((m) => m.data.dificultad === d).length,
@@ -106,16 +108,14 @@ const personaLd = {
           <h1 class="hero__nombre notranslate" translate="no" data-lineas aria-label={PERFIL.nombre}>
             {PERFIL.nombre.split(' ').map((p, i) => <span class="linea" style={`--d:${i * 110}ms`} aria-hidden="true"><span>{p}</span></span>)}
           </h1>
-          <p class="hero__desc" data-sube style="--d:350ms">
-            <strong>Writeups de Hack The Box en español.</strong> Úsalos para aprender una técnica, repasar o salir de un
-            atasco, desde el primer escaneo hasta root.
-          </p>
+          <p class="hero__desc" data-sube style="--d:350ms" data-txt-en={conTotal(PRESENTACION.principal.en)}>{conTotal(PRESENTACION.principal.es)}</p>
+          <p class="hero__sub" data-sube style="--d:400ms" data-txt-en={conTotal(PRESENTACION.secundario.en)}>{conTotal(PRESENTACION.secundario.es)}</p>
           <div class="hero__acciones" data-sube style="--d:450ms">
             <a class="boton boton--primario" href={`${base}/maquinas/`}>Ver máquinas <span class="flecha" aria-hidden="true">→</span></a>
             <a class="boton notranslate" href={CONTACTO.linkedin} rel="noopener noreferrer" target="_blank" translate="no">LinkedIn</a>
           </div>
-          <p class="hero__nota" data-sube style="--d:550ms">
-            <a href={CONTACTO.htb} rel="noopener noreferrer" target="_blank">{PERFIL.alias} en Hack The Box</a>{' · '}<a class="notranslate" translate="no" href={CONTACTO.github} rel="noopener noreferrer" target="_blank">GitHub</a><br />Estudiante de ASIR
+          <p class="hero__nota notranslate" translate="no" data-sube style="--d:550ms">
+            <a href={CONTACTO.htb} rel="noopener noreferrer" target="_blank">{PERFIL.alias} en Hack The Box</a>{' · '}<a class="notranslate" translate="no" href={CONTACTO.github} rel="noopener noreferrer" target="_blank">GitHub</a>
           </p>
         </div>
         <div class="hero__escena"><EscenaHero /></div>
@@ -226,7 +226,8 @@ const personaLd = {
     .hero__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; min-height: min(calc(100svh - 215px), 740px); }
     .hero__texto { position: relative; z-index: 2; padding-block: 20px; }
     .hero__nombre { font-size: clamp(4.2rem, min(8vw, 13.5svh), 8rem); line-height: 1.02; margin: 0; }
-    .hero__desc { font-size: clamp(1.05rem, 1.45vw, 1.28rem); line-height: 1.5; color: var(--texto-tenue); max-width: 35ch; margin: 22px 0 0; }
+    .hero__desc { font-size: clamp(1.05rem, 1.45vw, 1.28rem); line-height: 1.5; font-weight: 600; color: var(--texto); max-width: 35ch; margin: 22px 0 0; }
+    .hero__sub { font-size: 1rem; line-height: 1.5; color: var(--texto-tenue); max-width: 44ch; margin: 10px 0 0; text-wrap: balance; }
     .hero__acciones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
     .hero__nota { margin: 22px 0 0; padding-left: 14px; border-left: 2px solid var(--borde-fuerte); font-size: 0.92rem; color: var(--texto-tenue); }
     .hero__nota a { color: inherit; text-decoration: underline; text-decoration-color: var(--borde-fuerte); text-underline-offset: 4px; }
@@ -237,7 +238,6 @@ const personaLd = {
     .hero__prompt b { color: var(--verde); font-weight: 500; }
     .hero__prompt span::after { content: ""; display: inline-block; width: 0.58em; height: 1.1em; margin-left: 3px; vertical-align: text-bottom; border-radius: 2px; background: var(--verde); animation: caret 1.05s steps(1) infinite; }
     @keyframes caret { 50% { opacity: 0; } }
-    .hero__desc strong { color: var(--texto); }
     /* Nombre en color sólido: más legible y sin el degradado decorativo. */
     .hero__nombre .linea > span { color: var(--texto); }
 
