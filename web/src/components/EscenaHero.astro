@@ -20,7 +20,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   /* Mira que sigue al ratón dentro de la escena */
   .mira { position: absolute; left: 0; top: 0; width: 28px; height: 28px; margin: -14px 0 0 -14px; border: 1px solid var(--texto); border-radius: 50%; opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 3; }
-  .mira::after { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: var(--plata); }
+  .mira::after { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: var(--acento); }
   @media (hover: hover) and (pointer: fine) { .escena.lista:hover .mira { opacity: 1; } .escena.lista canvas { cursor: none; } }
 
 </style>

@@ -7,6 +7,15 @@ import sitemap from "@astrojs/sitemap";
 // Nota: el lazy-loading de las imágenes de los writeups (E2) se aplica en un
 // paso post-build (scripts/optimizar-html.mjs) para no cambiar el procesador
 // de Markdown por defecto de Astro 7.
+// Los azules y violetas del tema de código, pasados a la gama naranja del sitio.
+const COLOR_CODIGO = { "#0a0c10": "#0d0d0e", "#91cbff": "#ff9f57", "#addcff": "#ffdcb5", "#dbb7ff": "#ffcf87" };
+const recolorearCodigo = {
+  name: "codigo-naranja",
+  pre(n) { n.properties.style = cambiar(n.properties.style); },
+  span(n) { n.properties.style = cambiar(n.properties.style); },
+};
+const cambiar = (s) => s && String(s).replace(/#[0-9a-f]{6}/gi, (c) => COLOR_CODIGO[c.toLowerCase()] ?? c);
+
 export default defineConfig({
   site: "https://phanesopenyoureyes.github.io",
   base: "/hacking-journey",
@@ -19,6 +28,6 @@ export default defineConfig({
   markdown: {
     // wrap: true evita que los comandos largos se corten por la derecha (B5).
     // Tema de alto contraste: los comentarios del código cumplen AA (E3).
-    shikiConfig: { theme: "github-dark-high-contrast", wrap: true },
+    shikiConfig: { theme: "github-dark-high-contrast", wrap: true, transformers: [recolorearCodigo] },
   },
 });
