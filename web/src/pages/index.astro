@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import TarjetaMaquina from '../components/TarjetaMaquina.astro';
 import EscenaHero from '../components/EscenaHero.astro';
 import { DIFICULTADES, labelDif, labelSo, etiquetaTecnica, fija, PERFIL, CONTACTO, siglaCert, EN_PREPARACION, minutos } from '../lib/datos.js';
-import { DESTACADAS, ENCUADRE } from '../lib/destacadas.js';
+import { DESTACADAS, CAPTURA, ENCUADRE } from '../lib/destacadas.js';
 import { PRESENTACION, SEO } from '../lib/portada.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -62,7 +62,7 @@ const proyectos = destacadas.slice(0, 3).map((m) => {
   const cabe = costo.map((f) => f.trim()).filter((f) => f.length > 50 && f.length < 320);
   const cita = cabe.find((f) => /dolor de cabeza|más me cost/i.test(f) && !/^La segunda/.test(f)) || cabe.find((f) => /cost|atasc|buen rato/i.test(f)) || cabe[0];
   const imgs = [...m.body.matchAll(/<img src="([^"]+)" alt="([^"]*)"(?! class="icono")/g)].map(([, src, alt]) => ({ src, alt }));
-  const img = imgs.find((i) => /web principal/i.test(i.alt)) || imgs.find((i) => /-web\.(png|webp)$/.test(i.src)) || imgs[0];
+  const img = imgs.find((i) => i.src.endsWith(`/${CAPTURA[m.data.slug]}`)) || imgs.find((i) => /web principal/i.test(i.alt)) || imgs.find((i) => /-web\.(png|webp)$/.test(i.src)) || imgs[0];
   return { m, d: m.data, resumen, img, cita, min: minutos(m.body) };
 });
 const siguientes = destacadas.slice(3);

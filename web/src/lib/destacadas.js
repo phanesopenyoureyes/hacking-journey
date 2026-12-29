@@ -6,6 +6,10 @@ export const DESTACADAS = [
   'darktrust', 'streamio', 'certified', 'cascade',
 ];
 
+// Captura del writeup para la tarjeta grande, si no vale la automática (la de la
+// web o, si no hay, la primera). Nunca una en la que se vea una flag.
+export const CAPTURA = { reddish: '15-www-dos-redes.png' };
+
 // Encuadre de la captura en la tarjeta grande, si no vale el centrado: en una
 // terminal hay que ver el principio de las líneas.
 export const ENCUADRE = { reddish: 'left top' };
